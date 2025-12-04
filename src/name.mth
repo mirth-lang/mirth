@@ -246,11 +246,11 @@ struct QName {
         )
     }
 
-    def def-hard? [ +Mirth QName -- +Mirth Maybe(Def) ] { dup name defs lookup(qname-hard =) }
+    def def-hard? [ +Mirth QName -- +Mirth Maybe(Def) ] { dup name defs find-key(qname-hard =) }
     def defined-hard? [ +Mirth QName -- +Mirth Bool ] { def-hard? some? }
     def undefined-hard? [ +Mirth QName -- +Mirth Bool ] { def-hard? none? }
 
-    def def-soft? [ +Mirth QName -- +Mirth Maybe(Def) ] { dup name defs dip(Some) lookup(qname-soft =) }
+    def def-soft? [ +Mirth QName -- +Mirth Maybe(Def) ] { dup name defs dip(Some) find-key(qname-soft =) }
     def defined-soft? [ +Mirth QName -- +Mirth Bool ] { def-soft? some? }
     def undefined-soft? [ +Mirth QName -- +Mirth Bool ] { def-soft? none? }
 

@@ -75,7 +75,7 @@ def(Ctx.new, Ctx Var -- Ctx, dip(>List) List.Snoc >Ctx)
 def(Ctx.vars, Ctx -- List(Var), >List)
 def(Ctx.physical-vars, +Mirth Ctx -- +Mirth List(Var), vars filter(is-physical?))
 def(Ctx.physically-empty?, +Mirth Ctx -- +Mirth Bool, physical-vars empty?)
-def(Ctx.lookup, +Mirth Name Ctx -- +Mirth Maybe(Var), >List reverse-lookup(name =))
+def(Ctx.lookup, +Mirth Name Ctx -- +Mirth Maybe(Var), >List reverse-find-key(name =))
 def(Ctx.len, Ctx -- Nat, >List len)
 def(Ctx.fresh-name!, +Mirth Ctx -- +Mirth Ctx Name,
     1 "_x1" Name while-some(

@@ -15,25 +15,53 @@ alias L6 List.L6 alias N6 Nest.N6
 alias L7 List.L7 alias N7 Nest.N7
 alias L8 List.L8 alias N8 Nest.N8
 
+||| A linked list.
 data List(t) {
     0 Nil
     1 Cons [ t List(t) ]
     --
-    def List(f) [ (*a +Lister(t) -- *b +Lister(t)) *a -- *b List(t) ] { L0 build! f done! }
-    inline {
-        def L0 [                   -- List(t) ] { List.Nil }
-        def L1 [ t                 -- List(t) ] { L0 cons }
-        def L2 [ t t               -- List(t) ] { L1 cons }
-        def L3 [ t t t             -- List(t) ] { L2 cons }
-        def L4 [ t t t t           -- List(t) ] { L3 cons }
-        def L5 [ t t t t  t        -- List(t) ] { L4 cons }
-        def L6 [ t t t t  t t      -- List(t) ] { L5 cons }
-        def L7 [ t t t t  t t t    -- List(t) ] { L6 cons }
-        def L8 [ t t t t  t t t t  -- List(t) ] { L7 cons }
-    }
 
+    ||| Use `+Lister` list builder syntax to construct a list. For example,
+    |||
+    |||   List( 10 ; 20 ; 30 ; )
+    |||
+    ||| creates a three element list.
+    def List(f) [ (*a +Lister(t) -- *b +Lister(t)) *a -- *b List(t) ] { L0 build! f done! }
+
+    ||| Create a zero element list. Equivalent to `List.Nil`.
+    inline def L0 [ List(t) ] { List.Nil }
+
+    ||| Create a one element list.
+    inline def L1 [ t -- List(t) ] { L0 cons }
+
+    ||| Create a two element list
+    inline def L2 [ t t -- List(t) ] { L1 cons }
+
+    ||| Create a three element list.
+    inline def L3 [ t t t -- List(t) ] { L2 cons }
+
+    ||| Create a four element list.
+    inline def L4 [ t t t t -- List(t) ] { L3 cons }
+
+    ||| Create a five element list.
+    inline def L5 [ t t t t t -- List(t) ] { L4 cons }
+
+    ||| Create a six element list.
+    inline def L6 [ t t t t t t -- List(t) ] { L5 cons }
+
+    ||| Create a seven element list.
+    inline def L7 [ t t t t t t t -- List(t) ] { L6 cons }
+
+    ||| Create an eight element list.
+    inline def L8 [ t t t t t t t t -- List(t) ] { L7 cons }
+
+    ||| Is this list empty?
     def empty? [ List(t) -- Bool ] { enum-value 0= }
+
+    ||| Does this list contain exactly one element? If so, return it.
     def single? [ List(t) -- Maybe(t) ] { Nil -> None, Cons -> empty? if(Some, drop None) }
+
+    ||| Does this list contain exactly two elements? If so, return them.
     def pair? [ List(t) -- Maybe([t t]) ] {
         Nil -> None,
         Cons -> match {
@@ -45,40 +73,72 @@ data List(t) {
         }
     }
 
+    ||| Convert to a `Nest` (non-empty list) if possible.
     def >Nest? [ List(t) -- Maybe(Nest(t)) ] { Cons -> >tail >head Nest Some, Nil -> None }
+
+    ||| Number of elements in the list.
     def len [ List(t) -- Nat ] { 0u swap for(drop 1+) }
 
+    ||| Add an element to the start of the list. Synonymous with List.Cons
     def cons [ t List(t) -- List(t) ] { List.Cons }
+
+    ||| Add an element to the start of the list and return a `Nest` (a non-empty list).
     def cons+ [ t List(t) -- Nest(t) ] { Nest.Cons }
+
+    ||| Take the first element from the start of a list, if possible.
+    ||| Returns the first element (wrapped in `Some`) and the rest of the list.
+    ||| If the list is empty, returns `None` and the empty list.
     def uncons [ List(t) -- Maybe(t) List(t) ] {
         { Nil -> None List.Nil }
         { Cons -> dip(Some) }
     }
 
+    ||| Append an element to the end of the list. This is an O(n) operation.
     def Snoc [ List(t) t -- List(t) ] { swap reverse cons reverse }
+
+    ||| Append an element to the end of the list. This is an O(n) operation.
     def snoc [ List(t) t -- List(t) ] { List.Snoc }
+
+    ||| Append an element to the end of the list returning a `Nest` (non-empty list). This is an O(n) operation.
     def snoc+ [ List(t) t -- Nest(t) ] { swap reverse cons+ reverse }
+
+    ||| Take the last element from the end of the list. This is an O(n) operation.
+    ||| Returns a list containing all but the last element, and the last element (wrapped in `Some`).
+    ||| If the list is empty, returns the empty list and `None`.
     def unsnoc [ List(t) -- List(t) Maybe(t) ] { reverse uncons reverse swap }
 
+    ||| Concatenate two lists. This is an O(n) operation where n is the length of the first list.
     def cat [ List(t) List(t) -- List(t) ] {
         { Nil -> id }
         { _ -> swap reverse-for(swap cons) }
     }
+
+    ||| Concatenate a non-empty list and a list, returning a non-empty list.
     def cat+ [ Nest(t) List(t) -- Nest(t) ] {
         dip(uncons) cat cons+
     }
 
+    ||| Get the first element of the list, if it exists.
     def head [ List(x) -- Maybe(x) ] {
         { Nil -> None }
         { Cons -> drop Some }
     }
+
+    ||| Get all but the first element of the list.
+    ||| Returns an empty list if the list was empty.
     def tail [ List(x) -- List(x) ] {
         { Nil -> List.Nil }
         { Cons -> nip }
     }
+
+    ||| Get the first element of the list, if it exists.
     def first [ List(t) -- Maybe(t) ] { >Nest? map(head) }
+
+    ||| Get the last element of the list, if it exists.
     def last  [ List(t) -- Maybe(t) ] { >Nest? map(last) }
 
+    ||| Return all but some specified number of elements.
+    ||| Returns the empty list if the number of elements exceeds the length of the list.
     def drop-slice [ Nat List(x) -- List(x) ] { swap repeat(tail) }
 
     ||| Reverse the list.
@@ -91,7 +151,7 @@ data List(t) {
         List(for(rdip(f) ;))
     }
 
-   def if-cons(f,g) [ (*a x List(x) -- *b, *a -- *b) *a List(x) -- *b ] {
+    def if-cons(f,g) [ (*a x List(x) -- *b, *a -- *b) *a List(x) -- *b ] {
         { Cons -> f }
         { Nil -> g }
     }
@@ -127,11 +187,13 @@ data List(t) {
     }
 
     ||| Sum together a list of numbers.
+    ||| This relies on an addition method `+` for list items.
     def sum(g {+}) [ *c |- (a a -- a) List(a) -- Maybe(a)] {
         fold(g)
     }
 
     ||| Multiply together a list of numbers.
+    ||| This relies on a multiplication method `*` for list items.
     def product(g {*}) [ (*c a a -- *c a) *c List(a) -- *c Maybe(a)] {
         fold(g)
     }
@@ -145,7 +207,7 @@ data List(t) {
     def flatmap(f) [ (*c a -- *c List(b)) *c List(a) -- *c List(b) ] {
         List(for(rdip(f) for(;)))
     }
-    alias(List.bind(f), List.flatmap)
+    alias List.bind(f) List.flatmap
 
     ||| Map each element of a list into the [Maybe] type, and collect all of the
     ||| [Some] results while discarding all of the [None] results.
@@ -226,6 +288,8 @@ data List(t) {
         ok> if(done! Some, rdrop None)
     }
 
+    ||| Compare two lists for equality.
+    ||| This relies on an equality method `=` for list items.
     def =(eq {=}) [ (*c a a -- *c Bool) *c List(a) List(a) -- *c Bool ] {
         True while (
             dip(dip(uncons) uncons dip(swap) dip2(=(eq)) rotl) and
@@ -235,30 +299,55 @@ data List(t) {
         dip(drop2)
     }
 
-    def(lookup(p {.key =}), (*c k a -- *c Bool) *c k List(a) -- *c Maybe(a),
-        find(over dip(p) swap) nip)
+    ||| Find a list element via a key. Return first matching element.
+    def find-key(p) [ *c |- (k a -- Bool) k List(a) -- Maybe(a) ] {
+        find(over dip(p) swap) nip
+    }
 
-    def(reverse-lookup(p {.key =}), (*c k a -- *c Bool) *c k List(a) -- *c Maybe(a),
-        reverse-find(over dip(p) swap) nip)
+    ||| Find a list element via a key. Return last matching element.
+    def reverse-find-key(p) [ (*c k a -- *c Bool) *c k List(a) -- *c Maybe(a) ] {
+        reverse-find(over dip(p) swap) nip
+    }
 
-    def(member(p {=}), (*c k a -- *c Bool) *c k List(a) -- *c Bool,
-        lookup(p) some?)
+    ||| Does list contain a given element? This relies on an equality method `=` for list items.
+    def member(p {=}) [ (*c k a -- *c Bool) *c k List(a) -- *c Bool ] {
+        find-key(p) some?
+    }
 
-    def(difference(eq {=}), (*c a a -- *c Bool) *c List(a) List(a) -- *c List(a),
-        swap filter(over dip(swap member(eq) not) swap) nip)
+    ||| Filter out any elements in the first list that also appear in the second,
+    ||| getting the "difference" of these two lists.
+    ||| This relies on an equality method `=` for list items.
+    def difference(eq {=}) [ (*c a a -- *c Bool) *c List(a) List(a) -- *c List(a) ] {
+        swap filter(over dip(swap member(eq) not) swap) nip
+    }
 
-    def(union(eq {=}), (*c a a -- *c Bool) *c List(a) List(a) -- *c List(a),
-        over dip(swap difference(eq)) swap cat)
+    ||| Combine two lists without adding duplicates.
+    ||| This relies on an equality method `=` for list items.
+    def union(eq {=}) [ (*c a a -- *c Bool) *c List(a) List(a) -- *c List(a) ] {
+        over dip(swap difference(eq)) swap cat
+    }
 
-    def(unions(eq {=}), (*c a a -- *c Bool) *c List(List(a)) -- *c List(a),
-        fold(union(eq)) unwrap(List.Nil))
+    ||| Combine a list of lists into a single list, without duplicates.
+    ||| This relies on an equality method `=` for list items.
+    def unions(eq {=}) [ (*c a a -- *c Bool) *c List(List(a)) -- *c List(a) ] {
+        fold(union(eq)) unwrap(List.Nil)
+    }
 
-    def(map2(f), (*c x y -- *c z) *c List(x) List(y) -- *c List(z),
-        collect(uncons dip(dip:uncons swap dip:map2:f) rotl) dip:drop2)
+    ||| Take items from two lists in lockstep, mapping them with a function to create a new list.
+    ||| This is also known as a "zip" operation sometimes.
+    def map2(f) [ (*c x y -- *c z) *c List(x) List(y) -- *c List(z) ] {
+        collect(uncons dip(dip:uncons swap dip:map2:f) rotl) dip:drop2
+    }
 
-    def(take-while(p), (*a t -- *a Bool) *a List(t) -- *a List(t),
-        collect(uncons dip:filter(p) swap) nip)
+    ||| Take elements from a list as long as predicate is true.
+    def take-while(p) [ (*a t -- *a Bool) *a List(t) -- *a List(t) ] {
+        collect(uncons dip:filter(p) swap) nip
+    }
 
+    ||| Split a list int two lists at the first element that satisfies a predicate.
+    ||| The left list contains only items that fail the predicate.
+    ||| The right list contains the first item that passes the predicate, followed by the rest of the list.
+    ||| If no element satisfies the predicate, the right list will be empty.
     def split-at(p) [ (*a t -- *a Bool) *a List(t) -- *a List(t) List(t) ] {
         List(
             while (
@@ -273,42 +362,92 @@ data List(t) {
         ) swap
     }
 
-    def(partition-either(p), (*a t -- *a Either(t1,t2))
-            *a List(t) -- *a List(t1) List(t2),
+    ||| Partition a list into two lists based on a function that maps
+    ||| each element into a left or right list. If the function returns
+    ||| a `Left` value, it goes in the left list. If the function returns
+    ||| a `Right` value, it goes in the right list.
+    def partition-either(p) [
+        (*a t -- *a Either(t1,t2))
+        *a List(t) -- *a List(t1) List(t2)
+    ] {
         List.Nil List.Nil rotl for(
             dip_(dip_(p)) match(
                 Left -> rotr dip:cons,
                 Right -> swap cons
             )
-        ) dip(reverse) reverse)
+        ) dip(reverse) reverse
+    }
 
-    def(partition(p), (*a t -- *a Bool) *a List(t) -- *a List(t) List(t),
-        partition-either(dup dip(p) swap if(Right, Left)))
+    ||| Partition a list into two lists based on a predicate. The left
+    ||| list contains all the elements that make the predicate false, and
+    ||| the right list contains all the elements that make the predicet true.
+    def partition(p) [ (*a t -- *a Bool) *a List(t) -- *a List(t) List(t) ] {
+        partition-either(dup dip(p) swap if(Right, Left))
+    }
 
-    def(repr;(f {repr;}), (t +Str -- +Str) List(t) +Str -- +Str,
-        "List( " ; for(f " ; " ;) ")" ;)
+    ||| Return a code-based representation of the list.
+    ||| This depends on a similar `repr;` method for list items.
+    def repr; (f {repr;}) [ (t +Str -- +Str) List(t) +Str -- +Str ] {
+        "List( " ; for(f " ; " ;) ")" ;
+    }
 
-    ||| Remove duplicates via equality comparison. O(n^2) time.
+    ||| Remove duplicate elements via equality comparison. O(n^2) time.
+    ||| This depends on an equality method `=` for list items.
     def unique (eq{=}) [ ( *x t t -- *x Bool ) *x List(t) -- *x List(t) ] {
         List:for(dup reversed member(eq) if(drop, push!))
     }
 }
 
-||| "Nest" is short for "Non-Empty List". It's a List that has at least one element.
+||| "Nest" is short for "Non-Empty List". It's a `List` that has at least one element.
 struct Nest(t) {
+    ||| First element of the list.
     head: t
+
+    ||| Rest of the list.
     tail: List(t)
     --
+
+    ||| Use nest builder syntax to construct a list. E.g.
+    |||
+    |||     Nest( 10 ;+ 20 ; 30 ; )
+    |||
+    ||| Creates a non-empty list with three elements: 10, 20, 30.
+    ||| In order for the list to be non-empty you need to mark one
+    ||| of the push operations `;` with a plus, hence the use of `;+`.
+    |||
+    ||| That marks the transition from using a `+Lister` resource to
+    ||| using a `+Nester` resource, to keep track of the in-progress
+    ||| list or nest respectively.
     def Nest(f) [ (*a +Lister(t) -- *b +Nester(t)) *a -- *b Nest(t) ] { L0 build! f done! }
-    def N1 [ t                 -- Nest(t) ] { L0 >tail >head Nest }
-    def N2 [ t t               -- Nest(t) ] { L1 >tail >head Nest }
-    def N3 [ t t t             -- Nest(t) ] { L2 >tail >head Nest }
-    def N4 [ t t t t           -- Nest(t) ] { L3 >tail >head Nest }
-    def N5 [ t t t t  t        -- Nest(t) ] { L4 >tail >head Nest }
-    def N6 [ t t t t  t t      -- Nest(t) ] { L5 >tail >head Nest }
-    def N7 [ t t t t  t t t    -- Nest(t) ] { L6 >tail >head Nest }
-    def N8 [ t t t t  t t t t  -- Nest(t) ] { L7 >tail >head Nest }
+
+    ||| Construct a one element nest.
+    def N1 [ t -- Nest(t) ] { L0 >tail >head Nest }
+
+    ||| Construct a two element nest.
+    def N2 [ t t -- Nest(t) ] { L1 >tail >head Nest }
+
+    ||| Construct a three element nest.
+    def N3 [ t t t -- Nest(t) ] { L2 >tail >head Nest }
+
+    ||| Construct a four element nest.
+    def N4 [ t t t t -- Nest(t) ] { L3 >tail >head Nest }
+
+    ||| Construct a five element nest.
+    def N5 [ t t t t t -- Nest(t) ] { L4 >tail >head Nest }
+
+    ||| Construct a six element nest.
+    def N6 [ t t t t t t -- Nest(t) ] { L5 >tail >head Nest }
+
+    ||| Construct a seven element nest.
+    def N7 [ t t t t t t t -- Nest(t) ] { L6 >tail >head Nest }
+
+    ||| Construct a eight element nest.
+    def N8 [ t t t t t t t t -- Nest(t) ] { L7 >tail >head Nest }
+
+    ||| Create a nest from a first item and a list.
     def Cons [ t List(t) -- Nest(t) ] { >tail >head Nest }
+
+    |||
     def /Cons [ Nest(t) -- t List(t) ] { /Nest head> tail> }
 
     def single? [ Nest(t) -- Maybe(t) ] {
@@ -393,7 +532,7 @@ struct Nest(t) {
             for(rdip(f) for(;))
         )
     }
-    alias(Nest.bind(f), Nest.flatmap+)
+    alias Nest.bind(f) Nest.flatmap+
 
     ||| Map each element of a list into the [Maybe] type, and collect all of the
     ||| [Some] results while discarding all of the [None] results.
@@ -435,31 +574,38 @@ struct Nest(t) {
         dip(>List) >List =(eq)
     }
 
-    def(lookup(p {.key =}), (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a),
-        find(over dip(p) swap) nip)
+    def find-key(p {.key =}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
+        find(over dip(p) swap) nip
+    }
 
-    def(reverse-lookup(p {.key =}), (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a),
-        reverse-find(over dip(p) swap) nip)
+    def reverse-find-key(p {.key =}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
+        reverse-find(over dip(p) swap) nip
+    }
 
-    def(member(p {=}), (*c k a -- *c Bool) *c k Nest(a) -- *c Bool,
-        >List lookup(p) some?)
+    def member(p {=}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Bool ] {
+        find-key(p) some?
+    }
 
-    def(map2(f), (*c x y -- *c z) *c Nest(x) Nest(y) -- *c Nest(z),
-        dip(uncons) uncons dip(swap dip:f) rotl dip(map2(f)) swap cons+)
+    def map2(f) [ (*c x y -- *c z) *c Nest(x) Nest(y) -- *c Nest(z) ] {
+        dip(uncons) uncons dip(swap dip:f) rotl dip(map2(f)) swap cons+
+    }
 
-    def(take-while(p), (*a t -- *a Bool) *a Nest(t) -- *a List(t),
-        >List take-while(p))
+    def take-while(p) [ (*a t -- *a Bool) *a Nest(t) -- *a List(t) ] {
+        >List take-while(p)
+    }
 
-    def(partition-either(p), (*a t -- *a Either(t1,t2))
-            *a Nest(t) -- *a List(t1) List(t2),
-        >List partition-either(p))
+    def partition-either(p) [ (*a t -- *a Either(t1,t2))
+            *a Nest(t) -- *a List(t1) List(t2) ] {
+        >List partition-either(p)
+    }
 
-    def(partition(p), (*a t -- *a Bool) *a Nest(t) -- *a List(t) List(t),
-        partition-either(dup dip(p) swap if(Right, Left)))
+    def partition(p) [ (*a t -- *a Bool) *a Nest(t) -- *a List(t) List(t) ] {
+        partition-either(dup dip(p) swap if(Right, Left))
+    }
 
-    def(repr;(f {repr;}), (t +Str -- +Str) Nest(t) +Str -- +Str,
-        "Nest( " ; unsnoc dip:for(f " ; " ;) f " ;+ )" ;)
-
+    def repr;(f {repr;}) [ (t +Str -- +Str) Nest(t) +Str -- +Str ] {
+        "Nest( " ; unsnoc dip:for(f " ; " ;) f " ;+ )" ;
+    }
 }
 
 
@@ -478,34 +624,32 @@ def Int.range [ Int Int -- List(Int) ] {
     collect-while(dup2 <=, over dip2:1+) dip:drop2
 }
 
-inline(
-    ||| Count up, inclusive at both ends.
-    ||| Same as [Int.range] but takes the lower bound from the stack,
-    ||| and the upper bound from the parameter `f`.
-    |||
-    |||     1 to: -1 => ( L0 )
-    |||     1 to: 0 => ( L0 )
-    |||     1 to: 1 => ( 1 L1 )
-    |||     1 to: 2 => ( 1 2 L2 )
-    |||     1 to: 3 => ( 1 2 3 L3 )
-    |||     1 to: 4 => ( 1 2 3 4 L4 )
-    def Int.to(f) [ (*a -- *a Int) *a Int -- *a List(Int) ] {
-        dip(f) swap range
-    }
+||| Count up, inclusive at both ends.
+||| Same as [Int.range] but takes the lower bound from the stack,
+||| and the upper bound from the parameter `f`.
+|||
+|||     1 to: -1 => ( L0 )
+|||     1 to: 0 => ( L0 )
+|||     1 to: 1 => ( 1 L1 )
+|||     1 to: 2 => ( 1 2 L2 )
+|||     1 to: 3 => ( 1 2 3 L3 )
+|||     1 to: 4 => ( 1 2 3 4 L4 )
+inline def Int.to(f) [ (*a -- *a Int) *a Int -- *a List(Int) ] {
+    dip(f) swap range
+}
 
-    ||| Count up, inclusive at both ends.
-    ||| Same as [Int.range] but takes the upper bound from the stack,
-    ||| and the lower bound from the parameter `f`.
-    |||
-    |||     0 from: 1 => ( L0 )
-    |||     1 from: 1 => ( 1 L1 )
-    |||     2 from: 1 => ( 1 2 L2 )
-    |||     3 from: 1 => ( 1 2 3 L3 )
-    |||     4 from: 1 => ( 1 2 3 4 L4 )
-    def Int.from(f) [ (*a -- *a Int) *a Int -- *a List(Int) ] {
-        dip(f) range
-    }
-)
+||| Count up, inclusive at both ends.
+||| Same as [Int.range] but takes the upper bound from the stack,
+||| and the lower bound from the parameter `f`.
+|||
+|||     0 from: 1 => ( L0 )
+|||     1 from: 1 => ( 1 L1 )
+|||     2 from: 1 => ( 1 2 L2 )
+|||     3 from: 1 => ( 1 2 3 L3 )
+|||     4 from: 1 => ( 1 2 3 4 L4 )
+inline def Int.from(f) [ (*a -- *a Int) *a Int -- *a List(Int) ] {
+    dip(f) range
+}
 
 struct +Lister(t) {
     reversed: List(t)

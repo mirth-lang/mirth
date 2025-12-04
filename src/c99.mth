@@ -1991,7 +1991,7 @@ struct C99DataSumRepr {
     }
     def >C99DataRepr { C99DataRepr.Sum }
     def tag-repr [ +Mirth |- Tag C99DataSumRepr -- C99DataSumTagRepr ] {
-        tags lookup(tag =) unwrap("Expected data tag to be in list of sum tags." panic!)
+        tags find-key(tag =) unwrap("Expected data tag to be in list of sum tags." panic!)
     }
 
     def cname { data cname }
@@ -2901,7 +2901,7 @@ struct C99Var {
 }
 
 def +C99Branch.var-lookup [ +Mirth +C99Branch |- Var -- Maybe(C99Var) ] {
-    env lookup(var-var =)
+    env find-key(var-var =)
 }
 
 def +C99Branch.var-get! [ +Mirth +C99Branch |- Var -- +C99Value ] {

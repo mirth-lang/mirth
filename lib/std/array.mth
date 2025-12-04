@@ -5,8 +5,6 @@ import std.str
 import std.maybe
 
 ||| An array of values, tightly packed in linear memory.
-||| The array grows from left to right, and access to a
-||| particular location takes constant time.
 patch Array {
     ||| Empty array.
     def Nil [ Array(a) ] { prim-array-nil }
@@ -294,7 +292,7 @@ patch Array {
 
 ||| Unique array.
 data +Array(a) {
-    ||| Safety: Array should have unique reference.
+    ||| Safety condition: Array should have unique reference.
     Unsafe [ Array(a) ]
     --
     ||| Empty array.
