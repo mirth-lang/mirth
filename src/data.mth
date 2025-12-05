@@ -22,7 +22,7 @@ import mirth.prim
 
 table +Mirth |- Data {
     doc: Maybe(Str)
-    head?: Maybe(Token)
+    head?: Maybe(Token) { None }
     name: Name
     arity: Int
     tags: List(Tag) { L0 }

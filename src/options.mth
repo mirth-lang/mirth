@@ -19,6 +19,7 @@ struct Options {
     packages: List([Str Path])
     package-search-paths: List(Path)
     emit-debug-info: Bool
+    docs-output-path: Maybe(Path)
     --
     ||| Create a default initialized arguments table
     ||| Since the input file is always required we don't need it to be Maybe(Path)
@@ -29,6 +30,7 @@ struct Options {
         "main" Some >entry-point
         L0 >packages
         L0 >package-search-paths
+        None >docs-output-path
         Options
     }
 
@@ -41,6 +43,7 @@ struct Options {
         emit-debug-info> repr; " >emit-debug-info " ;
         packages> repr;(pack2-repr;) " >packages " ;
         package-search-paths> repr; " >package-search-path " ;
+        docs-output-path> repr; " >docs-output-path " ;
         "Options";
     }
 }
@@ -66,18 +69,23 @@ def compiler-parse-args [ +ArgumentParser(Options) Options |- Maybe(Str) ArgpOpt
         swap for(>Path swap input-file!),
         dip(drop) ArgumentParsingError.TooManyArgs Some state:error!
     ) }
-    { LongOnly -> dup "debug" = if(
-        drop2 True swap emit-debug-info!,
-        drop2 ArgumentParsingError.UnknownArg Some state:error!
-    ) }
+    { LongOnly ->
+        dup "debug" = if( drop2 True swap emit-debug-info!,
+        dup "docs" = if(
+            drop if?(
+                >Path Some swap docs-output-path!,
+                ArgumentParsingError.MissingArgValue Some state:error!
+            ),
+
+            drop2 ArgumentParsingError.UnknownArg Some state:error!
+        ))
+    }
     { End ->
         state positional-index 1 < then(
             ArgumentParsingError.TooFewArgs Some state:error!
         )
-        state arguments output-file else(
-            state arguments entry-point then(
-                "output-file" ArgumentParsingError.MissingArg Some state:error!
-            )
+        state arguments entry-point and(state arguments output-file not) then(
+            "output-file" ArgumentParsingError.MissingArg Some state:error!
         )
         drop
     }
@@ -119,6 +127,13 @@ def parse-options! [ +World |- Result([ArgumentParsingError Str], Options) ] {
         Byte.B'P' ArgpOptionType.Short >flag-type
         "SEARCH_PATH*" Some >arg-doc
         "Package search paths" Some >doc
+        None >group
+        ArgpOption ;
+
+        "docs" Some >name
+        "docs" ArgpOptionType.LongOnly >flag-type
+        "PATH" Some >arg-doc
+        "Directory in which to output documentation." Some >doc
         None >group
         ArgpOption ;
 

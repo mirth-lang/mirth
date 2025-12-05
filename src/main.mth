@@ -14,6 +14,7 @@ import mirth.elab
 import mirth.name
 import mirth.specializer
 import mirth.c99
+import mirth.docs
 
 def main [ +World |- ] {
     parse-options! if(
@@ -56,6 +57,12 @@ def compile! [ +World +Mirth |- Options -- ] {
         drop,
 
         rdip:trace(Sgr.FGGreen span("No errors." ;))
+
+        @docs-output-path for(
+            rdip:trace("Outputting docs to " ; dup path;)
+            output-docs!
+        )
+
         match(
             Some ->
                 "Running specializer." rdip:trace
@@ -71,15 +78,15 @@ def compile! [ +World +Mirth |- Options -- ] {
                         @emit-debug-info >emit-debug-info
                         C99_Options run-output-c99!,
 
-
                         drop "No output file, skipping codegen." rdip:trace
                     )
                 ),
             None ->
-                "No entry point, skipping Codegen." rdip:trace
+                "No entry point, skipping codegen." rdip:trace
         )
     )
 
     output-file> drop
     emit-debug-info> drop
+    docs-output-path> drop
 }

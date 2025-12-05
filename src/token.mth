@@ -10,6 +10,7 @@ import mirth.location
 import mirth.mirth
 import mirth.prim
 import mirth.module
+import mirth.def
 
 ##########
 # Tokens #
@@ -158,6 +159,8 @@ table +Mirth |- Token {
     row: Row
     col: Col
     doc: Maybe(Str)
+    resolved: Maybe(Def) { None }
+    defines: Maybe(Def) { None }
     --
 
     def none?             [ +Mirth |- Token -- Bool              ] { value none? }

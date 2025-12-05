@@ -206,6 +206,14 @@ data Namespace {
         { Tycon -> rdip:qname-hard mangled; }
         { Word -> rdip:qname-hard mangled; }
     }
+
+    def names; [ +Mirth +Lister(Name) |- Namespace -- ] {
+        { Root -> }
+        { Package -> name ; }
+        { Module -> qname names; }
+        { Tycon -> qname-hard names; }
+        { Word -> qname-hard names; }
+    }
 }
 
 ##################
@@ -291,6 +299,14 @@ struct QName {
                 nip swap name >Str ".mth" cat >Path rdip:join,
             _ -> drop "expected module name in QName.to-module-path" fatal-error!
         ))
+
+    def names;  [ +Mirth |- +Lister(Name) QName -- +Lister(Name) ] {
+        dup namespace names; name ;
+    }
+    def names;+ [ +Mirth |- +Lister(Name) QName -- +Nester(Name) ] {
+        dup namespace names; name ;+
+    }
+    def names [ +Mirth |- QName -- Nest(Name) ] { Nest:names;+ }
 }
 
 ###############
@@ -310,4 +326,9 @@ struct DName {
         )
     }
     def is-relative? { root? none? }
+    def dname; {
+        DName ->
+            swap for(name;)
+            for("."; name;)
+    }
 }

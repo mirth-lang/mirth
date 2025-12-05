@@ -18,9 +18,9 @@ table +Mirth |- Module {
     package: Package
     name: Name
     path: Path
-    start: Token
-    head: Token
-    end: Token
+    start?: Maybe(Token) { None }
+    head?: Maybe(Token) { None }
+    end?: Maybe(Token) { None }
     imports: List(Module)
     --
     def qname [ +Mirth |- Module -- QName ] { sip(package Namespace.Package) name 0 QName.Mk }

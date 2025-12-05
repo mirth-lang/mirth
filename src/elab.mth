@@ -472,13 +472,18 @@ struct +ResolveDef {
         candidates match(
             Nil -> resolve-def-unknown None,
             Cons -> match(
-                Nil -> +ResolveDef.rdrop Some,
+                Nil -> success!,
                 _ -> List.filter(over rdip:same-resolved? not) match(
-                    Nil -> +ResolveDef.rdrop Some,
+                    Nil -> success!,
                     _ -> drop2 resolve-def-ambiguous None
                 )
             )
         )
+    }
+
+    def success! [ +Mirth |- +ResolveDef Def -- Maybe(Def) ] {
+        Some dup token resolved!
+        +ResolveDef.rdrop
     }
 
     def resolve-def-ambiguous [ +Mirth |- +ResolveDef -- ] {
@@ -1690,15 +1695,16 @@ def elab-match-exhaustive! [ +Mirth +Match |- ] {
 
 ||| Elaborate all of a module.
 def elab-module! [ +World +Mirth Module |- ] {
-    dup start
-    elab-module-header!
-    over Namespace.Module PropLabel.DefiningNamespace prop Some with-defining-namespace (
-        elab-decls!
-        dup module-end? else(
-            "Unexpected token in module." emit-fatal-error!
+    dup start? for(
+        elab-module-header!
+        over Namespace.Module PropLabel.DefiningNamespace prop Some with-defining-namespace (
+            elab-decls!
+            dup module-end? else(
+                "Unexpected token in module." emit-fatal-error!
+            )
         )
+        drop
     )
-    drop
 }
 
 def elab-module-qname [ +Mirth |- Token -- QName ] {
@@ -1755,7 +1761,7 @@ def elab-module-header! [ +World +Mirth Token |- ] {
     doc> @module doc!
     package> @module package!
     @module qname defined-soft? then(@head "Module name already taken." emit-fatal-error!)
-    head> @module head!
+    head> Some @module head?!
     @module Def.Module register
     dup module> check-module-path
     imports> for(process-module-import!)
@@ -1771,7 +1777,7 @@ def check-module-path [ +World +Mirth |- Token Module -- ] {
         Some ->
             split-last-byte(Byte.BDOT =) "mth" Some =
             else(over3 "Expected .mth extension for mirth file." emit-warning!)
-            over2 name >Str = else(over2 .module .head "Expected module name to match file name." emit-fatal-error!)
+            over2 name >Str = else(over2 .module .head? unwrap("logic error: expected module head?" panic!) "Expected module name to match file name." emit-fatal-error!)
             over package try-path! drop2
     )
 }
@@ -2079,7 +2085,7 @@ def elab-def-body! [ +Mirth +AB |- StackType -- StackType ] {
 ||| Create entry point based on word name.
 def elab-entry-point [ +Mirth |- QName -- Arrow ] {
     dup def-hard? bind(word?) unwrap(
-        dup namespace module? for(start error-token!)
+        dup namespace module? for(start? for:error-token!)
         str("Can't find entry point "; qname;)
         fatal-error!
     ) nip { Word +Mirth }

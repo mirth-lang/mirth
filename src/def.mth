@@ -100,6 +100,10 @@ data Def {
         { Macro -> action callable? }
     }
 
+    def arguable? [ +Mirth |- Def -- Bool ] {
+        arity 0 <>
+    }
+
     def defines-a-type? [ +Mirth |- Def -- Bool ] {
         { Alias -> ~target try-force! has(defines-a-type?) }
         { Package -> drop False }
@@ -135,7 +139,7 @@ data Def {
     def head? [ +Mirth |- Def -- Maybe(Token) ] {
         { Alias -> head Some }
         { Package -> drop None }
-        { Module -> start Some }
+        { Module -> head? }
         { Data -> head? }
         { Table -> head Some }
         { Type -> head? }
@@ -247,6 +251,7 @@ data Def {
                 Str("Already defined: "; qname;) fatal-error!
             ) drop
         )
+        dup head? for(dip(dup Some) defines!)
         dup name sip(defs cons) defs!
     }
 

@@ -14,6 +14,7 @@ struct Row {
     def >Int  { /Row }
     def repr; { >Int repr; " Row"; }
     def int;  { >Int int; }
+    def = { both:>Int = }
 
     def + (f{+}) { Row -> f Row }
 
@@ -30,6 +31,7 @@ struct Col {
     def >Int  { /Col }
     def repr; { >Int repr; " Col"; }
     def int;  { >Int int; }
+    def = { both:>Int = }
 
     def + (f{+}) { Col -> f Col }
 

@@ -38,7 +38,10 @@ inline(
     def(Str.CloneCStr, CStr +Unsafe -- Str +Unsafe, sip:>Ptr num-bytes Str.ClonePtrSlice)
 )
 
-data(+Str, +Str -> Str)
+struct +Str {
+    Str
+    --
+}
 
 inline (
     def(Str.thaw, Str -- +Str, +Str)

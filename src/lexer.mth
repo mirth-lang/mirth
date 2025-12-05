@@ -58,8 +58,8 @@ struct +Lexer {
         TokenValue.None emit!
         /+Lexer
         lexer-stack> uncons drop for("Mismatched token." emit-fatal-error!)
-        lexer-module> Token.alloc-none! over end!
-        lexer-first-token> succ over start!
+        lexer-module> Token.alloc-none! Some over end?!
+        lexer-first-token> succ Some over start?!
         ldrop
     }
 
