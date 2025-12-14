@@ -234,25 +234,28 @@ def(Str.split-last-byte(p), (*a Byte -- *a Bool) *a Str -- *a Str Maybe(Str),
         dip(dip:>Size take-slice)
     )))
 
-def(+Str.push-repr-byte!, +Str escape-hex:Bool Byte -- escape-hex:Bool +Str,
-    BQUOTE -> "\\\"" ; False !escape-hex,
-    B'\' -> "\\\\" ; False !escape-hex,
-    BLF -> "\n" ; False !escape-hex,
-    BCR -> "\r" ; False !escape-hex,
-    BHT -> "\t" ; False !escape-hex,
-    _ ->
+def +Str.push-repr-byte! [ +Str escape-hex:Bool |- Byte -- ] {
+    { BQUOTE -> "\\\"" ; False !escape-hex }
+    { B'\' -> "\\\\" ; False !escape-hex }
+    { BLF -> "\\n" ; False !escape-hex }
+    { BCR -> "\\r" ; False !escape-hex }
+    { BHT -> "\\t" ; False !escape-hex }
+    { _ ->
         dup Byte.BSPACE Byte.B'~' in-range and(@escape-hex and(dup is-hexdigit) not) if(
             push-byte-ascii!
             False !escape-hex,
+
             "\\x" ; to-hexdigits
             dip:push-byte-ascii!
             push-byte-ascii!
             True !escape-hex
         )
-    )
+    }
+}
 
-def(Str.repr;, Str +Str -- +Str,
-    "\"" ; False \escape-hex bytes-for(push-repr-byte!) "\"" ;)
+def Str.repr; [ Str +Str -- +Str ] {
+    "\"" ; False \escape-hex bytes-for(push-repr-byte!) "\"" ;
+}
 
 def Str.zencode; [ +Str Str -- +Str ] { bytes-for(zencode;) }
 def Str.zencode  [ Str -- Str ] { str:zencode; }
