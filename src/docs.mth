@@ -4,18 +4,27 @@ import std.prelude
 import std.world
 import std.path
 import std.str
+import std.maybe
+import std.array
 import mirth.mirth
 import mirth.module
 import mirth.token
+import mirth.def
 
 def output-docs! [ +World +Mirth |- Path -- ] {
-	normalize >docs-path +MirthDocs
-	Module.for:document-module!
+	normalize >docs-path
+	Array(Module.for(dup start? if(;, drop)))
+	sort-by(qname Str:qname;) >docs-modules
+	+MirthDocs
+	docs-modules for:document-module!
 	+MirthDocs.rdrop
 }
 
+embed-str(docs-css, "src/docs.css")
+
 struct +MirthDocs {
 	docs-path: Path
+	docs-modules: Array(Module)
 	--
 	def rdrop [ +MirthDocs -- ] { /+MirthDocs ldrop }
 
@@ -28,29 +37,72 @@ struct +MirthDocs {
 		Path join
 	}
 
+	def anchor-id [ +Mirth +MirthDocs |- Def -- Str ] {
+		qname-hard mangled
+	}
+
+	def anchor-url [ +Mirth +MirthDocs |- Def -- Maybe(Str) ] {
+		dup head? map(
+			Str(module module-doc-file-name; "#" ; dup anchor-id ;)
+		) nip
+	}
+
+	def wrap-anchor(f) [
+		+Mirth +MirthDocs +Str token:Token |- (*x -- *y) *x -- *y
+	] {
+		@token defines if?(
+			anchor-id dup
+			"<a id=\"" ; ; "\" href=\"#" ; ; "\">" ; f "</a>" ; ,
+
+			@token resolved bind:head? bind:defines bind:anchor-url if?(
+				"<a href=\"" ; ; "\">" ; f "</a>" ; ,
+				f
+			)
+		)
+	}
+
 	def document-module! [ +World +Mirth +MirthDocs |- Module -- ] {
 		\module
 		@module start? for( \token
-			trace("----";)
+			@module module-doc-path create-file! +else(message panic!)
 
 			@token row \last-row
 			False \sticky
 			0u \indent-level
 			0u \min-indent-level
-			"" thaw
-			trace("<pre>";)
+			write(
+				"<!DOCTYPE html>\n";
+				"<html>\n";
+				"<head>\n";
+				"<title>"; @module qname qname; "</title>\n";
+				"<style>\n"; docs-css ; "</style>\n";
+				"</head>\n";
+				"<body>\n";
+				"<div id=\"index\"><pre>";
+				docs-modules for(
+					"<a class=\"module\" href=\"" ;
+					dup module-doc-file-name;
+					"\">" ;
+					qname qname;
+					"</a>\n" ;
+				)
+				"</pre></div>\n";
+				"<div id=\"code\"><pre>";
+			)
+
+			"" +Str
 			while( @token none? not,
 
 				@token row @last-row <> then(
-					+Str.freeze trace(@min-indent-level repeat("    " ;) ;) "" thaw
+					+Str.freeze write(@min-indent-level repeat("    " ;) ; "\n";) "" thaw
 					@indent-level !min-indent-level
-					@token doc for:trace("</pre>\n<p>" ; ; "</p>\n<pre>" ;) # TODO doc formatting
+					@token doc for:write("<blockquote>" ; ; "</blockquote>\n";)
 					nonstick
 				)
 
 				@token value match {
-					{ Name  -> sticky:name; @token has-args? and(@token resolved has:arguable?) or(@token defines has:arguable?) then:nonstick }
-					{ DName -> sticky:dname; @token has-args? and(@token resolved has:arguable?) or(@token defines has:arguable?) then:nonstick }
+					{ Name  -> sticky:wrap-anchor:name;  nonstick-if-arguable }
+					{ DName -> sticky:wrap-anchor:dname; nonstick-if-arguable }
 					{ Comma -> nonstick sticky("," ;) }
 					{ LColon -> drop ":" ; }
 					{ RColon -> drop }
@@ -79,17 +131,28 @@ struct +MirthDocs {
 				@token row !last-row
 				@token:succ
 			)
-			+Str.freeze trace(@min-indent-level repeat("    " ;) ;)
-			trace("</pre>";)
+			+Str.freeze write(@min-indent-level repeat("    " ;) ; "\n";)
+			write("</pre></div></body></html>\n";)
+
+			close-file! for(message panic!)
 		)
 	}
-}
 
-def nonstick [ sticky:Bool |- ] {
-	False !sticky
-}
-def sticky(f) [ +Str sticky:Bool |- (*x -- *y) *x -- *y ] {
-	@sticky then(" " ;) f True !sticky
-}
+	def nonstick [ +MirthDocs sticky:Bool |- ] {
+		False !sticky
+	}
+	def sticky(f) [ +MirthDocs +Str sticky:Bool |- (*x -- *y) *x -- *y ] {
+		@sticky then(" " ;) f True !sticky
+	}
 
+	def nonstick-if-arguable [ +MirthDocs +Mirth sticky:Bool token:Token |- ] {
+		@token has-args? and(@token resolved has:arguable? or(@token defines has:arguable?)) then:nonstick
+	}
+
+	def bold(f) [ +MirthDocs +Str |- (*x -- *y) *x -- *y ] { "<b>" ; f "</b>" ; }
+
+	def details(f,g) [ +MirthDocs +Str |- (*x -- *y, *y -- *z) *x -- *z ] {
+		"<details><summary>" ; f "</summary>" ; g "</details>" ;
+	}
+}
 

@@ -135,7 +135,8 @@ bin/mirth2-new.c: bin/mirth1 $(SRCS)
 	bin/mirth1 src/main.mth -o bin/mirth2-new.c
 
 bin/mirth3-new.c: bin/mirth2 $(SRCS)
-	bin/mirth2 src/main.mth -o bin/mirth3-new.c
+	mkdir -p bin/docs
+	bin/mirth2 src/main.mth --docs bin/docs -o bin/mirth3-new.c
 
 bin/mirth1.c: bin/mirth1-new.c
 	touch bin/mirth1-old.c

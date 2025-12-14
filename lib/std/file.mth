@@ -64,6 +64,18 @@ struct +File {
         end!
     }
 
+    def write! [ Str +File -- +File ] {
+        +Output.start!
+        put end!
+    }
+
+    def write-line! [ Str +File -- +File ] {
+        "\n" cat write!
+    }
+
+    def write(f)      [ (+Str |- *x -- *y) +File |- *x -- *y ] { rdip:Str(f) write! }
+    def write-line(f) [ (+Str |- *x -- *y) +File |- *x -- *y ] { rdip:Str(f "\n";) write! }
+
     inline (
         def input(f) [ (*a +Input -- *b +Input) *a +File -- *b +File ] {
             +Input.start! f +Input.end!
@@ -169,5 +181,12 @@ def +World.read-path! [ +World |- Path -- Result(IOError, Str) ] {
     open-file! +if(
         read-file! close-file! if?(nip Err, Ok),
         Err
+    )
+}
+
+def +World.write-path! [ +World |- Str Path -- Maybe(IOError) ] {
+    create-file! +if(
+        write! close-file!,
+        nip Some
     )
 }

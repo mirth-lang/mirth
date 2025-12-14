@@ -251,7 +251,12 @@ data Def {
                 Str("Already defined: "; qname;) fatal-error!
             ) drop
         )
-        dup head? for(dip(dup Some) defines!)
+        dup head? for(
+            dup defines if(
+                drop,
+                dip(dup Some) defines!
+            )
+        )
         dup name sip(defs cons) defs!
     }
 

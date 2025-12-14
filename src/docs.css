@@ -1,0 +1,46 @@
+div#index {
+  float:left;
+  display:inline-block;
+  margin:10px;
+}
+div#code {
+  display:inline-block;
+  margin:10px;
+  max-width:stretch;
+}
+
+a.module { text-decoration: none; color: darkgreen; }
+a.module:hover { text-decoration: underline dotted; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: grey;
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
