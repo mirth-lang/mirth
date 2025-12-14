@@ -570,18 +570,24 @@ struct Nest(t) {
         find(f not) none?
     }
 
+    ||| Test two nests for equality.
+    ||| This depends on an equality method `=` for list items.
     def =(eq {=}) [ (*c a a -- *c Bool) *c Nest(a) Nest(a) -- *c Bool ] {
         dip(>List) >List =(eq)
     }
 
-    def find-key(p {.key =}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
+    ||| Find nest element via a key. Return first matching element.
+    def find-key(p) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
         find(over dip(p) swap) nip
     }
 
-    def reverse-find-key(p {.key =}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
+    ||| Find nest element via a key. Return last matching element.
+    def reverse-find-key(p) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Maybe(a) ] {
         reverse-find(over dip(p) swap) nip
     }
 
+    ||| Does the nest contain an element.
+    ||| This depends on an equality method `=` for list items.
     def member(p {=}) [ (*c k a -- *c Bool) *c k Nest(a) -- *c Bool ] {
         find-key(p) some?
     }
