@@ -80,11 +80,14 @@ struct +MirthDocs {
 				"<body>\n";
 				"<div id=\"index\"><pre>";
 				docs-modules for(
-					"<a class=\"module\" href=\"" ;
-					dup module-doc-file-name;
-					"\">" ;
-					qname qname;
-					"</a>\n" ;
+					dup @module = if(
+						bold(qname qname;) "\n";,
+						"<a class=\"module\" href=\"" ;
+						dup module-doc-file-name;
+						"\">" ;
+						qname qname;
+						"</a>\n" ;
+					)
 				)
 				"</pre></div>\n";
 				"<div id=\"code\"><pre>";

@@ -1,13 +1,20 @@
-div#index {
-  float:left;
-  display:inline-block;
-  margin:10px;
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
 }
-div#code {
-  display:inline-block;
-  margin:10px;
-  max-width:stretch;
+
+body > div#index {
+  width: 160px;
 }
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
 
 a.module { text-decoration: none; color: darkgreen; }
 a.module:hover { text-decoration: underline dotted; }
