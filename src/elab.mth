@@ -1821,8 +1821,10 @@ def skip-decl-block! [ +Mirth Token |- ] {
 def elab-decl! [ +World +Mirth Token |- ] {
     dup error-token!
     dup name? unwrap("unknown declaration" emit-fatal-error!)
-    defs find-some(macro? bind(action decl?))
-    unwrap("unknown declaration" emit-fatal-error!) run
+    defs find-some(\def @def macro? bind(action decl? map(@def pack2)))
+    unwrap("unknown declaration" emit-fatal-error!)
+    unpack2 Some over2 resolved!
+    run
 }
 
 def load-module [ +World +Mirth Token |- QName -- Module ] {

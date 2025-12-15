@@ -47,15 +47,37 @@ struct +MirthDocs {
 		) nip
 	}
 
+	def anchor-class [ +Mirth +MirthDocs |- Def -- Str ] {
+		{ Alias -> name could-be-constructor if("noun", "verb") }
+		{ Module -> drop "module" }
+		{ Package -> drop "package" }
+		{ Data -> drop "type" }
+		{ Table -> drop "type" }
+		{ Type -> drop "type" }
+		{ Tag -> drop "noun" }
+		{ Prim -> drop "verb" }
+		{ Word -> name could-be-constructor if("noun", "verb") }
+	    { Buffer -> drop "noun" }
+	    { External -> drop "verb" }
+	    { Field -> drop "verb" }
+	    { Macro -> dup action match {
+	    	{ Decl -> drop2 "decl macro" }
+	    	{ Type -> drop2 "type macro" }
+	    	{ Arrow -> drop name could-be-constructor if("noun macro", "verb macro") }
+	    } }
+	}
+
 	def wrap-anchor(f) [
 		+Mirth +MirthDocs +Str token:Token |- (*x -- *y) *x -- *y
 	] {
 		@token defines if?(
-			anchor-id dup
-			"<a id=\"" ; ; "\" href=\"#" ; ; "\">" ; f "</a>" ; ,
+			"<a id=\"" ; dup anchor-id ; "\" class=\"" ; anchor-class ; "\">" ; f "</a>" ; ,
 
-			@token resolved bind:head? bind:defines bind:anchor-url if?(
-				"<a href=\"" ; ; "\">" ; f "</a>" ; ,
+			@token resolved if?(
+				dup head? bind:defines bind:anchor-url if?(
+					"<a class=\"" ; swap anchor-class ; "\" href=\"" ; ; "\">" ; f "</a>" ; ,
+					"<span class=\"" ; anchor-class ; "\">" ; f "</span>" ;
+				),
 				f
 			)
 		)
@@ -99,7 +121,7 @@ struct +MirthDocs {
 				@token row @last-row <> then(
 					+Str.freeze write(@min-indent-level repeat("    " ;) ; "\n";) "" thaw
 					@indent-level !min-indent-level
-					@token doc for:write("<blockquote>" ; ; "</blockquote>\n";)
+					@token doc for:write("<blockquote>" ; ; "</blockquote>";)
 					nonstick
 				)
 
@@ -111,22 +133,22 @@ struct +MirthDocs {
 					{ RColon -> drop }
 					{ LParen -> drop sticky("(" ;) nonstick @indent-level:succ }
 					{ RParen -> drop nonstick sticky(")" ;) @indent-level:pred }
-					{ LSquare -> drop sticky("[" ;) @indent-level:succ }
-					{ RSquare -> drop sticky("]" ;) @indent-level:pred }
-					{ LCurly -> drop sticky("{" ;) @indent-level:succ }
-					{ RCurly -> drop sticky("}" ;) @indent-level:pred }
-					{ Int -> sticky:repr; }
-					{ I8 -> sticky:repr; } { I16 -> sticky:repr; } { I32 -> sticky:repr; } { I64 -> sticky:repr; }
-					{ U8 -> sticky:repr; } { U16 -> sticky:repr; } { U32 -> sticky:repr; } { U64 -> sticky:repr; }
-					{ Str -> sticky:repr; }
-					{ F32 -> sticky:repr; } { F64 -> sticky:repr; }
-					{ LabelPop -> sticky(name; ">";) }
-					{ LabelPush -> sticky(">" ; name;) }
-					{ LabelPopR -> sticky(name; ">";) }
-					{ LabelPushR -> sticky(">" ; name;) }
-					{ LabelGet -> sticky("@" ; name;) @token has-args? then:nonstick }
-					{ LabelSet -> sticky("!" ; name;) @token has-args? then:nonstick }
-					{ LabelLam -> sticky("\\" ; name;) }
+					{ LSquare -> drop sticky:syntax("[" ;) @indent-level:succ }
+					{ RSquare -> drop sticky:syntax("]" ;) @indent-level:pred }
+					{ LCurly -> drop sticky:syntax("{" ;) @indent-level:succ }
+					{ RCurly -> drop sticky:syntax("}" ;) @indent-level:pred }
+					{ Int -> sticky:literal:repr; } { Nat -> sticky:literal:repr; }
+					{ I8 -> sticky:literal:repr; } { I16 -> sticky:literal:repr; } { I32 -> sticky:literal:repr; } { I64 -> sticky:literal:repr; }
+					{ U8 -> sticky:literal:repr; } { U16 -> sticky:literal:repr; } { U32 -> sticky:literal:repr; } { U64 -> sticky:literal:repr; }
+					{ Str -> sticky:literal:repr; }
+					{ F32 -> sticky:literal:repr; } { F64 -> sticky:literal:repr; }
+					{ LabelPop -> sticky:label(name; "&gt;";) }
+					{ LabelPush -> sticky:label("&gt;" ; name;) }
+					{ LabelPopR -> sticky:label(name; "&gt;";) }
+					{ LabelPushR -> sticky:label("&gt;" ; name;) }
+					{ LabelGet -> sticky:label("@" ; name;) @token has-args? then:nonstick }
+					{ LabelSet -> sticky:label("!" ; name;) @token has-args? then:nonstick }
+					{ LabelLam -> sticky:label("\\" ; name;) }
 					{ _ -> drop }
 				}
 
@@ -153,6 +175,9 @@ struct +MirthDocs {
 	}
 
 	def bold(f) [ +MirthDocs +Str |- (*x -- *y) *x -- *y ] { "<b>" ; f "</b>" ; }
+	def label(f) [ +MirthDocs +Str |- (*x -- *y) *x -- *y ] { "<span class=\"label\">" ; f "</span>" ; }
+	def literal(f) [ +MirthDocs +Str |- (*x -- *y) *x -- *y ] { "<span class=\"literal\">" ; f "</span>" ; }
+	def syntax(f) [ +MirthDocs +Str |- (*x -- *y) *x -- *y ] { "<span class=\"syntax\">" ; f "</span>" ; }
 
 	def details(f,g) [ +MirthDocs +Str |- (*x -- *y, *y -- *z) *x -- *z ] {
 		"<details><summary>" ; f "</summary>" ; g "</details>" ;

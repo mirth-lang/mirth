@@ -16,8 +16,26 @@ body > div#code {
 body { margin: 0; }
 body > div > pre { margin: 10px; }
 
-a.module { text-decoration: none; color: darkgreen; }
+a.module { text-decoration: none; color: brown; }
 a.module:hover { text-decoration: underline dotted; }
+
+a.verb { text-decoration: none; color: blue; }
+a.verb:hover { text-decoration: underline dotted; }
+span.verb { color: blue; }
+
+a.noun { text-decoration: none; color: green; }
+a.noun:hover { text-decoration: underline dotted; }
+span.noun { color: green; }
+
+a.type { text-decoration: none; color: red; }
+a.type:hover { text-decoration: underline dotted; }
+span.type { color: red; }
+
+.label { color: purple; }
+.literal { color: darkgreen; }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
 
 #code details {
   display: inline;
