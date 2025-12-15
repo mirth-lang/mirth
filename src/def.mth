@@ -148,7 +148,7 @@ data Def {
         { External -> head Some }
         { Word -> head Some }
         { Field -> head Some }
-        { Tag -> .data head? }
+        { Tag -> head? }
         { Macro -> head? }
     }
 

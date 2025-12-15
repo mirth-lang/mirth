@@ -74,11 +74,23 @@ struct +MirthDocs {
 			"<a id=\"" ; dup anchor-id ; "\" class=\"" ; anchor-class ; "\">" ; f "</a>" ; ,
 
 			@token resolved if?(
-				dup head? bind:defines bind:anchor-url if?(
-					"<a class=\"" ; swap anchor-class ; "\" href=\"" ; ; "\">" ; f "</a>" ; ,
-					"<span class=\"" ; anchor-class ; "\">" ; f "</span>" ;
+				dup module? if?(
+					nip "<a class=\"module\" href=\"" ; module-doc-file-name; "\">" ; f "</a>" ; ,
+
+					dup head? bind:defines bind:anchor-url if?(
+						"<a class=\"" ; swap anchor-class ; "\" href=\"" ; ; "\">" ; f "</a>" ; ,
+						"<span class=\"" ; anchor-class ; "\">" ; f "</span>" ;
+					)
 				),
-				f
+
+				@token name? has:could-be-label-name? and(@token succ lcolon? >Bool) if(
+					"<span class=\"label\">" ; f "</span>" ; ,
+
+					@token module-header? or(@token module-import?) if(
+						"<span class=\"decl macro syntax\">" ; f "</span>" ; ,
+						f
+					)
+				)
 			)
 		)
 	}
@@ -119,9 +131,12 @@ struct +MirthDocs {
 			while( @token none? not,
 
 				@token row @last-row <> then(
-					+Str.freeze write(@min-indent-level repeat("    " ;) ; "\n";) "" thaw
+					+Str.freeze write(
+						@min-indent-level repeat("    " ;) ; "\n";
+						@token row @last-row 1+ > then("\n";)
+					) "" thaw
 					@indent-level !min-indent-level
-					@token doc for:write("<blockquote>" ; ; "</blockquote>";)
+					@token doc for:write(@indent-level repeat("    " ;) "<blockquote>" ; ; "</blockquote>\n";)
 					nonstick
 				)
 

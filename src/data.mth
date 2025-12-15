@@ -234,6 +234,7 @@ table +Mirth |- Tag {
     value: Int
     sig?: Maybe(Token)
     ~ctx-type: Prop([Ctx ArrowType])
+    head?: Maybe(Token) { @self data head? }
     label-inputs: List(Label) { @self label-inputs-from-sig }
     num-label-inputs: Nat { @self label-inputs len }
     num-type-inputs: Nat { @self num-type-inputs-from-sig }
@@ -398,8 +399,8 @@ def data-tags-end? [ +Mirth |- Token -- Bool ] {
 |||
 def parse-data-tag [ +Mirth Token |- SyntaxDataTag ] {
     dup doc >doc
-    dup >head
     dup int? dup >value? then(succ)
+    dup >head
     dup name? filter(could-be-constructor)
     unwrap("Expected constructor name." emit-fatal-error!) >name
     succ dup arrow? if(
@@ -534,6 +535,7 @@ def elab-data-tag! [ +Mirth Data |- SyntaxDataTag -- ] {
     value?> else?( @data last-tag-value 1+ ) >value
     Tag.Make! >tag
     @tag @data add-tag!
+    @head Some @tag head?!
     @tag Def.Tag register
 
     head> @tag @tag PropLabel.TagType prop2(

@@ -1860,7 +1860,8 @@ def parse-module-import [ +Mirth Token |- ModuleImport ] {
 ||| Process a module import statement.
 def process-module-import! [ +World +Mirth |- ModuleImport -- ] {
     /ModuleImport
-    name> dup with-error-token(dup elab-module-qname load-module)
+    name> dup dup with-error-token(dup elab-module-qname load-module)
+    tuck Def.Module Some swap resolved!
     swap module sip(imports swap List.Snoc) imports!
 }
 

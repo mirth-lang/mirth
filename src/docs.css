@@ -60,6 +60,7 @@ span.type { color: red; }
   display:inline;
 }
 #code blockquote {
+  display: inline-block;
   border-left: 1px dotted grey;
   padding-left: 0.2em;
   padding-bottom: 0.4em;
