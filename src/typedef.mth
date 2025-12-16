@@ -29,6 +29,7 @@ table +Mirth |- TypeDef {
     def params     [ +Mirth |- TypeDef -- List(Var)    ] { ~params force! }
 
     def name; [ +Mirth +Str |- TypeDef -- ] { rdip:name name; }
+    def arity [ +Mirth |- TypeDef -- Int ] { qname-hard arity }
 
     def New! [ +Mirth |- doc:Maybe(Str) head?:Maybe(Token) name:Name state:PropState(QName) -- TypeDef ] {
         TypeDef.Make!

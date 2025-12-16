@@ -188,7 +188,7 @@ data Def {
         { Prim -> arity }
         { Data -> arity }
         { Table -> drop 0 }
-        { Type -> drop 0 }
+        { Type -> arity }
         { External -> arity }
         { Word -> arity >Int }
         { Field -> drop 0 }

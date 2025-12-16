@@ -330,6 +330,7 @@ data Type {
         { Meta -> expand-if(arity, drop 0) }
         { Data -> arity }
         { App -> drop arity 1- }
+        { Prim -> arity }
         { _ -> drop 0 }
     }
 
@@ -503,6 +504,11 @@ data PrimType {
         { STACK -> False }
         { RESOURCE -> False }
         { _ -> drop True }
+    }
+
+    ||| Get arity of primitive type constructor.
+    def arity [ +Mirth |- PrimType -- Int ] {
+        tycon-qname arity
     }
 
     ||| Get primitive type constructor name.
