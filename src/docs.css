@@ -1,3 +1,12 @@
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
 body > div {
   float: left;
   height: 100vh;
@@ -16,23 +25,23 @@ body > div#code {
 body { margin: 0; }
 body > div > pre { margin: 10px; }
 
-a.module { text-decoration: none; color: brown; }
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
 a.module:hover { text-decoration: underline dotted; }
 
-a.verb { text-decoration: none; color: blue; }
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
 a.verb:hover { text-decoration: underline dotted; }
-span.verb { color: blue; }
 
-a.noun { text-decoration: none; color: green; }
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
 a.noun:hover { text-decoration: underline dotted; }
-span.noun { color: green; }
 
-a.type { text-decoration: none; color: red; }
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
 a.type:hover { text-decoration: underline dotted; }
-span.type { color: red; }
 
-.label { color: purple; }
-.literal { color: darkgreen; }
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
 
 .syntax { font-weight: bold;  }
 .macro { font-weight: bold; }
@@ -66,7 +75,7 @@ span.type { color: red; }
   padding-bottom: 0.4em;
   padding-top: 0.4em;
   margin: 0;
-  color: grey;
+  color: light-dark(grey, lightgrey);
 }
 .atom > .type-info { display:none; }
 .atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
