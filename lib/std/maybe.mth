@@ -9,42 +9,102 @@ alias None Maybe.None
 alias +Some +Maybe.+Some
 alias +None +Maybe.+None
 
+||| <b>Maybe(t)</b> is an optional value of type <b>t</b>.
+||| It is either empty, or it holds a value of type <b>t</b>.
 data Maybe(t) {
     0 None
     1 Some [ t ]
     --
-    inline {
-        def len [ Maybe(t) -- Nat ] { enum-value >Nat-unsafe }
-        def none? [ Maybe(t) -- Bool ] { enum-value 0= }
-        def some? [ Maybe(t) -- Bool ] { enum-value 0<> }
-        def bool  [ Maybe(t) -- Bool ] { some? }
-        def >Bool [ Maybe(t) -- Bool ] { some? }
-        def not [ Maybe(t) -- Bool ] { none? }
+    ||| Return the number of items held (0 for <b>None</b>, 1 for <b>Some</b>).
+    inline def len [ Maybe(t) -- Nat ] { enum-value >Nat-unsafe }
+
+    ||| Is it empty?
+    inline def none? [ Maybe(t) -- Bool ] { enum-value 0= }
+
+    ||| Is it non-empty?
+    inline def some? [ Maybe(t) -- Bool ] { enum-value 0<> }
+
+    ||| Convert to <b>Bool</b>. Same as <b>Maybe.some?</b>
+    alias bool Maybe.some?
+
+    ||| Convert to <b>Bool</b>. Same as <b>Maybe.some?</b>
+    alias >Bool Maybe.some?
+
+    ||| Convert to <b>Bool</b> then negate it. Same as <b>Maybe.none?</b>
+    alias not Maybe.none?
+
+    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
+    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, and <b>g</b> if it is empty.
+    def if(f,g) [ (*x -- *y, *x -- *y) *x Maybe(t) -- *y ] { some? if(f,g) }
+
+    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
+    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, otherwise does nothing.
+    def then(f) [ (*x -- *x) *x Maybe(t) -- *x ] { some? then(f) }
+
+    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
+    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is empty, otherwise does nothing.
+    def else(f) [ (*x -- *x) *x Maybe(t) -- *x ] { some? else(f) }
+
+    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
+    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, otherwise return <b>False</b>.
+    def and(f) [ (*x -- *x Bool) *x Maybe(t) -- *x Bool ] { some? and(f) }
+
+    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
+    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is empty, otherwise return <b>True</b>.
+    def or(f) [ (*x -- *x Bool) *x Maybe(t) -- *x Bool ] { some? or(f) }
+
+    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value. Otherwise execute <b>g</b>.
+    def if?(f,g) [ (*a b -- *c, *a -- *c) *a Maybe(b) -- *c ] {
+        { Some -> f }
+        { None -> g }
     }
-    def if(f,g) { some? if(f,g) }
-    def then(f) { some? then(f) }
-    def else(f) { some? else(f) }
-    def and(f)  { some? and(f) }
-    def or(f)   { some? or(f) }
 
-    def if?(f,g) [ (*a b -- *c, *a -- *c) *a Maybe(b) -- *c          ] { { Some -> f  } { None -> g    } }
-    def then?(f) [ (*a b -- *a)           *a Maybe(b) -- *a          ] { { Some -> f  } { None -> id   } }
-    def else?(f) [ (*a   -- *a b)         *a Maybe(b) -- *a b        ] { { Some -> id } { None -> f    } }
-    def and?(f)  [ (*a b -- *a Maybe(c))  *a Maybe(b) -- *a Maybe(c) ] { { Some -> f  } { None -> None } }
-    def or?(f)   [ (*a   -- *a Maybe(b))  *a Maybe(b) -- *a Maybe(b) ] { { None -> f  } { _    -> id   } }
+    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value.
+    def then?(f) [ (*a b -- *a) *a Maybe(b) -- *a ] {
+        { Some -> f }
+        { None -> id }
+    }
 
-    def unwrap(f)     { { Some -> id   } { None -> f } }
-    def >List {
+    ||| Execute <b>f</b> if <b>Maybe(t)</b> is empty to generate a replacement value. Otherwise return value.
+    def else?(f) [ (*a -- *a b) *a Maybe(b) -- *a b ] {
+        { Some -> id }
+        { None -> f }
+    }
+
+    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value. Otherwise return <b>None</b>.
+    def and?(f) [ (*a b -- *a Maybe(c))  *a Maybe(b) -- *a Maybe(c) ] {
+        { Some -> f }
+        { None -> None }
+    }
+
+    ||| Execute <b>f</b> if <b>Maybe(t)</b> is empty. Otherwise return <b>Maybe(t)</b> unchanged.
+    def or?(f) [ (*a -- *a Maybe(b))  *a Maybe(b) -- *a Maybe(b) ] {
+        { None -> f }
+        { _ -> id }
+    }
+
+    ||| Extract value out of <b>Maybe(t)</b>, or execute <b>f</b> if empty.
+    def unwrap(f) [ (*a -- *a t) *a Maybe(t) -- *a t ] {
+        { Some -> id }
+        { None -> f }
+    }
+
+    ||| Convert <b>Maybe(t)</b> into a <b>List(t)</b>.
+    def >List [ Maybe(t) -- List(t) ] {
         { None -> L0 }
         { Some -> L1 }
     }
 
-    def = (eq {=}) [ (*c a a -- *c Bool) *c Maybe(a) Maybe(a) -- *c Bool ] {
+    ||| Test two <b>Maybe(t)</b> values for equality.
+    ||| Depends on an equality method <b>=</b> for <b>t</b>.
+    def = (eq {=}) [ (*c t t -- *c Bool) *c Maybe(t) Maybe(t) -- *c Bool ] {
         { None -> none? }
         { Some -> swap if?(swap eq, drop False) }
     }
 
-    def compare (cmp {compare}) [ (*c a a -- *c Comparison) *c Maybe(a) Maybe(a) -- *c Comparison ] {
+    ||| Compare two <b>Maybe(t)</b> values.
+    ||| Depends on a <b>compare</b> method for <b>t</b>
+    def compare (cmp {compare}) [ (*c t t -- *c Comparison) *c Maybe(t) Maybe(t) -- *c Comparison ] {
         { None -> match {
             { None -> Comparison.EQ }
             { Some -> drop Comparison.GT }
@@ -55,38 +115,64 @@ data Maybe(t) {
         }}
     }
 
-    def map(f)  { { Some -> f Some } { None -> None  } }
-    def bind(f) { { Some -> f      } { None -> None  } }
-    def for(f)  { { Some -> f      } { None -> id    } }
-    def has(f)  { { Some -> f      } { None -> False } }
-    def all(f)  { { Some -> f      } { None -> True  } }
+    ||| Transform held value via function.
+    def map(f) [ (*x a -- *x b) *x Maybe(a) -- *x Maybe(b) ] {
+        { Some -> f Some }
+        { None -> None }
+    }
 
+    ||| Transform held value via function, and flatten the result. This is a monadic bind.
+    def bind(f) [ (*x a -- *x Maybe(b)) *x Maybe(a) -- *x Maybe(b) ] {
+        { Some -> f }
+        { None -> None }
+    }
 
-    ||| Consume the value with `g` (replacing with `None`) if the predicate `f` returns true
+    ||| Execute action on held value. Otherwise do nothing.
+    def for(f) [ (*x t -- *x) *x Maybe(t) -- *x ] {
+        { Some -> f }
+        { None -> id }
+    }
+
+    ||| Execute predicate on held value. Otherwise return <b>False</b>.
+    def has(f) [ (*x t -- *x Bool) *x Maybe(t) -- *x Bool ] {
+        { Some -> f }
+        { None -> False }
+    }
+
+    ||| Execute predicate on held value. Otherwise return <b>True</b>.
+    def all(f) [ (*x t -- *x Bool) *x Maybe(t) -- *x Bool ] {
+        { Some -> f}
+        { None -> True }
+    }
+
+    ||| Consume held value with <b>g</b> (replacing with <b>None</b>) if the predicate <b>f</b> returns true.
     |||
-    |||   for?(updated?, refresh!)
-    |||   for?(deleted?, clean-up!)
+    |||     for?(updated?, refresh!)
+    |||     for?(deleted?, clean-up!)
     |||
     def for?(f, g) [ (*a b -- *a Bool, *a b -- *a) *a Maybe(b) -- *a Maybe(b) ] {
         bind(dup dip:f swap if(g None, Some))
     }
 
-
-    ||| Consume `Some` with `f` if `q eq` is true
+    ||| Execute action <b>f</b> if held value equals <b>q</b>, consuming held value (replacing with <b>None</b>).
+    ||| Depends on an equality method <b>=</b> for <b>t</b>.
     |||
-    |||   @command Some
-    |||   case("parse" =, run-parser!)
-    |||   case("help" =, show-help!)
+    |||     @command Some
+    |||     case("parse", run-parser!)
+    |||     case("help", show-help!)
     |||
-    def case(q, f, eq {=}) [ (*x a -- *x a a, *x -- *x, *x a a -- *x Bool) *x Maybe(a) -- *x Maybe(a) ] {
+    def case(q, f, eq {=}) [ (*x t -- *x t t, *x -- *x, *x t t -- *x Bool) *x Maybe(t) -- *x Maybe(t) ] {
         for?(q eq, drop f)
     }
 
-    def filter(f) [ (*a b -- *a Bool) *a Maybe(b) -- *a Maybe(b) ] {
+    ||| Run predicate on held value, discarding held value if predicate returns false.
+    def filter(f) [ (*a t -- *a Bool) *a Maybe(t) -- *a Maybe(t) ] {
         { Some -> dup dip(f) swap if(Some, drop None) }
         { None -> None }
     }
 
+    ||| Combine and transform held values of two <b>Maybe</b> values via a function.
+    ||| Return <b>None</b> if any of the values are <b>None</b>.
     def map2(f) [ (*c x y -- *c z) *c Maybe(x) Maybe(y) -- *c Maybe(z) ] {
         { None -> drop None }
         { Some ->
@@ -97,58 +183,142 @@ data Maybe(t) {
         }
     }
 
+    ||| Combine and transform held values of two <b>Maybe</b> values via a function.
+    ||| Return <b>None</b> if any of the values are <b>None</b>. Same as <b>Maybe.map2</b>.
+    alias zip(f) Maybe.map2
+
+    ||| Combine held values on two <b>Maybe</b> values into a tuple.
     def zip [ Maybe(x) Maybe(y) -- Maybe([x y]) ] { map2(pack2) }
 
-    def repr;(f {repr;}) [ (t +Str -- +Str) Maybe(t) +Str -- +Str ] {
+    ||| Output code-like string representation of <b>Maybe(t)</b>.
+    ||| Depends on a <b>repr;</b> method for held value.
+    def repr;(f {repr;}) [ *x +Str |- (t --) Maybe(t) -- ] {
         { None -> "None" ; }
         { Some -> f " Some" ; }
     }
 }
 
+||| <b>+Maybe(+t)</b> is an optional resource of type <b>+t</b>.
+||| It is either empty or holds a resource of type <b>+t</b>.
 data +Maybe(+t) {
     0 +None
     1 +Some [ +t ]
     --
-    def +none? [ +Maybe(+t) -- +Maybe(+t) Bool ] { +None -> Yes +None, +Some -> No  +Some }
-    def +some? [ +Maybe(+t) -- +Maybe(+t) Bool ] { +None -> No  +None, +Some -> Yes +Some }
 
-    def +if(f,g) [ (*a +b -- *c, *a -- *c)   *a +Maybe(+b) -- *c            ] { { +Some -> f  } { +None -> g     } }
-    def +then(f) [ (*a +b -- *a)             *a +Maybe(+b) -- *a            ] { { +Some -> f  } { +None -> id    } }
-    def +else(f) [ (*a    -- *a +b)          *a +Maybe(+b) -- *a +b         ] { { +Some -> id } { +None -> f     } }
-    def +and(f)  [ (*a +b -- *a +Maybe(+c))  *a +Maybe(+b) -- *a +Maybe(+c) ] { { +Some -> f  } { +None -> +None } }
-    def +or(f)   [ (*a    -- *a +Maybe(+b))  *a +Maybe(+b) -- *a +Maybe(+b) ] { { +None -> f  } { +Some -> +Some } }
+    ||| Is the resource empty?
+    def +none? [ +Maybe(+t) |- Bool ] {
+        { +None -> Yes +None }
+        { +Some -> No  +Some }
+    }
 
-    def +map(f)  { { +Some -> f +Some } { +None -> +None  } }
-    def +bind(f) { { +Some -> f       } { +None -> +None  } }
-    def +for(f)  { { +Some -> f       } { +None -> id     } }
-    def +has(f)  [ (*a +b -- *a +b Bool) *a +Maybe(+b) -- *a +Maybe(+b) Bool ] { { +Some -> f +Some } { +None -> +None False  } }
-    def +all(f)  [ (*a +b -- *a +b Bool) *a +Maybe(+b) -- *a +Maybe(+b) Bool ] { { +Some -> f +Some } { +None -> +None True   } }
+    ||| Is the resource non-empty?
+    def +some? [ +Maybe(+t) |- Bool ] {
+        { +None -> No  +None }
+        { +Some -> Yes +Some }
+    }
+
+    ||| Execute <b>f</b> with held resource, otherwise execute <b>g</b>.
+    def +if(f,g) [ (*a +b -- *c, *a -- *c) *a +Maybe(+b) -- *c ] {
+        { +Some -> f }
+        { +None -> g }
+    }
+
+    ||| Execute <b>f</b> with held resource, otherwise do nothing.
+    def +then(f) [ (*a +b -- *a) *a +Maybe(+b) -- *a ] {
+        { +Some -> f }
+        { +None -> id }
+    }
+
+    ||| Return held resource, otherwise execute <b>f</b>.
+    def +else(f) [ (*a -- *a +b) *a +Maybe(+b) -- *a +b ] {
+        { +Some -> id }
+        { +None -> f }
+    }
+
+    ||| Execute <b>f</b> with held resource, otherwise return <b>+None</b>.
+    def +and(f) [ (*a +b -- *a +Maybe(+c))  *a +Maybe(+b) -- *a +Maybe(+c) ] {
+        { +Some -> f }
+        { +None -> +None }
+    }
+
+    ||| Execute <b>f</b> if empty, otherwise return <b>+Maybe(t)</b> as is.
+    def +or(f) [ (*a -- *a +Maybe(+b)) *a +Maybe(+b) -- *a +Maybe(+b) ] {
+        { +None -> f }
+        { +Some -> +Some }
+    }
+
+    ||| Transform held resource via function.
+    def +map(f) [ *a |- (+b -- +c) +Maybe(+b) -- +Maybe(+c) ] {
+        { +Some -> f +Some }
+        { +None -> +None }
+    }
+
+    ||| Transform held resource via function, and flatten the result. Same as <b>+Maybe.+and</b>
+    def +bind(f) [ *a |- (+b -- +Maybe(+c)) +Maybe(+b) -- +Maybe(+c) ] {
+        { +Some -> f }
+        { +None -> +None }
+    }
+
+    ||| Execute action with held resource. Otherwise do nothing.
+    def +for(f) [ *a |- (+b --) +Maybe(+b) -- ] {
+        { +Some -> f }
+        { +None -> id }
+    }
+
+    ||| Run predicate over held resource, otherwise return <b>False</b>.
+    def +has(f)  [ (*a +b |- Bool) *a +Maybe(+b) |- Bool ] {
+        { +Some -> f +Some }
+        { +None -> +None False }
+    }
+
+    ||| Run predicate over held resource, otherwise return <b>True</b>.
+    def +all(f)  [ (*a +b |- Bool) *a +Maybe(+b) |- Bool ] {
+        { +Some -> f +Some }
+        { +None -> +None True }
+    }
+
+    ||| Drop this resource.
+    ||| Depends on an <b>rdrop</b> method for held resource.
+    def rdrop(f {rdrop}) [ *a |- (+t --) +Maybe(+t) -- ] {
+        { +Some -> f }
+        { +None -> }
+    }
+
+    ||| Duplicate this resource.
+    ||| Depends on an <b>rdup</b> method for held resource.
+    def rdup(f {rdup}) [ *a |- (+t -- +t +t) +Maybe(+t) -- +Maybe(+t) +Maybe(+t) ] {
+        { +Some -> f rdip:+Some +Some }
+        { +None -> +None +None }
+    }
 }
 
+||| Repeat loop while <b>f</b> returns <b>Some</b>, and use held value in <b>g</b>.
 def while-some(f,g) [ (*a -- *a Maybe(b), *a b -- *a) *a -- *a ] {
     while(f if?(g True, False))
 }
 
+||| Repeat loop until <b>f</b> returns <b>Some</b>, returning held value.
 def while-none(f,g) [ (*a -- *a Maybe(b), *a -- *a) *a -- *a b ] {
     None while(drop f dup if(False, dip:g True))
     unwrap(impossible!)
 }
 
+||| Repeat loop until <b>f</b> returns <b>Some</b>, returning held value.
 def while-none(f) [ (*a -- *a Maybe(b)) *a -- *a b ] {
     None until(drop f dup some?) unwrap(impossible!)
 }
 
+||| Turn <b>Bool</b> into a <b>Maybe</b> by supplying held value via a function <b>f</b>.
 inline def Bool.>Maybe(f) [ ( *a -- *a b ) *a Bool -- *a Maybe(b) ] {
     if(f Some, None)
 }
 
+||| Turn <b>Bool</b> into a <b>Maybe</b> by supplying held value via a function <b>f</b>, and a backup action <b>g</b>.
 inline def Bool.>Maybe(f,g) [ (*a -- *b c, *a -- *b) *a Bool -- *b Maybe(c) ] {
     if(f Some, g None)
 }
 
-
-
-||| Intended to be used with `Maybe.case` like:
+||| Intended to be used with <b>Maybe.case</b> like:
 |||
 |||     switch?(
 |||         case("value-1", do-something)
