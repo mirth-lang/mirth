@@ -149,97 +149,195 @@ data Arch {
 }
 
 # TODO: require +World for these
-inline def argc [ -- Int ] { prim-sys-argc >Int }
-inline def argv [ -- Ptr ] { prim-sys-argv }
+inline def raw-argc [ +World +Unsafe |- Int ] { prim-sys-argc >Int }
+inline def raw-argv [ +World +Unsafe |- Ptr ] { prim-sys-argv }
 
-inline {
-    def rotr [ a b c -- c a b ] { swap dip(swap) }
-    def rotl [ a b c -- b c a ] { dip(swap) swap }
+||| Dig up the third value, placing it on top. The inverse of <b>bury</b>.
+inline def dig [ x a b -- a b x ] { dip:swap swap }
+alias rotl dig
 
-    def rot4r [ a b c d -- d a b c ] { swap dip(rotr) }
-    def rot4l [ a b c d -- b c d a ] { dip(rotl) swap }
+||| Dig up the fourth value, placing it on top. The inverse of <b>buury</b>.
+inline def diig [ x a b c -- a b c x ] { dip:dig  swap }
+alias rot4l diig
 
-    def rrotr [ +a +b +c -- +c +a +b ] { rswap rdip(rswap) }
-    def rrotl [ +a +b +c -- +b +c +a ] { rdip(rswap) rswap }
+||| Dig up the fifth value, placing it on top. The inverse of <b>buuury</b>.
+inline def diiig [ x a b c d -- a b c d x ] { dip:diig swap }
 
-    def rrot4r [ +a +b +c +d -- +d +a +b +c ] { rswap rdip(rrotr) }
-    def rrot4l [ +a +b +c +d -- +b +c +d +a ] { rdip(rrotl) rswap }
+||| Bury the top value down below the third. The inverse of <b>dig</b>.
+inline def bury [ a b x -- x a b ] { swap dip:swap }
+alias rotr bury
 
-    def swap2 [ a b c d -- c d a b ] { dip(rotr) rotr }
+||| Bury the top value below the fourth. The inverse of <b>diig</b>.
+inline def buury [ a b c x -- x a b c ] { swap dip:bury }
+alias rot4r buury
 
-    def over  [ a b           -- a b           a ] { dip(dup)   swap }
-    def over2 [ a b1 b2       -- a b1 b2       a ] { dip(over)  swap }
-    def over3 [ a b1 b2 b3    -- a b1 b2 b3    a ] { dip(over2) swap }
-    def over4 [ a b1 b2 b3 b4 -- a b1 b2 b3 b4 a ] { dip(over3) swap }
+||| Bury the top value below the fifth. The inverse of <b>diiig</b>.
+inline def buuury [ a b c d x -- x a b c d ] { swap dip:buury }
 
-    def tuck [ a b -- b a b ] { dup dip(swap) }
+||| Dig up the third resource, placing it on top. The inverse of <b>rbury</b>.
+inline def rdig [ +x +a +b -- +a +b +x ] { rdip:rswap rswap }
+alias rrotl rdig
 
-    def nip [ a b -- b ] { dip(drop) }
+||| Dig up the fourth resource, placing it on top. The inverse of <b>rbuury</b>.
+inline def rdiig [ +x +a +b +c -- +a +b +c +x ] { rdip:rdig rswap }
+alias rrot4l rdiig
 
-    def dup2 [ a b -- a b a b ] { over over }
-    def dup3 [ a b c -- a b c a b c ] { dup dip(dip(dup2) rotr) }
+||| Dig up the fifth resource, placing it on top. The inverse of <b>rbuuury</b>.
+inline def rdiiig [ +x +a +b +c +d -- +a +b +c +d +x ] { rdip:rdiig rswap }
 
-    def dip2(f) [ (*a -- *b) *a c1 c2 -- *b c1 c2 ] { dip(dip(f)) }
-    def dip3(f) [ (*a -- *b) *a c1 c2 c3 -- *b c1 c2 c3 ] { dip(dip2(f)) }
-    def dip4(f) [ (*a -- *b) *a c1 c2 c3 c4 -- *b c1 c2 c3 c4 ] { dip(dip3(f)) }
-    def dip5(f) [ (*a -- *b) *a c1 c2 c3 c4 c5 -- *b c1 c2 c3 c4 c5 ] { dip(dip4(f)) }
+||| Bury the top resource below the third. The inverse of <b>rdig</b>.
+inline def rbury [ +a +b +x -- +x +a +b ] { rswap rdip:rswap }
+alias rrotr rbury
 
-    def rdip_(f) [ (*a +r1 -- *b +r2) *a +c +r1 -- *b +c +r2 ] { rswap rdip(f) rswap }
-    def rdip2(f) [ (*a -- *b) *a +c1 +c2 -- *b +c1 +c2 ] { rdip(rdip(f)) }
-    def rdip3(f) [ (*a -- *b) *a +c1 +c2 +c3 -- *b +c1 +c2 +c3 ] { rdip(rdip2(f)) }
+||| Bury the top resource below the fourth. The inverse of <b>rdiig</b>.
+inline def rbuury [ +a +b +c +x -- +x +a +b +c ] { rswap rdip:rbury }
+alias rrot4r rbuury
 
-    def sip(f)  [ (*a x     -- *b) *a x     -- *b x     ] { dup  dip(f)  }
-    def sip2(f) [ (*a x1 x2 -- *b) *a x1 x2 -- *b x1 x2 ] { dup2 dip2(f) }
+||| Bury the top resource below the fifth. The inverse of <b>rdiiig</b>.
+inline def rbuuury [ +a +b +c +d +x -- +x +a +b +c +d ] { rswap rdip:rbuury }
 
-    def dip_(f) [ (*a x -- *b y) *a c x -- *b c y ] { swap dip(f) swap }
-    def sip_(f) [ (*a x -- *b y) *a   x -- *b x y ] { dup  dip(f) swap }
+||| Dup the second value, placing the copy on top.
+inline def over [ a b |- a ] { dip:dup swap }
 
-    def both(f) [ (a -- b) a a -- b b ] { dip(f) f }
+||| Dup the third value, placing the copy on top.
+inline def over2 [ a b1 b2 |- a ] { dip:over swap }
+alias oover over2
 
-    def on2(f,g) [
-        ( *a x1 -- *b x2
-        , *b y1 -- *c y2
-        ) *a x1 y1 -- *c x2 y2 ]
-        { dip(f) dip_(g) }
-    def on3(f,g,h) [
-        ( *a x1 -- *b x2
-        , *b y1 -- *c y2
-        , *c z1 -- *d z2
-        ) *a x1 y1 z1 -- *d x2 y2 z2 ]
-        { dip:on2(f,g) dip_:dip_(h) }
-    def on4(f,g,h,i) [
-        ( *a x1 -- *b x2
-        , *b y1 -- *c y2
-        , *c z1 -- *d z2
-        , *d w1 -- *e w2
-        ) *a x1 y1 z1 w1 -- *e x2 y2 z2 w2 ]
-        { dip:on3(f,g,h) dip_:dip_:dip_(i) }
+||| Dup the fourth value, placing the copy on top.
+inline def over3 [ a b1 b2 b3 |- a ] { dip:over2 swap }
+alias ooover over3
 
-    def on2(f) [ (*a x -- *a y) *a x x     -- *a y y     ] { on2(f,f)     }
-    def on3(f) [ (*a x -- *a y) *a x x x   -- *a y y y   ] { on3(f,f,f)   }
-    def on4(f) [ (*a x -- *a y) *a x x x x -- *a y y y y ] { on4(f,f,f,f) }
+||| Dup the fifth value, placing the copy on top.
+inline def over4 [ a b1 b2 b3 b4 |- a ] { dip:over3 swap }
+alias oooover over4
 
-    def 2on2(f,g) [ (*x a1 b1 -- *y c1, *y a2 b2 -- *z c2) *x a1 b1 a2 b2 -- *z c1 c2 ] {
-        dip2(f) rotl dip(g) swap
-    }
-    def 2on2(f) [ *x |- (a b -- c) a b a b -- c c ] { 2on2(f,f) }
+||| Dup the top value, placing the copy below the second.
+inline def tuck [ a b -- b a b ] { dup dip:swap }
 
-    def drop2 [ a b         -- ] { drop drop                     }
-    def drop3 [ a b c       -- ] { drop drop drop                }
-    def drop4 [ a b c d     -- ] { drop drop drop drop           }
-    def drop5 [ a b c d e   -- ] { drop drop drop drop drop      }
-    def drop6 [ a b c d e f -- ] { drop drop drop drop drop drop }
+||| Drop the second value.
+inline def nip [ a b -- b ] { dip:drop }
 
-    def rdrop2 (rd1 {rdrop}, rd2 {rdrop}) [ ( +a --, +b -- ) +a +b -- ] { rd2 rd1 }
-    def rdrop3 (rd1 {rdrop}, rd2 {rdrop}, rd3 {rdrop}) [ ( +a --, +b --, +c -- ) +a +b +c -- ] { rd3 rd2 rd1 }
+||| Swap two pairs of values.
+inline def swap2 [ a1 a2 b1 b2 -- b1 b2 a1 a2 ] { dip:rotr rotr }
+alias 2swap swap2
 
-    def flip3 [ a b c   --   c b a ] { >x1 >x2 >x3     x1> x2> x3>     }
-    def flip4 [ a b c d -- d c b a ] { >x1 >x2 >x3 >x4 x1> x2> x3> x4> }
+||| Duplicate a pair of values.
+inline def dup2 [ a b -- a b a b ] { over over }
+alias 2dup dup2
 
-    def repeat(f)    [ (*a -- *a)     *a Nat -- *a ] { while(dup 0>, dip(f) pred) drop }
-    def count(f)     [ (*a Nat -- *a) *a Nat -- *a ] { 0u  swap repeat(dup dip(f) 1+)   drop }
-    def countdown(f) [ (*a Nat -- *a) *a Nat -- *a ] { dup swap repeat(pred dup dip(f)) drop }
+||| Duplicate a triple of values.
+inline def dup3 [ a b c -- a b c a b c ] { dip:2dup dup dip:bury }
+alias 3dup dup3
+
+||| Perform action under top two values.
+inline def dip2(f) [ (*a -- *b) *a c1 c2 -- *b c1 c2 ] { dip:dip:f }
+alias 2dip(f) dip2
+
+||| Perform action under top three values.
+inline def dip3(f) [ (*a -- *b) *a c1 c2 c3 -- *b c1 c2 c3 ] { dip:dip2:f }
+alias 3dip(f) dip3
+
+||| Perform action under top four values.
+inline def dip4(f) [ (*a -- *b) *a c1 c2 c3 c4 -- *b c1 c2 c3 c4 ] { dip:dip3:f }
+alias 4dip(f) dip4
+
+||| Perform action under top five values.
+inline def dip5(f) [ (*a -- *b) *a c1 c2 c3 c4 c5 -- *b c1 c2 c3 c4 c5 ] { dip:dip4:f }
+alias 5dip(f) dip5
+
+||| Perform action while hiding second value.
+inline def dip_(f) [ (*a x -- *b y) *a c x -- *b c y ] { swap dip(f) swap }
+
+||| Perform action while hiding second resource.
+inline def rdip_(f) [ (*a +r1 -- *b +r2) *a +c +r1 -- *b +c +r2 ] { rswap rdip(f) rswap }
+
+||| Perform action under two resources.
+inline def rdip2(f) [ (*a -- *b) *a +c1 +c2 -- *b +c1 +c2 ] { rdip(rdip(f)) }
+
+||| Perform action under three resources.
+inline def rdip3(f) [ (*a -- *b) *a +c1 +c2 +c3 -- *b +c1 +c2 +c3 ] { rdip(rdip2(f)) }
+
+||| Perform action while preserving top value.
+inline def sip(f) [ (*a x -- *b) *a x -- *b x ] { dup dip(f) }
+
+||| Perform action while preserving top two values.
+inline def sip2(f) [ (*a x1 x2 -- *b) *a x1 x2 -- *b x1 x2 ] { dup2 dip2(f) }
+
+||| Perform action while preserving top value under the second value.
+inline def sip_(f) [ (*a x -- *b y) *a  x -- *b x y ] { dup  dip(f) swap }
+
+||| Apply <b>f</b> on top two values.
+inline def both(f) [ *x |- (a -- b) a a -- b b ] {
+    dip(f) dip_(f)
 }
+alias on2(f) both
+
+||| Apply <b>f</b> on second value and <b>g</b> on top value.
+inline def on2(f,g) [ ( *a x1 -- *b x2, *b y1 -- *c y2 ) *a x1 y1 -- *c x2 y2 ] {
+    dip(f) dip_(g)
+}
+
+||| Apply <b>f</b> on third value, <b>g</b> on second value, and <b>h</b> on top value.
+inline def on3(f,g,h) [
+    ( *a x1 -- *b x2, *b y1 -- *c y2, *c z1 -- *d z2 )
+    *a x1 y1 z1 -- *d x2 y2 z2
+] {
+    dip:on2(f,g) dip_:dip_(h)
+}
+
+||| Apply <b>f</b> on fourth value, <b>g</b> on third value, <b>h</b> on second value, and <b>i</b> on top value.
+inline def on4(f,g,h,i) [
+    ( *a x1 -- *b x2, *b y1 -- *c y2, *c z1 -- *d z2, *d w1 -- *e w2 )
+    *a x1 y1 z1 w1 -- *e x2 y2 z2 w2
+] {
+    dip:on3(f,g,h) dip_:dip_:dip_(i)
+}
+
+||| Apply <b>f</b> on second pair of values, and <b>g</b> on top pair of values.
+inline def 2on2(f,g) [ (*x a1 b1 -- *y c1, *y a2 b2 -- *z c2) *x a1 b1 a2 b2 -- *z c1 c2 ] {
+    dip2(f) rotl dip(g) swap
+}
+
+||| Apply <b>f</b> on top two pairs of values.
+inline def 2on2(f) [ *x |- (a b -- c) a b a b -- c c ] { 2on2(f,f) }
+
+||| Drop two values.
+inline def drop2 [ a b -- ] { drop drop }
+
+||| Drop three values.
+inline def drop3 [ a b c -- ] { drop drop drop }
+
+||| Drop four values.
+def drop4 [ a b c d -- ] { drop drop drop drop }
+
+||| Drop five values.
+def drop5 [ a b c d e -- ] { drop drop drop drop drop }
+
+||| Drop six values.
+def drop6 [ a b c d e f -- ] { drop drop drop drop drop drop }
+
+||| Drop top two resources.
+||| Depends on an <b>rdrop</b> method for both resources.
+def rdrop2 (rd1 {rdrop}, rd2 {rdrop}) [ ( +a --, +b -- ) +a +b -- ] { rd2 rd1 }
+
+||| Drop top three resources.
+||| Depends on an <b>rdrop</b> method for all three resources.
+def rdrop3 (rd1 {rdrop}, rd2 {rdrop}, rd3 {rdrop}) [ ( +a --, +b --, +c -- ) +a +b +c -- ] { rd3 rd2 rd1 }
+
+||| Reverse the order of top three values.
+def flip3 [ a b c -- c b a ] { >x1 >x2 >x3 x1> x2> x3> }
+
+||| Reverse the order of top four values.
+def flip4 [ a b c d -- d c b a ] { >x1 >x2 >x3 >x4 x1> x2> x3> x4> }
+
+||| Repeat an action a number of times.
+def repeat(f) [ (*a -- *a)     *a Nat -- *a ] { while(dup 0>, dip(f) pred) drop }
+
+||| Repeat an action a number of times, counting up from zero to one minus the number of repeats.
+def count(f) [ (*a Nat -- *a) *a Nat -- *a ] { 0u  swap repeat(dup dip(f) 1+)   drop }
+
+||| Repeat an action a number of times, counting down from one minus the number of repeats, down to zero inclusive.
+def countdown(f) [ (*a Nat -- *a) *a Nat -- *a ] { dup swap repeat(pred dup dip(f)) drop }
 
 data Comparison {
     -1 LT

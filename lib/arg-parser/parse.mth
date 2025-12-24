@@ -72,7 +72,7 @@ def(check-short-flag, +ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) Ar
     ))
 
 ||| Parse a short cli flag, possibly with a argument value
-def(parse-flags-where(f), (+ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) ArgpOption Bool)
+def(parse-flags-where(f), +World |- (+ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) ArgpOption Bool)
         +ArgumentParser(a) Str -- +ArgumentParser(a) Maybe(ArgumentParsingError),
     argument-parser options
     find(over f nip) swap drop match(
@@ -95,20 +95,20 @@ def(check-long-flag, +ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) Arg
     ))
 
 ||| Parse either a short or long flag
-def(parse-flags, +ArgumentParser(a) Str -- +ArgumentParser(a) Maybe(ArgumentParsingError),
+def(parse-flags, +World +ArgumentParser(a) |- Str -- Maybe(ArgumentParsingError),
     dup num-bytes 2 bytes >= and(1 Offset over byte@ Byte.B'-' =) if(
         2 bytes over unsafe(drop-bytes) parse-flags-where(check-long-flag),
         1 bytes over unsafe(drop-bytes) parse-flags-where(check-short-flag)
     ) swap drop)
 
 ||| Parse a positional argument, advancing the current index
-def(do-positional-option, +ArgumentParser(a) Str -- +ArgumentParser(a) Maybe(ArgumentParsingError),
+def(do-positional-option, +World +ArgumentParser(a) |- Str -- Maybe(ArgumentParsingError),
     state arguments swap Some ArgpOptionType.Positional parser run
     state arguments! state! None
     state positional-index 1+ state positional-index! state!)
 
 ||| Run the argument parser
-def(parse-args, a ArgumentParser(a) -- Result([ArgumentParsingError Str], a),
+def(parse-args, +World |- a ArgumentParser(a) -- Result([ArgumentParsingError Str], a),
     >argument-parser State.init >state +ArgumentParser
     argument-parser options for(
         0 >doc-length
@@ -178,11 +178,11 @@ def(parse-args, a ArgumentParser(a) -- Result([ArgumentParsingError Str], a),
     )
     rdrop)
 
-def(read-from-argv, +Unsafe Int -- Str +Unsafe,
+def(read-from-argv, +World +Unsafe |- Int -- Str,
     dup 0>= if (
-        |Ptr| * argv + @Ptr CPtr CStr >Str,
+        |Ptr| * raw-argv + @Ptr CPtr CStr >Str,
         drop ""
     ))
 
-def(argv-to-str, -- List(Str),
-    1 to(argc 1-) map(unsafe:read-from-argv))
+def(argv-to-str, +World |- List(Str),
+    1 to(unsafe:raw-argc 1-) map(unsafe:read-from-argv))

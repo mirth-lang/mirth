@@ -12,7 +12,7 @@ import arg-parser.state
 
 struct ArgumentParser(a) {
     options:List(ArgpOption)
-    parser:[ +ArgumentParser(a) |- a Maybe(Str) ArgpOptionType -- a ]
+    parser:[ +World +ArgumentParser(a) |- a Maybe(Str) ArgpOptionType -- a ]
     args-doc:Maybe(Str)
     doc:Str
 }
@@ -25,7 +25,7 @@ struct +ArgumentParser(a) {
 }
 
 def(+ArgumentParser.parser, +ArgumentParser(a) -- +ArgumentParser(a)
-        [ +ArgumentParser(a) |- a Maybe(Str) ArgpOptionType -- a ],
+        [ +World +ArgumentParser(a) |- a Maybe(Str) ArgpOptionType -- a ],
     argument-parser ArgumentParser.parser)
 
 data(ArgpOptionType,

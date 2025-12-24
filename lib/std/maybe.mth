@@ -33,45 +33,45 @@ data Maybe(t) {
     ||| Convert to <b>Bool</b> then negate it. Same as <b>Maybe.none?</b>
     alias not Maybe.none?
 
-    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
-    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, and <b>g</b> if it is empty.
+    ||| Execute <b>f</b> if non-empty, and <b>g</b> if empty.
+    ||| Same as converting to <b>Bool</b> and using <b>Bool.if(f,g)</b>
     def if(f,g) [ (*x -- *y, *x -- *y) *x Maybe(t) -- *y ] { some? if(f,g) }
 
-    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
-    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, otherwise does nothing.
+    ||| Execute <b>f</b> if non-empty, otherwise do nothing.
+    ||| Same as converting to <b>Bool</b> and using <b>Bool.then(f)</b>
     def then(f) [ (*x -- *x) *x Maybe(t) -- *x ] { some? then(f) }
 
-    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
-    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is empty, otherwise does nothing.
+    ||| Execute <b>f</b> if empty, otherwise do nothing.
+    ||| Same as converting to <b>Bool</b> and using <b>Bool.else(f)</b>
     def else(f) [ (*x -- *x) *x Maybe(t) -- *x ] { some? else(f) }
 
-    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
-    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is non-empty, otherwise return <b>False</b>.
+    ||| Execute <b>f</b> if non-empty, otherwise return <b>False</b>.
+    ||| Same as converting to <b>Bool</b> and using <b>Bool.and(f)</b>
     def and(f) [ (*x -- *x Bool) *x Maybe(t) -- *x Bool ] { some? and(f) }
 
-    ||| Use <b>Maybe(t)</b> as a <b>Bool</b> value, discarding any held value.
-    ||| Execute <b>f</b> if the <b>Maybe(t)</b> is empty, otherwise return <b>True</b>.
+    ||| Execute <b>f</b> if empty, otherwise return <b>True</b>.
+    ||| Same as converting to <b>Bool</b> and using <b>Bool.or(f)</b>
     def or(f) [ (*x -- *x Bool) *x Maybe(t) -- *x Bool ] { some? or(f) }
 
-    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value. Otherwise execute <b>g</b>.
+    ||| Execute <b>f</b> with held value. Otherwise execute <b>g</b>.
     def if?(f,g) [ (*a b -- *c, *a -- *c) *a Maybe(b) -- *c ] {
         { Some -> f }
         { None -> g }
     }
 
-    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value.
+    ||| Execute <b>f</b> with held value, otherwise do nothing.
     def then?(f) [ (*a b -- *a) *a Maybe(b) -- *a ] {
         { Some -> f }
         { None -> id }
     }
 
-    ||| Execute <b>f</b> if <b>Maybe(t)</b> is empty to generate a replacement value. Otherwise return value.
+    ||| Return held value, otherwise execute <b>f</b> to generate a replacement.
     def else?(f) [ (*a -- *a b) *a Maybe(b) -- *a b ] {
         { Some -> id }
         { None -> f }
     }
 
-    ||| Execute <b>f</b> if <b>Maybe(t)</b> is non-empty, passing in the value. Otherwise return <b>None</b>.
+    ||| Execute <b>f</b> with held value, otherwise return <b>None</b>.
     def and?(f) [ (*a b -- *a Maybe(c))  *a Maybe(b) -- *a Maybe(c) ] {
         { Some -> f }
         { None -> None }

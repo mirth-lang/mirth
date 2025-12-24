@@ -24,7 +24,7 @@ data(State(a), State ->
     longest-arg-length:Int
     error:Maybe(ArgumentParsingError))
 
-def(State.init, a -- State(a),
+def(State.init, +World |- a -- State(a),
     argv-to-str >argv
     0 unsafe(read-from-argv) >program-name
     ArgvInfo >argv-info
