@@ -73,10 +73,13 @@ struct +MirthDocs {
 	] {
 		@token defines if?(
 			"<a " ; dup anchor-id dup
+
+			# Shift the anchor up to the line doc if present and not already taken.
 			@line-doc some? and(@line-doc-anchor none?) if(
 				Some !line-doc-anchor,
 				"id=\"" ; ; "\" " ;
 			)
+
 			"href=\"#" ; ; "\" class=\"" ; anchor-class ; "\">" ; f "</a>" ; ,
 
 			@token resolved if?(
