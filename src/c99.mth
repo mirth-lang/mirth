@@ -1514,7 +1514,7 @@ struct C99DataTransRepr {
     def Make? [ +Mirth |- Data -- Maybe:C99DataTransRepr ] {
         semi-transparent? map (
             /SemiTransparentData
-            @input type/resource either(c99-repr,c99-repr) >c99-repr
+            @input type/resource for(c99-repr,c99-repr) >c99-repr
             @tag only-tag? if(@tag data cname, @tag cname) >cname
             C99DataTransRepr
         )
@@ -1846,7 +1846,7 @@ struct C99DataStructField {
     cname: Str
     --
     def is-physical? [ +Mirth |- C99DataStructField -- Bool ] { c99-repr is-physical? }
-    def is-resource? [ +Mirth |- C99DataStructField -- Bool ] { input type/resource is-right? }
+    def is-resource? [ +Mirth |- C99DataStructField -- Bool ] { input type/resource right? bool }
     def label? [ +Mirth |- C99DataStructField -- Maybe(Label) ] { input label }
 }
 

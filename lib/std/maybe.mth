@@ -13,13 +13,14 @@ data Maybe(t) {
     0 None
     1 Some [ t ]
     --
-    inline (
+    inline {
         def len [ Maybe(t) -- Nat ] { enum-value >Nat-unsafe }
         def none? [ Maybe(t) -- Bool ] { enum-value 0= }
-        def some? [ Maybe(t) -- Bool ] { none? not }
+        def some? [ Maybe(t) -- Bool ] { enum-value 0<> }
+        def bool  [ Maybe(t) -- Bool ] { some? }
         def >Bool [ Maybe(t) -- Bool ] { some? }
         def not [ Maybe(t) -- Bool ] { none? }
-    )
+    }
     def if(f,g) { some? if(f,g) }
     def then(f) { some? then(f) }
     def else(f) { some? else(f) }

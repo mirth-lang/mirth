@@ -9,58 +9,60 @@ alias Right Either.Right
 alias +Left +Either.+Left
 alias +Right +Either.+Right
 
+||| <b>Either(a,b)</b> holds either a left value of type <b>a</b>, or a right value of type <b>b</b>.
 data Either(a,b) {
     Left  [ a ]
     Right [ b ]
-
     --
-
-    def is-left?  [ Either(a,b) -- Bool ] { Left  -> drop True, Right -> drop False }
-    def is-right? [ Either(a,b) -- Bool ] { Right -> drop True, Left  -> drop False }
-
+    ||| Return left value as <b>Maybe(a)</b>.
     def left? [ Either(a,b) -- Maybe(a) ] {
         { Left -> Some }
         { Right -> drop None }
     }
 
+    ||| Return right value as <b>Maybe(b)</b>.
     def right? [ Either(a,b) -- Maybe(b) ] {
         { Left -> drop None }
         { Right -> Some }
     }
 
+    ||| Transform right value via function.
     def map(g) [ (*x b1 -- *x b2) *x Either(a,b1) -- *x Either(a,b2) ] {
         { Left -> Left }
         { Right -> g Right }
     }
 
+    ||| Transform left and right values via functions.
     def map(f,g) [ (*x a1 -- *y a2, *x b1 -- *y b2) *x Either(a1,b1) -- *y Either(a2,b2) ] {
         { Left -> f Left }
         { Right -> g Right }
     }
 
+    ||| Perform action with right value. If left value, just drop it.
     def for(g) [ (*x b -- *x) *x Either(a,b) -- *x ] {
         { Left -> drop }
         { Right -> g }
     }
 
-
-    def either(f,g) [ (*x a -- *y, *x b -- *y) *x Either(a,b) -- *y ] {
+    ||| Perform action with left and right values.
+    def for(f,g) [ (*x a -- *y, *x b -- *y) *x Either(a,b) -- *y ] {
         { Left -> f }
         { Right -> g }
     }
 
+    ||| Perform action with right value, and join together left values. This is a monadic bind.
     def bind(g) [ (*x b1 -- *x Either(a,b2)) *x Either(a,b1) -- *x Either(a,b2) ] {
         { Left -> Left }
         { Right -> g }
     }
 
-    ||| Map Rights into Lefts, and then unwrap
+    ||| Map right value to left and unwrap.
     def left(f) [ (*x b -- *x a) *x Either(a, b) -- *x a] {
         { Left -> id }
         { Right -> f }
     }
 
-    ||| Map Lefts into Rights, then unwrap
+    ||| Map left value to right and unwrap.
     def right(f) [ (*x a -- *x b) *x Either(a,b) -- *x b ] {
         { Left -> f }
         { Right -> id }
@@ -72,7 +74,8 @@ data Either(a,b) {
         { Right -> Right }
     }
 
-    ||| Turn left values into right ones if `value eq` is true
+    ||| Turn left values into right ones if <b>value eq</b> is true.
+    ||| Depends on a way to check value for equality.
     def case(value, f, eq {=}) [ (*x a -- *x a a, *x -- *x b, *x a a -- *x Bool) *x Either(a,b) -- *x Either(a,b) ] {
         right?(value eq, drop f)
     }
@@ -84,27 +87,37 @@ data Either(a,b) {
     }
 }
 
+||| <b>+Either(+a,+b)</b> holds either a left resource of type <b>+a</b> or a right resource of type <b>+b</b>.
 data +Either(+a, +b) {
     +Left  [ +a ]
     +Right [ +b ]
     --
+
+    ||| Perform action with left and right resources.
     def +for(f,g) [ (*x +a -- *y, *x +b -- *y) *x +Either(+a,+b) -- *y] {
         { +Left -> f }
         { +Right -> g }
     }
+
+    ||| Tarnsform left and right resources via functions.
     def +map(f,g) [ (*x +a1 -- *y +a2, *x +b1 -- *y +b2) *x +Either(+a1,+b1) -- *y +Either(+a2,+b2) ] {
         { +Left -> f +Left }
         { +Right -> g +Right }
     }
+
+    ||| Transform left resource via function.
     def +map-left(f) [ (*x +a1 -- *x +a2) *x +Either(+a1,+b) -- *x +Either(+a2,+b) ] {
         { +Left -> f +Left }
         { +Right -> +Right }
     }
+
+    ||| Transform right resource via function.
     def +map-right(f) [ (*x +b1 -- *x +b2) *x +Either(+a,+b1) -- *x +Either(+a,+b2) ] {
         { +Left -> +Left }
         { +Right -> f +Right }
     }
 
+    ||| Drop this resource. This depends on a way to drop left and right resources.
     def rdrop(f {rdrop}, g {rdrop}) [
         (*x +a -- *y, *x +b -- *y)
         *x +Either(+a,+b) -- *y
@@ -113,6 +126,7 @@ data +Either(+a, +b) {
         { +Right -> g }
     }
 
+    ||| Duplicate this resource. This depends on a way to duplicate left and right resources.
     def rdup(f {rdup}, g {rdup}) [
         (*x +a -- *y +a +a, *x +b -- *y +b +b)
         *x +Either(+a,+b) -- *y +Either(+a,+b) +Either(+a,+b)
@@ -122,17 +136,19 @@ data +Either(+a, +b) {
     }
 }
 
+||| Iterate a loop as long as it returns a left value.
+||| Returns unwrapped right value.
 def while-left(f) [ (*c a -- *c Either(a,b)) *c a -- *c b ] {
     Left while-some(dup left?, nip f)
     right? unwrap(impossible!)
 }
 
+||| Iterate a loop as long as it returns a right value.
+||| Returns unwrapped left value.
 def while-right(f) [ (*c b -- *c Either(a,b)) *c b -- *c a ] {
     Right while-some(dup right?, nip f)
     left? unwrap(impossible!)
 }
-
-
 
 ||| Wrap a value as a Left to be used with `Either.case`:
 |||

@@ -1252,7 +1252,7 @@ data StackType {
 
     def stack; [ +Mirth +Str |- StackType -- ] {
         rdip:split4 base;
-        labels> for(swap then(" " ;) unpack2 name; ":" ; either(type;, type;) True)
+        labels> for(swap then(" " ;) unpack2 name; ":" ; for(type;, type;) True)
         resources> for(swap then(" " ;) type; True)
         values> for(swap then(" " ;) type; True)
         drop

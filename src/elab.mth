@@ -2192,7 +2192,7 @@ def elab-def-qname-undefined [ +Mirth |- Token -- QName ] {
 def elab-def-head [ +Mirth head:Token |- name:Name arity:Nat state:PropState(QName) ] {
     @head name/dname?
         unwrap(@head "expected name" emit-fatal-error!)
-        either(id, parts last) >name
+        for(id, parts last) >name
     @head num-args >arity
     lexical-state @head [ elab-def-qname-undefined ] PropState.Delay >state
 }

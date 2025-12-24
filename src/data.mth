@@ -39,7 +39,7 @@ table +Mirth |- Data {
             \tag
             @tag inputs single? bind(
                 \input
-                @input type/resource either(tycon?,tycon?) map(
+                @input type/resource for(tycon?,tycon?) map(
                     >input-tycon
                     @input >input
                     @tag >tag
