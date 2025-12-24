@@ -1907,7 +1907,11 @@ def elab-patch! [ +World +Mirth Token |- ] {
         False >ignore-last-name
         dup resolve-def-namespace
         else?("Cannot compute patch namespace." emit-fatal-error!)
-        nip
+        tuck tycon? bind:prim? bind:typedef if?(
+            tuck dip:Some head?!
+            Def.Type register-defining-token,
+            drop
+        )
     ) Some with-defining-namespace (
         succ elab-decl-block!
     )

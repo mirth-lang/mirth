@@ -12,6 +12,7 @@ import mirth.table
 import mirth.type
 import mirth.mirth
 import mirth.var
+import mirth.def
 
 data Tycon {
     Data  [ Data ]
@@ -74,5 +75,11 @@ data Tycon {
 
     def full-type-fresh [ +Mirth |- Tycon -- Type/Resource ] {
         dip:Subst.Nil full-type map(freshen, freshen) nip
+    }
+
+    def def? [ +Mirth |- Tycon -- Maybe(Def) ] {
+        { Data -> Def.Data Some }
+        { Table -> Def.Table Some }
+        { Prim -> typedef map:Def.Type  }
     }
 }

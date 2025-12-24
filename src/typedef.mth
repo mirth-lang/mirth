@@ -38,14 +38,15 @@ table +Mirth |- TypeDef {
     }
 }
 
-def +Mirth.def-type! [ +Mirth |- qname:QName type:Type params:List(Var) -- ] {
+def +Mirth.def-type! [ +Mirth |- qname:QName type:Type params:List(Var) -- TypeDef ] {
     None >head?
     None >doc
     qname> dup name >name
     PropState.Ready >state
-    TypeDef.New! \self
+    TypeDef.New! >self
     type> @self PropLabel.TypeDefTarget prop @self ~target !
     params> @self PropLabel.TypeDefParams prop @self ~params !
+    self>
 }
 
 

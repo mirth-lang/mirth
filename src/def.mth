@@ -245,18 +245,23 @@ data Def {
         { _ -> as-namespace? }
     }
 
+    def register-defining-token [ +Mirth |- Def -- ] {
+        dup head? if?(
+            dup defines if(
+                drop2,
+                dip:Some defines!
+            ),
+            drop
+        )
+    }
+
     def register [ +Mirth |- Def -- ] {
         dup qname-soft for(
             dup undefined-soft? else(
                 Str("Already defined: "; qname;) fatal-error!
             ) drop
         )
-        dup head? for(
-            dup defines if(
-                drop,
-                dip(dup Some) defines!
-            )
-        )
+        dup register-defining-token
         dup name sip(defs cons) defs!
     }
 

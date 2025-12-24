@@ -571,6 +571,7 @@ data PrimType {
     }
 
     field(+Mirth |- params, PrimType, List(Var), L0)
+    field(+Mirth |- typedef, PrimType, Maybe(TypeDef), None)
     def applied-type [ +Mirth |- PrimType -- Type ] {
         sip:Type.Prim params for(Type.Var Type.App)
     }
@@ -592,8 +593,8 @@ def +Mirth.def-prim-type-alias! [ +Mirth |- PrimType Str List(Str) -- ] {
     ) >params
     Name over tycon-qname .name! >qname
     @params over params!
-    Type.Prim @params for(Type.Var Type.App) >type
-    def-type!
+    dup Type.Prim @params for(Type.Var Type.App) >type
+    def-type! Some swap typedef!
 }
 
 def +Mirth.init-types! [ +Mirth |- ] {
