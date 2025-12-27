@@ -67,7 +67,7 @@ def(ArgpOption.usage;, +ArgumentParser(a) +Str ArgpOption -- +ArgumentParser(a) 
 ||| Check if the currently parsed argument is something we accept
 def(check-short-flag, +ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) ArgpOption Bool,
     over flag-type match(
-        Short -> 0 Offset rotl byte@ =,
+        Short -> 0 Offset dig byte@ =,
         _ -> drop drop False
     ))
 

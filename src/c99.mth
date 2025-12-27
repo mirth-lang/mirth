@@ -420,7 +420,7 @@ def c99-external-def! [ +Mirth +C99 |- External -- ] {
     >ext
     @ext ctype >cty
 
-    @cty cod parts find(and(label? none?, ctype phantom? not)) >outty
+    @cty cod parts find:and1(label? none?, ctype phantom? not) >outty
     @outty if?(ctype, "void" CType.Void) cname put " " put
     @ext symbol put
 

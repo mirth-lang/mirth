@@ -4,9 +4,8 @@ import std.prelude
 import std.list
 import std.maybe
 
-||| Key-value map, implemented as linear search list.
-||| TODO: switch to a comparison-based ordered map.
-|||   https://github.com/mirth-lang/mirth/issues/237
+# TODO: switch to a comparison-based ordered map.
+# https://github.com/mirth-lang/mirth/issues/237
 
 struct KeyValuePair(k,v) {
     key: k
@@ -33,6 +32,7 @@ struct KeyValuePair(k,v) {
     }
 }
 
+||| Key-value map, implemented as linear search list.
 struct Map(k,v) {
     pairs: List(KeyValuePair(k,v))
     --

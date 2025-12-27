@@ -145,26 +145,6 @@ data Maybe(t) {
         { None -> True }
     }
 
-    ||| Consume held value with <b>g</b> (replacing with <b>None</b>) if the predicate <b>f</b> returns true.
-    |||
-    |||     for?(updated?, refresh!)
-    |||     for?(deleted?, clean-up!)
-    |||
-    def for?(f, g) [ (*a b -- *a Bool, *a b -- *a) *a Maybe(b) -- *a Maybe(b) ] {
-        bind(dup dip:f swap if(g None, Some))
-    }
-
-    ||| Execute action <b>f</b> if held value equals <b>q</b>, consuming held value (replacing with <b>None</b>).
-    ||| Depends on an equality method <b>=</b> for <b>t</b>.
-    |||
-    |||     @command Some
-    |||     case("parse", run-parser!)
-    |||     case("help", show-help!)
-    |||
-    def case(q, f, eq {=}) [ (*x t -- *x t t, *x -- *x, *x t t -- *x Bool) *x Maybe(t) -- *x Maybe(t) ] {
-        for?(q eq, drop f)
-    }
-
     ||| Run predicate on held value, discarding held value if predicate returns false.
     def filter(f) [ (*a t -- *a Bool) *a Maybe(t) -- *a Maybe(t) ] {
         { Some -> dup dip(f) swap if(Some, drop None) }
@@ -318,13 +298,156 @@ inline def Bool.>Maybe(f,g) [ (*a -- *b c, *a -- *b) *a Bool -- *b Maybe(c) ] {
     if(f Some, g None)
 }
 
-||| Intended to be used with <b>Maybe.case</b> like:
-|||
-|||     switch?(
-|||         case("value-1", do-something)
-|||         case("value-2", do-other-thing),
-|||         do-default-action
-|||     )
-def switch?(f, d) [ (*x Maybe(a) -- *x Maybe(a), *x a -- *x) *x a -- *x ] {
-    Some f for(d)
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p</b> returns a <b>Some</b> then execute <b>f</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p,f,g) [
+    (
+        *x a -- *x Maybe(b), *x b -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    sip:p swap if?(nip f, g)
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, g))
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, g)))
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,p4,f4,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *x Maybe(b4), *x b4 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, cond?(p4, f4, g))))
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+||| If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,p4,f4,p5,f5,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *x Maybe(b4), *x b4 -- *y,
+        *x a -- *x Maybe(b5), *x b5 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, cond?(p4, f4, cond?(p5, f5, g)))))
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+||| If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+||| If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,p4,f4,p5,f5,p6,f6,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *x Maybe(b4), *x b4 -- *y,
+        *x a -- *x Maybe(b5), *x b5 -- *y,
+        *x a -- *x Maybe(b6), *x b6 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, cond?(p4, f4, cond?(p5, f5, cond?(p6, f6, g))))))
+}
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+||| If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+||| If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+||| If <b>p7</b> returns a <b>Some</b> then execute <b>f7</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,p4,f4,p5,f5,p6,f6,p7,f7,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *x Maybe(b4), *x b4 -- *y,
+        *x a -- *x Maybe(b5), *x b5 -- *y,
+        *x a -- *x Maybe(b6), *x b6 -- *y,
+        *x a -- *x Maybe(b7), *x b7 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, cond?(p4, f4, cond?(p5, f5, cond?(p6, f6, cond?(p7, f7, g)))))))
+}
+
+
+||| Conditional expression with <b>Maybe</b>-valued predicates.
+||| If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+||| If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+||| If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+||| If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+||| If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+||| If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+||| If <b>p7</b> returns a <b>Some</b> then execute <b>f7</b> with its value.
+||| If <b>p8</b> returns a <b>Some</b> then execute <b>f8</b> with its value.
+||| Otherwise execute <b>g</b> as a default action.
+def cond?(p1,f1,p2,f2,p3,f3,p4,f4,p5,f5,p6,f6,p7,f7,p8,f8,g) [
+    (
+        *x a -- *x Maybe(b1), *x b1 -- *y,
+        *x a -- *x Maybe(b2), *x b2 -- *y,
+        *x a -- *x Maybe(b3), *x b3 -- *y,
+        *x a -- *x Maybe(b4), *x b4 -- *y,
+        *x a -- *x Maybe(b5), *x b5 -- *y,
+        *x a -- *x Maybe(b6), *x b6 -- *y,
+        *x a -- *x Maybe(b7), *x b7 -- *y,
+        *x a -- *x Maybe(b8), *x b8 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+] {
+    cond?(p1, f1, cond?(p2, f2, cond?(p3, f3, cond?(p4, f4,
+    cond?(p5, f5, cond?(p6, f6, cond?(p7, f7, cond?(p8, f8, g))))))))
 }

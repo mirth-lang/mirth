@@ -40,20 +40,14 @@ patch Array {
     ||| If so, return that element.
     ||| Else return None.
     def single? [ Array(a) -- Maybe(a) ] {
-        dup len 1 = if(
-            0u swap get Some,
-            drop None
-        )
+        cond1(len 1u <>, None, 0u swap get Some)
     }
 
     ||| Does this array contain exactly two elements?
     ||| If so, return those two elements as a pair.
     ||| Else return None.
     def pair? [ Array(a) -- Maybe([a a]) ] {
-        dup len 2 = if(
-            dup 1u swap get dip(0u swap get) pack2 Some,
-            drop None
-        )
+        cond1(len 2u <>, None, sip(0u swap get) 1u swap get pack2 Some)
     }
 
     ||| Get a value from an array at the given index.
@@ -71,7 +65,7 @@ patch Array {
 
     ||| Set an array value at a given index.
     ||| If the index is out of bounds, panic.
-    def set [ a Nat Array(a) -- Array(a) ] { swap >U64-clamp rotl prim-array-set }
+    def set [ a Nat Array(a) -- Array(a) ] { swap >U64-clamp dig prim-array-set }
 
     ||| Get a value from an array at the given index from the right.
     ||| If the index is out of bounds, return None.
@@ -129,7 +123,7 @@ patch Array {
     ||| This is a no-op if the array is big enough already.
     def expand [ a Nat Array(a) -- Array(a) ] {
         dip:>U64-clamp
-        swap rotl prim-array-expand
+        swap dig prim-array-expand
     }
 
     ||| Push n copies of a value at the end of the array.
@@ -147,7 +141,7 @@ patch Array {
         tuck dip2(len min)
         dup dip(len min over - >U64-clamp)
         dip2:>U64-clamp
-        rotr prim-array-slice
+        bury prim-array-slice
     }
 
     ||| Get a prefix up to a certain index (exclusive).

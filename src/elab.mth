@@ -142,33 +142,19 @@ struct +TypeElab {
     }
 
     def elab-stack-type-part! [ +Mirth +TypeElab |- StackTypePart ] {
-        token rdip:sig-label? if?(
-            elab-stack-label!,
+        token cond?(
+            sig-label?, elab-stack-label!,
+            sig-type-var?, elab-type-var! StackTypePart.Cons,
+            sig-type-con?, elab-type-con! StackTypePart.Cons,
+            sig-resource-var?, elab-resource-var! StackTypePart.With,
+            sig-resource-con?, elab-resource-con! StackTypePart.With,
+            sig-type-hole?, elab-type-hole! StackTypePart.Cons,
+            lsquare?, drop elab-type-quote! StackTypePart.Cons,
+            pat-underscore? >Maybe(0), drop elab-type-dont-care! StackTypePart.Cons,
 
-        token rdip:sig-type-var? if?(
-            elab-type-var! StackTypePart.Cons,
-
-        token rdip:sig-type-con? if?(
-            elab-type-con! StackTypePart.Cons,
-
-        token rdip:sig-resource-var? if?(
-            elab-resource-var! StackTypePart.With,
-
-        token rdip:sig-resource-con? if?(
-            elab-resource-con! StackTypePart.With,
-
-        token rdip:pat-underscore? if(
-            elab-type-dont-care! StackTypePart.Cons,
-
-        token rdip:sig-type-hole? if?(
-            elab-type-hole! StackTypePart.Cons,
-
-        token rdip:lsquare? .if(
-            elab-type-quote! StackTypePart.Cons,
-
-            token "Expected type, got unknown token." rdip:emit-error!
+            "Expected type, got unknown token." emit-error!
             token:next Type.Error StackTypePart.Cons
-        ))))))))
+        )
     }
 
     def elab-stack-label! [ +Mirth +TypeElab |- Label -- StackTypePart ] {

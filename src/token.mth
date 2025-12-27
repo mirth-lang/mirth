@@ -430,7 +430,7 @@ table +Mirth |- Token {
     ###################
 
     def sig-stack-end? [ +Mirth |- Token -- Bool ] {
-        or(sig-dashes?, vdash?, run-end?)
+        or1(sig-dashes?, vdash?, run-end?)
     }
 
     def sig-next-stack-end [ +Mirth |- Token -- Token ] {
@@ -446,7 +446,7 @@ table +Mirth |- Token {
     }
 
     def sig-has-vdash-or-dashes? [ +Mirth |- Token -- Bool ] {
-        sig-next-stack-end or(sig-dashes?, vdash?)
+        sig-next-stack-end or1(sig-dashes?, vdash?)
     }
 
     def pat-tokens [ +Mirth |- Token -- List(Token) ] {

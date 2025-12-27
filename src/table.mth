@@ -107,7 +107,7 @@ table +Mirth |- Table {
     def qname; [ +Mirth +Str |- Table -- ] { rdip:qname-hard qname; }
 
     def constructor-fields [ +Mirth |- Table -- List(Field) ] {
-        inline-fields filter:and(is-raw? not, default not)
+        inline-fields filter:and1(is-raw? not, default not)
     }
 }
 

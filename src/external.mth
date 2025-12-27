@@ -138,7 +138,7 @@ def elab-external-ctype [ +Mirth |- External -- CTypeArrow ] {
     dup head with-error-token(
         type ctype
         dup cod parts
-        filter:and(label? not, ctype phantom? not)
+        filter:and1(label? not, ctype phantom? not)
         len 1u > then(
             "External has too many outputs." error!
         )

@@ -33,7 +33,7 @@ table +Mirth |- Data {
     cname: Str { @self qname-hard mangled }
     is-resource?: Bool { @self name could-be-resource-con }
     unit?: Maybe(Tag) { @self tags single? filter(num-total-inputs 0=) }
-    is-enum?: Bool { @self and(is-unit? not, tags all(num-total-inputs 0=)) }
+    is-enum?: Bool { @self and1(is-unit? not, tags all(num-total-inputs 0=)) }
     semi-transparent?: Maybe(SemiTransparentData) {
         @self single-tag? bind(
             \tag
@@ -79,7 +79,7 @@ table +Mirth |- Data {
     }
 
     def is-enum-or-unit? [ +Mirth |- Data -- Bool ] {
-        or(is-unit?, is-enum?)
+        or1(is-unit?, is-enum?)
     }
 
     def single-tag? [ +Mirth |- Data -- Maybe(Tag) ] {
@@ -102,7 +102,7 @@ table +Mirth |- Data {
     }
 
     def can-own-state? [ +Mirth |- Data -- Bool ] {
-        and(is-resource?, single-tag? >Bool)
+        and1(is-resource?, single-tag? >Bool)
     }
 
     def unify! [ +Mirth |- Data Data -- Type ] {
@@ -110,12 +110,13 @@ table +Mirth |- Data {
     }
 
     def ctype1? [ +Mirth |- CType Data -- Maybe(CType) ] {
-        dup builtin cptr = if(drop ptr Some,
-        dup builtin cconst = if(drop const Some,
-        dup builtin crestrict = if(drop restrict Some,
-        dup builtin cvolatile = if(drop volatile Some,
+        cond1(
+            builtin cptr =, ptr Some,
+            builtin cconst =, const Some,
+            builtin crestrict =, restrict Some,
+            builtin cvolatile =, volatile Some,
             drop2 None
-        ))))
+        )
     }
 
     def >Tycon [ Data -- Tycon ] { Tycon.Data }
@@ -286,7 +287,7 @@ table +Mirth |- Tag {
             sig-stack-tokens
             filter(could-be-sig-label? not)
             filter-some(last-name?)
-            filter(or(could-be-resource-var, could-be-resource-con))
+            filter(or1(could-be-resource-var, could-be-resource-con))
             len,
             0u
         )
@@ -555,7 +556,7 @@ def elab-data-tag! [ +Mirth Data |- SyntaxDataTag -- ] {
     @tag outputs-resource? not then(
         @tag sig? for(
             sig-stack-tokens find(
-                or(sig-resource-con? >Bool, sig-resource-var? >Bool)
+                or1(sig-resource-con? >Bool, sig-resource-var? >Bool)
             ) for ("Value type cannot contain resource." emit-error!)
         )
     )
@@ -616,9 +617,9 @@ def elab-data-done! [ +Mirth |- Data -- ] {
     )
 
     @dat tags single? for(
-        >tag
+        \tag
         None >doc # TODO
-        @dat "/" @tag name >Str cat 0u data-word-new! >untag
+        @dat "/" @tag name >Str cat 0u data-word-new! \untag
         @untag Some @tag untag?!
         @tag @untag PropLabel.WordType prop(ctx-type invert pack2) @untag ~ctx-type !
         @tag @untag @untag PropLabel.WordArrow prop2(
@@ -634,25 +635,21 @@ def elab-data-done! [ +Mirth |- Data -- ] {
         ) @untag ~arrow !
         @untag make-inline!
         @tag create-projectors!
-        tag> untag> drop2
     )
 
     @dat @dat PropLabel.DataCType prop(
-        >dat
-        @dat is-unit? if(
-            "void" CType.Void Some,
-        @dat is-enum? if(
-            "int" CType.Int Some,
-        @dat semi-transparent? if?(
-            input match(
-                Cons -> ctype?,
-                ConsLabel -> drop ctype?,
-                With -> ctype?,
-                WithLabel -> drop ctype?,
-            ),
-            None
-        )))
-        dat> drop
+        cond1 (
+            is-unit?, "void" CType.Void Some,
+            is-enum?, "int" CType.Int Some,
+            semi-transparent? bind (
+                input match {
+                    { Cons -> ctype? }
+                    { ConsLabel -> drop ctype? }
+                    { With -> ctype? }
+                    { WithLabel -> drop ctype? }
+                }
+            )
+        )
     ) @dat ~ctype? !
     dat> drop
 }

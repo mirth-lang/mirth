@@ -71,12 +71,12 @@ data Byte {
         def is-upper [ Byte -- Bool ] { Byte.B'A' Byte.B'Z' in-range }
         def is-lower [ Byte -- Bool ] { Byte.B'a' Byte.B'z' in-range }
         def is-digit [ Byte -- Bool ] { Byte.B'0' Byte.B'9' in-range }
-        def is-alpha [ Byte -- Bool ] { or(is-upper, is-lower) }
-        def is-alnum [ Byte -- Bool ] { or(is-digit, is-alpha) }
+        def is-alpha [ Byte -- Bool ] { or1(is-upper, is-lower) }
+        def is-alnum [ Byte -- Bool ] { or1(is-digit, is-alpha) }
         def is-printable [ Byte -- Bool ] { Byte.B'!' Byte.B'~' in-range }
         def is-octdigit [ Byte -- Bool ] { Byte.B'0' Byte.B'7' in-range }
         def is-hexdigit [ Byte -- Bool ] {
-            or(
+            or1(
                 is-digit,
                 Byte.B'A' Byte.B'F' in-range,
                 Byte.B'a' Byte.B'f' in-range

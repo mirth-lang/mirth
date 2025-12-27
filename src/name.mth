@@ -67,7 +67,10 @@ struct Hash {
     inline def >Nat [ Hash -- Nat ] { >U64 >Nat }
     def next [ Hash -- Hash ] { /Hash 1u64 add-wrap Hash }
 
-    def name@ [ +Mirth |- Hash -- Maybe(Name) ] { +namehashmap:name-index@ if(0=, drop None, Name.from-index Some) }
+    def name@ [ +Mirth |- Hash -- Maybe(Name) ] {
+        +namehashmap:name-index@
+        cond1( 0=, None, Name.from-index Some )
+    }
     def name! [ +Mirth |- Name Hash -- ] { dip:index +namehashmap:name-index! }
 
     def keep-going? [ +Mirth Str Hash |- Bool ] {
@@ -105,7 +108,7 @@ def(Name.could-be-resource-var, +Mirth Name -- +Mirth Bool, dup head Byte.B'+' =
 def(Name.could-be-resource-con, +Mirth Name -- +Mirth Bool, dup head Byte.B'+' = swap tail-head is-upper and)
 
 def Name.could-be-raw-field-name? [ +Mirth |- Name -- Bool ] { head Byte.B'~' = }
-def Name.could-be-field-name? [ +Mirth |- Name -- Bool ] { or(head is-lower, could-be-raw-field-name?) }
+def Name.could-be-field-name? [ +Mirth |- Name -- Bool ] { or1(head is-lower, could-be-raw-field-name?) }
 
 def Name.could-be-constructor [ +Mirth Name -- +Mirth Bool ] {
     dup head match(

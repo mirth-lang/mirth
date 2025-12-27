@@ -18898,7 +18898,7 @@ static void mw_mirth_elab_zaAB_abzeldipzx_1_sp1 (struct mirth_mirth_zaMirth* in_
 static uint64_t mw_mirth_elab_zaAB_abzeargzeblockzx_1_sp6 (uint64_t in_Token_1, struct std_list_List_1 in_List_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct mirth_type_ArrowType* in_ArrowType_4, struct mirth_arrow_Arrow* in_zaAB_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7);
 static struct mirth_type_StackType mw_std_list_List_1_for_1_sp105 (struct mirth_type_StackType in_StackType_1, struct std_list_List_1 in_List_2);
 static uint64_t mw_std_either_Either_2_left_1_sp1 (struct std_either_Either_2 in_Either_1);
-static struct mirth_type_Type mw_std_maybe_Maybe_1_ifzy_2_sp102 (struct std_maybe_Maybe_1 in_Maybe_1);
+static struct mirth_type_Type mw_std_maybe_Maybe_1_ifzy_2_sp104 (struct std_maybe_Maybe_1 in_Maybe_1);
 static STR* mw_std_list_List_1_for_1_sp108 (struct mirth_mirth_zaMirth* in_zaMirth_1, VAL in_zux1_2, STR* in_zaStr_3, STR* in_Str_4, struct std_list_List_1 in_List_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, VAL *out_zux1_7, STR* *out_zaStr_8);
 static void mw_std_list_List_1_for_2_sp3 (struct mirth_mirth_zaMirth* in_zaMirth_1, VAL in_zux1_2, STR* in_zaStr_3, struct std_list_List_1 in_List_4, struct mirth_mirth_zaMirth* *out_zaMirth_5, VAL *out_zux1_6, STR* *out_zaStr_7);
 static bool mw_std_list_List_1_member_sp6 (struct mirth_mirth_zaMirth* in_zaMirth_1, VAL in_zux1_2, struct mirth_name_Namespace in_Namespace_3, struct std_list_List_1 in_List_4, struct mirth_mirth_zaMirth* *out_zaMirth_5, VAL *out_zux1_6);
@@ -18919,7 +18919,7 @@ static struct std_maybe_Maybe_1 mw_std_maybe_Maybe_1_filter_1_sp21 (struct mirth
 static struct mirth_mirth_Prop_1* mw_mirth_mirth_PropLabel_prop_1_sp16 (uint64_t in_Token_1, struct mirth_mirth_zaMirth* in_zaMirth_2, struct mirth_mirth_PropLabel in_PropLabel_3, struct mirth_mirth_zaMirth* *out_zaMirth_4);
 static struct mirth_mirth_Prop_1* mw_mirth_mirth_PropLabel_prop2_1_sp7 (struct mirth_mirth_zaMirth* in_zaMirth_1, uint64_t in_Field_2, uint64_t in_Word_3, struct mirth_mirth_PropLabel in_PropLabel_4, struct mirth_mirth_zaMirth* *out_zaMirth_5);
 static struct mirth_mirth_Prop_1* mw_mirth_mirth_PropLabel_prop2_1_sp8 (struct mirth_mirth_zaMirth* in_zaMirth_1, struct std_list_List_1 in_List_2, uint64_t in_Word_3, struct mirth_mirth_PropLabel in_PropLabel_4, struct mirth_mirth_zaMirth* *out_zaMirth_5);
-static void mw_std_maybe_Maybe_1_ifzy_2_sp143 (uint64_t in_Field_1, struct mirth_arrow_Arrow* in_zaAB_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct std_maybe_Maybe_1 in_Maybe_4, uint64_t *out_Field_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7);
+static void mw_std_maybe_Maybe_1_ifzy_2_sp144 (uint64_t in_Field_1, struct mirth_arrow_Arrow* in_zaAB_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct std_maybe_Maybe_1 in_Maybe_4, uint64_t *out_Field_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7);
 static struct mirth_mirth_Prop_1* mw_mirth_mirth_PropLabel_prop2_1_sp12 (struct mirth_mirth_zaMirth* in_zaMirth_1, uint64_t in_Table_2, uint64_t in_Word_3, struct mirth_mirth_PropLabel in_PropLabel_4, struct mirth_mirth_zaMirth* *out_zaMirth_5);
 static VAL mw_std_maybe_Maybe_1_unwrap_1_sp63 (struct std_maybe_Maybe_1 in_Maybe_1);
 static void mw_mirth_elab_zaAB_abzewhilezx_2_sp1 (uint64_t in_Var_1, uint64_t in_Table_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct mirth_arrow_Arrow* in_zaAB_4, uint64_t *out_Table_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7);
@@ -35988,7 +35988,7 @@ static void mw_mirth_mirth_zaMirth_initzemacroszx (struct mirth_mirth_zaMirth* i
 	*out_zaMirth_2 = v94;
 }
 static VAL mw_mirth_version_mirthzerevision (void) {
-	INT v2 = WRAP_I63(20250413001LL);
+	INT v2 = WRAP_I63(20251227001LL);
 	return MKINT(v2);
 }
 static void mw_mirth_elab_zaTypeElab_rdrop (struct mirth_elab_zaTypeElab* in_zaTypeElab_1) {
@@ -36543,195 +36543,205 @@ static struct mirth_type_StackTypePart mw_mirth_elab_zaTypeElab_elabzestackzetyp
 			branch_zaMirth_9 = v13;
 		} break;
 		case std_maybe_Maybe_1_None: {
-			uint64_t v16 = in_zaTypeElab_2->mtoken;
-			struct mirth_mirth_zaMirth* v17;
-			struct std_maybe_Maybe_1 v18 = mw_mirth_token_Token_sigzetypezevarzy(v7, v16, &v17);
-			struct mirth_mirth_zaMirth* branch_zaMirth_19;
-			struct mirth_elab_zaTypeElab* branch_zaTypeElab_20;
-			struct mirth_type_StackTypePart branch_StackTypePart_21;
-			switch ((v18).tag) {
+			struct mirth_mirth_zaMirth* v16;
+			struct std_maybe_Maybe_1 v17 = mw_mirth_token_Token_sigzetypezevarzy(v7, v6, &v16);
+			struct mirth_mirth_zaMirth* branch_zaMirth_18;
+			struct mirth_elab_zaTypeElab* branch_zaTypeElab_19;
+			struct mirth_type_StackTypePart branch_StackTypePart_20;
+			switch ((v17).tag) {
 				case std_maybe_Maybe_1_Some: {
-					VAL v22 = mtp_std_maybe_Maybe_1_Some(v18);
-					struct mirth_mirth_zaMirth* v23;
-					struct mirth_elab_zaTypeElab* v24;
-					struct mirth_type_Type v25 = mw_mirth_elab_zaTypeElab_elabzetypezevarzx(v17, in_zaTypeElab_2, V_mirth_name_Name(v22), &v23, &v24);
-					struct mirth_type_StackTypePart v26 = mtw_mirth_type_StackTypePart_Cons(v25);
-					branch_StackTypePart_21 = v26;
-					branch_zaTypeElab_20 = v24;
-					branch_zaMirth_19 = v23;
+					VAL v21 = mtp_std_maybe_Maybe_1_Some(v17);
+					struct mirth_mirth_zaMirth* v22;
+					struct mirth_elab_zaTypeElab* v23;
+					struct mirth_type_Type v24 = mw_mirth_elab_zaTypeElab_elabzetypezevarzx(v16, in_zaTypeElab_2, V_mirth_name_Name(v21), &v22, &v23);
+					struct mirth_type_StackTypePart v25 = mtw_mirth_type_StackTypePart_Cons(v24);
+					branch_StackTypePart_20 = v25;
+					branch_zaTypeElab_19 = v23;
+					branch_zaMirth_18 = v22;
 				} break;
 				case std_maybe_Maybe_1_None: {
-					uint64_t v27 = in_zaTypeElab_2->mtoken;
-					struct mirth_mirth_zaMirth* v28;
-					struct std_maybe_Maybe_1 v29 = mw_mirth_token_Token_sigzetypezeconzy(v17, v27, &v28);
-					struct mirth_mirth_zaMirth* branch_zaMirth_30;
-					struct mirth_elab_zaTypeElab* branch_zaTypeElab_31;
-					struct mirth_type_StackTypePart branch_StackTypePart_32;
-					switch ((v29).tag) {
+					struct mirth_mirth_zaMirth* v26;
+					struct std_maybe_Maybe_1 v27 = mw_mirth_token_Token_sigzetypezeconzy(v16, v6, &v26);
+					struct mirth_mirth_zaMirth* branch_zaMirth_28;
+					struct mirth_elab_zaTypeElab* branch_zaTypeElab_29;
+					struct mirth_type_StackTypePart branch_StackTypePart_30;
+					switch ((v27).tag) {
 						case std_maybe_Maybe_1_Some: {
-							VAL v33 = mtp_std_maybe_Maybe_1_Some(v29);
-							struct mirth_mirth_zaMirth* v34;
-							struct mirth_elab_zaTypeElab* v35;
-							struct mirth_type_Type v36 = mw_mirth_elab_zaTypeElab_elabzetypezeconzx(v28, in_zaTypeElab_2, V_std_either_Either_2(v33), &v34, &v35);
-							struct mirth_type_StackTypePart v37 = mtw_mirth_type_StackTypePart_Cons(v36);
-							branch_StackTypePart_32 = v37;
-							branch_zaTypeElab_31 = v35;
-							branch_zaMirth_30 = v34;
+							VAL v31 = mtp_std_maybe_Maybe_1_Some(v27);
+							struct mirth_mirth_zaMirth* v32;
+							struct mirth_elab_zaTypeElab* v33;
+							struct mirth_type_Type v34 = mw_mirth_elab_zaTypeElab_elabzetypezeconzx(v26, in_zaTypeElab_2, V_std_either_Either_2(v31), &v32, &v33);
+							struct mirth_type_StackTypePart v35 = mtw_mirth_type_StackTypePart_Cons(v34);
+							branch_StackTypePart_30 = v35;
+							branch_zaTypeElab_29 = v33;
+							branch_zaMirth_28 = v32;
 						} break;
 						case std_maybe_Maybe_1_None: {
-							uint64_t v38 = in_zaTypeElab_2->mtoken;
-							struct mirth_mirth_zaMirth* v39;
-							struct std_maybe_Maybe_1 v40 = mw_mirth_token_Token_sigzeresourcezevarzy(v28, v38, &v39);
-							struct mirth_mirth_zaMirth* branch_zaMirth_41;
-							struct mirth_elab_zaTypeElab* branch_zaTypeElab_42;
-							struct mirth_type_StackTypePart branch_StackTypePart_43;
-							switch ((v40).tag) {
+							struct mirth_mirth_zaMirth* v36;
+							struct std_maybe_Maybe_1 v37 = mw_mirth_token_Token_sigzeresourcezevarzy(v26, v6, &v36);
+							struct mirth_mirth_zaMirth* branch_zaMirth_38;
+							struct mirth_elab_zaTypeElab* branch_zaTypeElab_39;
+							struct mirth_type_StackTypePart branch_StackTypePart_40;
+							switch ((v37).tag) {
 								case std_maybe_Maybe_1_Some: {
-									VAL v44 = mtp_std_maybe_Maybe_1_Some(v40);
-									struct mirth_mirth_zaMirth* v45;
-									struct mirth_elab_zaTypeElab* v46;
-									struct mirth_type_Type v47 = mw_mirth_elab_zaTypeElab_elabzeresourcezevarzx(v39, in_zaTypeElab_2, V_mirth_name_Name(v44), &v45, &v46);
-									struct mirth_type_StackTypePart v48 = mtw_mirth_type_StackTypePart_With(v47);
-									branch_StackTypePart_43 = v48;
-									branch_zaTypeElab_42 = v46;
-									branch_zaMirth_41 = v45;
+									VAL v41 = mtp_std_maybe_Maybe_1_Some(v37);
+									struct mirth_mirth_zaMirth* v42;
+									struct mirth_elab_zaTypeElab* v43;
+									struct mirth_type_Type v44 = mw_mirth_elab_zaTypeElab_elabzeresourcezevarzx(v36, in_zaTypeElab_2, V_mirth_name_Name(v41), &v42, &v43);
+									struct mirth_type_StackTypePart v45 = mtw_mirth_type_StackTypePart_With(v44);
+									branch_StackTypePart_40 = v45;
+									branch_zaTypeElab_39 = v43;
+									branch_zaMirth_38 = v42;
 								} break;
 								case std_maybe_Maybe_1_None: {
-									uint64_t v49 = in_zaTypeElab_2->mtoken;
-									struct mirth_mirth_zaMirth* v50;
-									struct std_maybe_Maybe_1 v51 = mw_mirth_token_Token_sigzeresourcezeconzy(v39, v49, &v50);
-									struct mirth_mirth_zaMirth* branch_zaMirth_52;
-									struct mirth_elab_zaTypeElab* branch_zaTypeElab_53;
-									struct mirth_type_StackTypePart branch_StackTypePart_54;
-									switch ((v51).tag) {
+									struct mirth_mirth_zaMirth* v46;
+									struct std_maybe_Maybe_1 v47 = mw_mirth_token_Token_sigzeresourcezeconzy(v36, v6, &v46);
+									struct mirth_mirth_zaMirth* branch_zaMirth_48;
+									struct mirth_elab_zaTypeElab* branch_zaTypeElab_49;
+									struct mirth_type_StackTypePart branch_StackTypePart_50;
+									switch ((v47).tag) {
 										case std_maybe_Maybe_1_Some: {
-											VAL v55 = mtp_std_maybe_Maybe_1_Some(v51);
-											struct mirth_mirth_zaMirth* v56;
-											struct mirth_elab_zaTypeElab* v57;
-											struct mirth_type_Type v58 = mw_mirth_elab_zaTypeElab_elabzeresourcezeconzx(v50, in_zaTypeElab_2, V_std_either_Either_2(v55), &v56, &v57);
-											struct mirth_type_StackTypePart v59 = mtw_mirth_type_StackTypePart_With(v58);
-											branch_StackTypePart_54 = v59;
-											branch_zaTypeElab_53 = v57;
-											branch_zaMirth_52 = v56;
+											VAL v51 = mtp_std_maybe_Maybe_1_Some(v47);
+											struct mirth_mirth_zaMirth* v52;
+											struct mirth_elab_zaTypeElab* v53;
+											struct mirth_type_Type v54 = mw_mirth_elab_zaTypeElab_elabzeresourcezeconzx(v46, in_zaTypeElab_2, V_std_either_Either_2(v51), &v52, &v53);
+											struct mirth_type_StackTypePart v55 = mtw_mirth_type_StackTypePart_With(v54);
+											branch_StackTypePart_50 = v55;
+											branch_zaTypeElab_49 = v53;
+											branch_zaMirth_48 = v52;
 										} break;
 										case std_maybe_Maybe_1_None: {
-											uint64_t v60 = in_zaTypeElab_2->mtoken;
-											struct mirth_mirth_zaMirth* v61;
-											bool v62 = mw_mirth_token_Token_patzeunderscorezy(v50, v60, &v61);
-											struct mirth_mirth_zaMirth* branch_zaMirth_63;
-											struct mirth_elab_zaTypeElab* branch_zaTypeElab_64;
-											struct mirth_type_StackTypePart branch_StackTypePart_65;
-											if (v62) {
-												struct mirth_mirth_zaMirth* v66;
-												struct mirth_elab_zaTypeElab* v67;
-												struct mirth_type_Type v68 = mw_mirth_elab_zaTypeElab_elabzetypezedontzecarezx(v61, in_zaTypeElab_2, &v66, &v67);
-												struct mirth_type_StackTypePart v69 = mtw_mirth_type_StackTypePart_Cons(v68);
-												branch_StackTypePart_65 = v69;
-												branch_zaTypeElab_64 = v67;
-												branch_zaMirth_63 = v66;
-											} else {
-												uint64_t v70 = in_zaTypeElab_2->mtoken;
-												struct mirth_mirth_zaMirth* v71;
-												struct std_maybe_Maybe_1 v72 = mw_mirth_token_Token_sigzetypezeholezy(v61, v70, &v71);
-												struct mirth_mirth_zaMirth* branch_zaMirth_73;
-												struct mirth_elab_zaTypeElab* branch_zaTypeElab_74;
-												struct mirth_type_StackTypePart branch_StackTypePart_75;
-												switch ((v72).tag) {
-													case std_maybe_Maybe_1_Some: {
-														VAL v76 = mtp_std_maybe_Maybe_1_Some(v72);
-														struct mirth_mirth_zaMirth* v77;
-														struct mirth_elab_zaTypeElab* v78;
-														struct mirth_type_Type v79 = mw_mirth_elab_zaTypeElab_elabzetypezeholezx(v71, in_zaTypeElab_2, V_mirth_name_Name(v76), &v77, &v78);
-														struct mirth_type_StackTypePart v80 = mtw_mirth_type_StackTypePart_Cons(v79);
-														branch_StackTypePart_75 = v80;
-														branch_zaTypeElab_74 = v78;
-														branch_zaMirth_73 = v77;
-													} break;
-													case std_maybe_Maybe_1_None: {
-														uint64_t v81 = in_zaTypeElab_2->mtoken;
-														struct mirth_mirth_zaMirth* v82;
-														struct std_maybe_Maybe_1 v83 = mw_mirth_token_Token_lsquarezy(v71, v81, &v82);
-														int64_t v84 = (v83).tag;
-														decref(MK_std_maybe_Maybe_1(v83));
-														INT v85 = WRAP_I63(0LL);
-														INT v86 = v85;
-														INT v87 = i64_to_int(v84);
-														bool v88 = int_eq(v87, v86);
-														bool v89 = !v88;
-														struct mirth_mirth_zaMirth* branch_zaMirth_90;
-														struct mirth_elab_zaTypeElab* branch_zaTypeElab_91;
-														struct mirth_type_StackTypePart branch_StackTypePart_92;
-														if (v89) {
-															struct mirth_mirth_zaMirth* v93;
-															struct mirth_elab_zaTypeElab* v94;
-															struct mirth_type_Type v95 = mw_mirth_elab_zaTypeElab_elabzetypezequotezx(v82, in_zaTypeElab_2, &v93, &v94);
-															struct mirth_type_StackTypePart v96 = mtw_mirth_type_StackTypePart_Cons(v95);
-															branch_StackTypePart_92 = v96;
-															branch_zaTypeElab_91 = v94;
-															branch_zaMirth_90 = v93;
-														} else {
-															uint64_t v97 = in_zaTypeElab_2->mtoken;
-															STR* v98;
-															STRLIT(v98, "Expected type, got unknown token.", 33);
-															struct mirth_mirth_zaMirth* v99;
-															mw_mirth_mirth_zaMirth_emitzeerrorzx(v82, v97, v98, &v99);
-															uint64_t v100 = in_zaTypeElab_2->mtoken;
-															struct mirth_mirth_zaMirth* v101;
-															uint64_t v102 = mw_mirth_token_Token_next(v99, v100, &v101);
-															in_zaTypeElab_2->mtoken = v102;
-															struct mirth_type_Type v103 = { .tag=mirth_type_Type_Error };
-															struct mirth_type_StackTypePart v104 = mtw_mirth_type_StackTypePart_Cons(v103);
-															branch_StackTypePart_92 = v104;
-															branch_zaTypeElab_91 = in_zaTypeElab_2;
-															branch_zaMirth_90 = v101;
+											struct mirth_mirth_zaMirth* v56;
+											struct std_maybe_Maybe_1 v57 = mw_mirth_token_Token_sigzetypezeholezy(v46, v6, &v56);
+											struct mirth_mirth_zaMirth* branch_zaMirth_58;
+											struct mirth_elab_zaTypeElab* branch_zaTypeElab_59;
+											struct mirth_type_StackTypePart branch_StackTypePart_60;
+											switch ((v57).tag) {
+												case std_maybe_Maybe_1_Some: {
+													VAL v61 = mtp_std_maybe_Maybe_1_Some(v57);
+													struct mirth_mirth_zaMirth* v62;
+													struct mirth_elab_zaTypeElab* v63;
+													struct mirth_type_Type v64 = mw_mirth_elab_zaTypeElab_elabzetypezeholezx(v56, in_zaTypeElab_2, V_mirth_name_Name(v61), &v62, &v63);
+													struct mirth_type_StackTypePart v65 = mtw_mirth_type_StackTypePart_Cons(v64);
+													branch_StackTypePart_60 = v65;
+													branch_zaTypeElab_59 = v63;
+													branch_zaMirth_58 = v62;
+												} break;
+												case std_maybe_Maybe_1_None: {
+													struct mirth_mirth_zaMirth* v66;
+													struct std_maybe_Maybe_1 v67 = mw_mirth_token_Token_lsquarezy(v56, v6, &v66);
+													struct mirth_mirth_zaMirth* branch_zaMirth_68;
+													struct mirth_elab_zaTypeElab* branch_zaTypeElab_69;
+													struct mirth_type_StackTypePart branch_StackTypePart_70;
+													switch ((v67).tag) {
+														case std_maybe_Maybe_1_Some: {
+															VAL v71 = mtp_std_maybe_Maybe_1_Some(v67);
+															decref(v71);
+															struct mirth_mirth_zaMirth* v72;
+															struct mirth_elab_zaTypeElab* v73;
+															struct mirth_type_Type v74 = mw_mirth_elab_zaTypeElab_elabzetypezequotezx(v66, in_zaTypeElab_2, &v72, &v73);
+															struct mirth_type_StackTypePart v75 = mtw_mirth_type_StackTypePart_Cons(v74);
+															branch_StackTypePart_70 = v75;
+															branch_zaTypeElab_69 = v73;
+															branch_zaMirth_68 = v72;
+														} break;
+														case std_maybe_Maybe_1_None: {
+															struct mirth_mirth_zaMirth* v76;
+															bool v77 = mw_mirth_token_Token_patzeunderscorezy(v66, v6, &v76);
+															struct std_maybe_Maybe_1 branch_Maybe_78;
+															if (v77) {
+																INT v79 = WRAP_I63(0LL);
+																struct std_maybe_Maybe_1 v80 = mtw_std_maybe_Maybe_1_Some(MKINT(v79));
+																branch_Maybe_78 = v80;
+															} else {
+																struct std_maybe_Maybe_1 v81 = { .tag=std_maybe_Maybe_1_None };
+																branch_Maybe_78 = v81;
+															}
+															struct mirth_mirth_zaMirth* branch_zaMirth_82;
+															struct mirth_elab_zaTypeElab* branch_zaTypeElab_83;
+															struct mirth_type_StackTypePart branch_StackTypePart_84;
+															switch ((branch_Maybe_78).tag) {
+																case std_maybe_Maybe_1_Some: {
+																	VAL v85 = mtp_std_maybe_Maybe_1_Some(branch_Maybe_78);
+																	decref(v85);
+																	struct mirth_mirth_zaMirth* v86;
+																	struct mirth_elab_zaTypeElab* v87;
+																	struct mirth_type_Type v88 = mw_mirth_elab_zaTypeElab_elabzetypezedontzecarezx(v76, in_zaTypeElab_2, &v86, &v87);
+																	struct mirth_type_StackTypePart v89 = mtw_mirth_type_StackTypePart_Cons(v88);
+																	branch_StackTypePart_84 = v89;
+																	branch_zaTypeElab_83 = v87;
+																	branch_zaMirth_82 = v86;
+																} break;
+																case std_maybe_Maybe_1_None: {
+																	STR* v90;
+																	STRLIT(v90, "Expected type, got unknown token.", 33);
+																	struct mirth_mirth_zaMirth* v91;
+																	mw_mirth_mirth_zaMirth_emitzeerrorzx(v76, v6, v90, &v91);
+																	uint64_t v92 = in_zaTypeElab_2->mtoken;
+																	struct mirth_mirth_zaMirth* v93;
+																	uint64_t v94 = mw_mirth_token_Token_next(v91, v92, &v93);
+																	in_zaTypeElab_2->mtoken = v94;
+																	struct mirth_type_Type v95 = { .tag=mirth_type_Type_Error };
+																	struct mirth_type_StackTypePart v96 = mtw_mirth_type_StackTypePart_Cons(v95);
+																	branch_StackTypePart_84 = v96;
+																	branch_zaTypeElab_83 = in_zaTypeElab_2;
+																	branch_zaMirth_82 = v93;
+																} break;
+																default: {
+																	do_panic(str_make("unexpected fallthrough in match\n", 32));
+																}
+															}
+															branch_StackTypePart_70 = branch_StackTypePart_84;
+															branch_zaTypeElab_69 = branch_zaTypeElab_83;
+															branch_zaMirth_68 = branch_zaMirth_82;
+														} break;
+														default: {
+															do_panic(str_make("unexpected fallthrough in match\n", 32));
 														}
-														branch_StackTypePart_75 = branch_StackTypePart_92;
-														branch_zaTypeElab_74 = branch_zaTypeElab_91;
-														branch_zaMirth_73 = branch_zaMirth_90;
-													} break;
-													default: {
-														do_panic(str_make("unexpected fallthrough in match\n", 32));
 													}
+													branch_StackTypePart_60 = branch_StackTypePart_70;
+													branch_zaTypeElab_59 = branch_zaTypeElab_69;
+													branch_zaMirth_58 = branch_zaMirth_68;
+												} break;
+												default: {
+													do_panic(str_make("unexpected fallthrough in match\n", 32));
 												}
-												branch_StackTypePart_65 = branch_StackTypePart_75;
-												branch_zaTypeElab_64 = branch_zaTypeElab_74;
-												branch_zaMirth_63 = branch_zaMirth_73;
 											}
-											branch_StackTypePart_54 = branch_StackTypePart_65;
-											branch_zaTypeElab_53 = branch_zaTypeElab_64;
-											branch_zaMirth_52 = branch_zaMirth_63;
+											branch_StackTypePart_50 = branch_StackTypePart_60;
+											branch_zaTypeElab_49 = branch_zaTypeElab_59;
+											branch_zaMirth_48 = branch_zaMirth_58;
 										} break;
 										default: {
 											do_panic(str_make("unexpected fallthrough in match\n", 32));
 										}
 									}
-									branch_StackTypePart_43 = branch_StackTypePart_54;
-									branch_zaTypeElab_42 = branch_zaTypeElab_53;
-									branch_zaMirth_41 = branch_zaMirth_52;
+									branch_StackTypePart_40 = branch_StackTypePart_50;
+									branch_zaTypeElab_39 = branch_zaTypeElab_49;
+									branch_zaMirth_38 = branch_zaMirth_48;
 								} break;
 								default: {
 									do_panic(str_make("unexpected fallthrough in match\n", 32));
 								}
 							}
-							branch_StackTypePart_32 = branch_StackTypePart_43;
-							branch_zaTypeElab_31 = branch_zaTypeElab_42;
-							branch_zaMirth_30 = branch_zaMirth_41;
+							branch_StackTypePart_30 = branch_StackTypePart_40;
+							branch_zaTypeElab_29 = branch_zaTypeElab_39;
+							branch_zaMirth_28 = branch_zaMirth_38;
 						} break;
 						default: {
 							do_panic(str_make("unexpected fallthrough in match\n", 32));
 						}
 					}
-					branch_StackTypePart_21 = branch_StackTypePart_32;
-					branch_zaTypeElab_20 = branch_zaTypeElab_31;
-					branch_zaMirth_19 = branch_zaMirth_30;
+					branch_StackTypePart_20 = branch_StackTypePart_30;
+					branch_zaTypeElab_19 = branch_zaTypeElab_29;
+					branch_zaMirth_18 = branch_zaMirth_28;
 				} break;
 				default: {
 					do_panic(str_make("unexpected fallthrough in match\n", 32));
 				}
 			}
-			branch_StackTypePart_11 = branch_StackTypePart_21;
-			branch_zaTypeElab_10 = branch_zaTypeElab_20;
-			branch_zaMirth_9 = branch_zaMirth_19;
+			branch_StackTypePart_11 = branch_StackTypePart_20;
+			branch_zaTypeElab_10 = branch_zaTypeElab_19;
+			branch_zaMirth_9 = branch_zaMirth_18;
 		} break;
 		default: {
 			do_panic(str_make("unexpected fallthrough in match\n", 32));
@@ -36805,7 +36815,7 @@ static struct mirth_type_Type mw_mirth_elab_zaTypeElab_elabzetypezevarzx (struct
 	struct mirth_mirth_zaMirth* v8;
 	struct mirth_elab_zaTypeElab* v9;
 	struct std_maybe_Maybe_1 v10 = mw_mirth_elab_zaTypeElab_elabzeimplicitzevarzx(in_zaMirth_1, in_zaTypeElab_2, in_Name_3, v7, &v8, &v9);
-	struct mirth_type_Type v11 = mw_std_maybe_Maybe_1_ifzy_2_sp102(v10);
+	struct mirth_type_Type v11 = mw_std_maybe_Maybe_1_ifzy_2_sp104(v10);
 	*out_zaTypeElab_5 = v9;
 	*out_zaMirth_4 = v8;
 	return v11;
@@ -36815,7 +36825,7 @@ static struct mirth_type_Type mw_mirth_elab_zaTypeElab_elabzeresourcezevarzx (st
 	struct mirth_mirth_zaMirth* v8;
 	struct mirth_elab_zaTypeElab* v9;
 	struct std_maybe_Maybe_1 v10 = mw_mirth_elab_zaTypeElab_elabzeimplicitzevarzx(in_zaMirth_1, in_zaTypeElab_2, in_Name_3, v7, &v8, &v9);
-	struct mirth_type_Type v11 = mw_std_maybe_Maybe_1_ifzy_2_sp102(v10);
+	struct mirth_type_Type v11 = mw_std_maybe_Maybe_1_ifzy_2_sp104(v10);
 	*out_zaTypeElab_5 = v9;
 	*out_zaMirth_4 = v8;
 	return v11;
@@ -124084,7 +124094,7 @@ static uint64_t mw_std_either_Either_2_left_1_sp1 (struct std_either_Either_2 in
 	}
 	return branch_Name_3;
 }
-static struct mirth_type_Type mw_std_maybe_Maybe_1_ifzy_2_sp102 (struct std_maybe_Maybe_1 in_Maybe_1) {
+static struct mirth_type_Type mw_std_maybe_Maybe_1_ifzy_2_sp104 (struct std_maybe_Maybe_1 in_Maybe_1) {
 	struct mirth_type_Type branch_Type_3;
 	switch ((in_Maybe_1).tag) {
 		case std_maybe_Maybe_1_Some: {
@@ -124725,7 +124735,7 @@ static struct mirth_mirth_Prop_1* mw_mirth_mirth_PropLabel_prop2_1_sp8 (struct m
 	*out_zaMirth_5 = in_zaMirth_1;
 	return v11;
 }
-static void mw_std_maybe_Maybe_1_ifzy_2_sp143 (uint64_t in_Field_1, struct mirth_arrow_Arrow* in_zaAB_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct std_maybe_Maybe_1 in_Maybe_4, uint64_t *out_Field_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7) {
+static void mw_std_maybe_Maybe_1_ifzy_2_sp144 (uint64_t in_Field_1, struct mirth_arrow_Arrow* in_zaAB_2, struct mirth_mirth_zaMirth* in_zaMirth_3, struct std_maybe_Maybe_1 in_Maybe_4, uint64_t *out_Field_5, struct mirth_mirth_zaMirth* *out_zaMirth_6, struct mirth_arrow_Arrow* *out_zaAB_7) {
 	uint64_t branch_Field_8;
 	struct mirth_mirth_zaMirth* branch_zaMirth_9;
 	struct mirth_arrow_Arrow* branch_zaAB_10;
@@ -125813,101 +125823,95 @@ static void mb_mirth_mirth_PropLabel_prop_1_sp4_0 (void) {
 	struct mirth_mirth_zaMirth* r1 = V_mirth_mirth_zaMirth(pop_resource());
 	struct mirth_mirth_zaMirth* v2;
 	bool v3 = mw_mirth_data_Data_iszeunitzy(r1, v0, &v2);
-	uint64_t branch_Data_4;
-	struct mirth_mirth_zaMirth* branch_zaMirth_5;
-	struct std_maybe_Maybe_1 branch_Maybe_6;
+	struct mirth_mirth_zaMirth* branch_zaMirth_4;
+	struct std_maybe_Maybe_1 branch_Maybe_5;
 	if (v3) {
-		STR* v7;
-		STRLIT(v7, "void", 4);
-		struct mirth_type_CType v8 = mtw_mirth_type_CType_Void(v7);
-		struct std_maybe_Maybe_1 v9 = mtw_std_maybe_Maybe_1_Some(MK_mirth_type_CType(v8));
-		branch_Maybe_6 = v9;
-		branch_zaMirth_5 = v2;
-		branch_Data_4 = v0;
+		STR* v6;
+		STRLIT(v6, "void", 4);
+		struct mirth_type_CType v7 = mtw_mirth_type_CType_Void(v6);
+		struct std_maybe_Maybe_1 v8 = mtw_std_maybe_Maybe_1_Some(MK_mirth_type_CType(v7));
+		branch_Maybe_5 = v8;
+		branch_zaMirth_4 = v2;
 	} else {
-		struct mirth_mirth_zaMirth* v10;
-		bool v11 = mw_mirth_data_Data_iszeenumzy(v2, v0, &v10);
-		uint64_t branch_Data_12;
-		struct mirth_mirth_zaMirth* branch_zaMirth_13;
-		struct std_maybe_Maybe_1 branch_Maybe_14;
-		if (v11) {
-			STR* v15;
-			STRLIT(v15, "int", 3);
-			struct mirth_type_CType v16 = mtw_mirth_type_CType_Int(v15);
-			struct std_maybe_Maybe_1 v17 = mtw_std_maybe_Maybe_1_Some(MK_mirth_type_CType(v16));
-			branch_Maybe_14 = v17;
-			branch_zaMirth_13 = v10;
-			branch_Data_12 = v0;
+		struct mirth_mirth_zaMirth* v9;
+		bool v10 = mw_mirth_data_Data_iszeenumzy(v2, v0, &v9);
+		struct mirth_mirth_zaMirth* branch_zaMirth_11;
+		struct std_maybe_Maybe_1 branch_Maybe_12;
+		if (v10) {
+			STR* v13;
+			STRLIT(v13, "int", 3);
+			struct mirth_type_CType v14 = mtw_mirth_type_CType_Int(v13);
+			struct std_maybe_Maybe_1 v15 = mtw_std_maybe_Maybe_1_Some(MK_mirth_type_CType(v14));
+			branch_Maybe_12 = v15;
+			branch_zaMirth_11 = v9;
 		} else {
-			struct mirth_mirth_zaMirth* v18;
-			struct std_maybe_Maybe_1 v19 = mw_mirth_data_Data_semizetransparentzy(v10, v0, &v18);
-			struct mirth_mirth_zaMirth* branch_zaMirth_20;
-			struct std_maybe_Maybe_1 branch_Maybe_21;
-			switch ((v19).tag) {
+			struct mirth_mirth_zaMirth* v16;
+			struct std_maybe_Maybe_1 v17 = mw_mirth_data_Data_semizetransparentzy(v9, v0, &v16);
+			struct mirth_mirth_zaMirth* branch_zaMirth_18;
+			struct std_maybe_Maybe_1 branch_Maybe_19;
+			switch ((v17).tag) {
 				case std_maybe_Maybe_1_Some: {
-					VAL v22 = mtp_std_maybe_Maybe_1_Some(v19);
-					struct mirth_type_StackTypePart v23 = V_mirth_data_SemiTransparentData(v22)->minput;
-					incref(MK_mirth_type_StackTypePart(v23));
-					decref(MK_mirth_data_SemiTransparentData(V_mirth_data_SemiTransparentData(v22)));
-					struct mirth_mirth_zaMirth* branch_zaMirth_24;
-					struct std_maybe_Maybe_1 branch_Maybe_25;
-					switch ((v23).tag) {
+					VAL v20 = mtp_std_maybe_Maybe_1_Some(v17);
+					struct mirth_type_StackTypePart v21 = V_mirth_data_SemiTransparentData(v20)->minput;
+					incref(MK_mirth_type_StackTypePart(v21));
+					decref(MK_mirth_data_SemiTransparentData(V_mirth_data_SemiTransparentData(v20)));
+					struct mirth_mirth_zaMirth* branch_zaMirth_22;
+					struct std_maybe_Maybe_1 branch_Maybe_23;
+					switch ((v21).tag) {
 						case mirth_type_StackTypePart_Cons: {
-							struct mirth_type_Type v26 = mtp_mirth_type_StackTypePart_Cons(v23);
-							struct mirth_mirth_zaMirth* v27;
-							struct std_maybe_Maybe_1 v28 = mw_mirth_type_Type_ctypezy(v18, v26, &v27);
-							branch_Maybe_25 = v28;
-							branch_zaMirth_24 = v27;
+							struct mirth_type_Type v24 = mtp_mirth_type_StackTypePart_Cons(v21);
+							struct mirth_mirth_zaMirth* v25;
+							struct std_maybe_Maybe_1 v26 = mw_mirth_type_Type_ctypezy(v16, v24, &v25);
+							branch_Maybe_23 = v26;
+							branch_zaMirth_22 = v25;
 						} break;
 						case mirth_type_StackTypePart_ConsLabel: {
-							uint64_t v29;
-							struct mirth_type_Type v30 = mtp_mirth_type_StackTypePart_ConsLabel(v23, &v29);
-							struct mirth_mirth_zaMirth* v31;
-							struct std_maybe_Maybe_1 v32 = mw_mirth_type_Type_ctypezy(v18, v30, &v31);
-							branch_Maybe_25 = v32;
-							branch_zaMirth_24 = v31;
+							uint64_t v27;
+							struct mirth_type_Type v28 = mtp_mirth_type_StackTypePart_ConsLabel(v21, &v27);
+							struct mirth_mirth_zaMirth* v29;
+							struct std_maybe_Maybe_1 v30 = mw_mirth_type_Type_ctypezy(v16, v28, &v29);
+							branch_Maybe_23 = v30;
+							branch_zaMirth_22 = v29;
 						} break;
 						case mirth_type_StackTypePart_With: {
-							struct mirth_type_Type v33 = mtp_mirth_type_StackTypePart_With(v23);
-							struct mirth_mirth_zaMirth* v34;
-							struct std_maybe_Maybe_1 v35 = mw_mirth_type_Resource_ctypezy(v18, v33, &v34);
-							branch_Maybe_25 = v35;
-							branch_zaMirth_24 = v34;
+							struct mirth_type_Type v31 = mtp_mirth_type_StackTypePart_With(v21);
+							struct mirth_mirth_zaMirth* v32;
+							struct std_maybe_Maybe_1 v33 = mw_mirth_type_Resource_ctypezy(v16, v31, &v32);
+							branch_Maybe_23 = v33;
+							branch_zaMirth_22 = v32;
 						} break;
 						case mirth_type_StackTypePart_WithLabel: {
-							uint64_t v36;
-							struct mirth_type_Type v37 = mtp_mirth_type_StackTypePart_WithLabel(v23, &v36);
-							struct mirth_mirth_zaMirth* v38;
-							struct std_maybe_Maybe_1 v39 = mw_mirth_type_Resource_ctypezy(v18, v37, &v38);
-							branch_Maybe_25 = v39;
-							branch_zaMirth_24 = v38;
+							uint64_t v34;
+							struct mirth_type_Type v35 = mtp_mirth_type_StackTypePart_WithLabel(v21, &v34);
+							struct mirth_mirth_zaMirth* v36;
+							struct std_maybe_Maybe_1 v37 = mw_mirth_type_Resource_ctypezy(v16, v35, &v36);
+							branch_Maybe_23 = v37;
+							branch_zaMirth_22 = v36;
 						} break;
 						default: {
 							do_panic(str_make("unexpected fallthrough in match\n", 32));
 						}
 					}
-					branch_Maybe_21 = branch_Maybe_25;
-					branch_zaMirth_20 = branch_zaMirth_24;
+					branch_Maybe_19 = branch_Maybe_23;
+					branch_zaMirth_18 = branch_zaMirth_22;
 				} break;
 				case std_maybe_Maybe_1_None: {
-					struct std_maybe_Maybe_1 v40 = { .tag=std_maybe_Maybe_1_None };
-					branch_Maybe_21 = v40;
-					branch_zaMirth_20 = v18;
+					struct std_maybe_Maybe_1 v38 = { .tag=std_maybe_Maybe_1_None };
+					branch_Maybe_19 = v38;
+					branch_zaMirth_18 = v16;
 				} break;
 				default: {
 					do_panic(str_make("unexpected fallthrough in match\n", 32));
 				}
 			}
-			branch_Maybe_14 = branch_Maybe_21;
-			branch_zaMirth_13 = branch_zaMirth_20;
-			branch_Data_12 = v0;
+			branch_Maybe_12 = branch_Maybe_19;
+			branch_zaMirth_11 = branch_zaMirth_18;
 		}
-		branch_Maybe_6 = branch_Maybe_14;
-		branch_zaMirth_5 = branch_zaMirth_13;
-		branch_Data_4 = branch_Data_12;
+		branch_Maybe_5 = branch_Maybe_12;
+		branch_zaMirth_4 = branch_zaMirth_11;
 	}
-	push_resource(MK_mirth_mirth_zaMirth(branch_zaMirth_5));
-	push_value(MK_std_maybe_Maybe_1(branch_Maybe_6));
+	push_resource(MK_mirth_mirth_zaMirth(branch_zaMirth_4));
+	push_value(MK_std_maybe_Maybe_1(branch_Maybe_5));
 }
 static void mb_mirth_mirth_PropLabel_prop_1_sp5_0 (void) {
 	uint64_t v0 = V_mirth_data_Tag(pop_value());
@@ -126925,7 +126929,7 @@ static void mb_mirth_mirth_PropLabel_prop_1_sp22_0 (void) {
 		uint64_t v28;
 		struct mirth_mirth_zaMirth* v29;
 		struct mirth_arrow_Arrow* v30;
-		mw_std_maybe_Maybe_1_ifzy_2_sp143(V_mirth_table_Field(v2), v19, v26, v27, &v28, &v29, &v30);
+		mw_std_maybe_Maybe_1_ifzy_2_sp144(V_mirth_table_Field(v2), v19, v26, v27, &v28, &v29, &v30);
 		branch_zaAB_25 = v30;
 		branch_zaMirth_24 = v29;
 		branch_Field_23 = v28;
@@ -126965,7 +126969,7 @@ static void mb_mirth_mirth_PropLabel_prop_1_sp22_0 (void) {
 		uint64_t v53;
 		struct mirth_mirth_zaMirth* v54;
 		struct mirth_arrow_Arrow* v55;
-		mw_std_maybe_Maybe_1_ifzy_2_sp143(V_mirth_table_Field(v2), v50, v51, v52, &v53, &v54, &v55);
+		mw_std_maybe_Maybe_1_ifzy_2_sp144(V_mirth_table_Field(v2), v50, v51, v52, &v53, &v54, &v55);
 		struct mirth_mirth_zaMirth* v56;
 		struct mirth_arrow_Arrow* v57;
 		mw_mirth_elab_zaAB_abzeunifyzetypezx(v54, v55, v48, &v56, &v57);

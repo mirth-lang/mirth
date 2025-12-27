@@ -251,7 +251,7 @@ data List(t) {
             uncons swap,
             swap
             dip:ldip(found rprefix suffix, sip(f))
-            rotl if(
+            dig if(
                 !suffix
                 Some !found
                 L0,
@@ -292,7 +292,7 @@ data List(t) {
     ||| This relies on an equality method `=` for list items.
     def =(eq {=}) [ (*c a a -- *c Bool) *c List(a) List(a) -- *c Bool ] {
         True while (
-            dip(dip(uncons) uncons dip(swap) dip2(=(eq)) rotl) and
+            dip(dip(uncons) uncons dip(swap) dip2(=(eq)) dig) and
             over2 empty? over2 empty? and not over and,
             id
         )
