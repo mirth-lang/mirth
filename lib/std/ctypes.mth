@@ -110,6 +110,10 @@ inline patch CInt {
 
     def Nat.>CInt [ Nat -- CInt ] { >Int >CInt }
 
+    def or  [ CInt CInt -- CInt ] { both(>Int >U64-wrap) or  >Int >CInt }
+    def and [ CInt CInt -- CInt ] { both(>Int >U64-wrap) and >Int >CInt }
+    def xor [ CInt CInt -- CInt ] { both(>Int >U64-wrap) xor >Int >CInt }
+
     def +  (f {+ }) [ (a Int -- b) a CInt -- b ] { >Int f }
     def -  (f {- }) [ (a Int -- b) a CInt -- b ] { >Int f }
     def *  (f {* }) [ (a Int -- b) a CInt -- b ] { >Int f }

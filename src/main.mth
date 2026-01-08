@@ -82,7 +82,7 @@ def compile! [ +World +Mirth |- Options -- ] {
                     )
                 ),
             None ->
-                "No entry point, skipping codegen." rdip:trace
+                "Skipping codegen." rdip:trace
         )
     )
 

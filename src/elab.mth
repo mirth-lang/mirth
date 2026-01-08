@@ -534,7 +534,7 @@ struct +ResolveDef {
                             WrongQualifier -> rdip_:qname; " doesn't match the given qualified name" ; ,
                             WrongConstructor -> rdip_:qname; " is constructor for a different type" ; ,
                             MethodWrongType -> impossible!,
-                            MethodNotAvailable -> rdip_:qname; " is not avaliable for current stack" ; ,
+                            MethodNotAvailable -> rdip_:qname; " is not available for current stack" ; ,
                         ) ", " >separator)
                         separator> drop
                 )

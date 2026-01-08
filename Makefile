@@ -184,3 +184,6 @@ bin/fractal: bin/fractal.c examples/fractal-extern.c
 
 bin/hello: bin/hello.c
 	$(CC) -o bin/hello bin/hello.c
+
+bin/opengl-window: bin/opengl-window.c
+	$(CC) -o bin/opengl-window bin/opengl-window.c `pkg-config --libs glfw3`

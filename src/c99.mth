@@ -416,23 +416,62 @@ def c99-external-call! [ +Mirth +C99Branch |- List(Arg) External -- ] {
     +c99:c99-api c99-smart-call!
 }
 
+def c99-external-out-ctype? [ +Mirth |- External -- Maybe(CTypeStackPart) ] {
+    ctype cod parts find:and1(label? none?, ctype phantom? not)
+}
+
+def c99-external-sig-return [ +Mirth |- External -- Str ] {
+    c99-external-out-ctype? if?(ctype cname, "void")
+}
+
+def c99-external-sig-params [ +Mirth |- External -- Str ] {
+    Str(
+        "(" ;
+        ctype dom parts filter(ctype phantom? not)
+        match(
+            Nil -> "void" ;,
+            _ -> for(ctype cname ; , ", " ;)
+        )
+        ")" ;
+    )
+}
+
 def c99-external-def! [ +Mirth +C99 |- External -- ] {
     >ext
     @ext ctype >cty
+    @ext c99-external-out-ctype? >outty
 
-    @cty cod parts find:and1(label? none?, ctype phantom? not) >outty
-    @outty if?(ctype, "void" CType.Void) cname put " " put
-    @ext symbol put
-
-    " (" put
-    @cty dom parts filter(ctype phantom? not)
-    match(
-        Nil -> "void" put,
-        _ -> for(ctype cname put, ", " put)
+    @ext loader else(
+        # statically linked
+        "extern " put
+        @ext c99-external-sig-return put " " put
+        @ext symbol put
+        @ext c99-external-sig-params put ";" put line
     )
-    ");" put line
 
     @ext c99-api c99-smart-def! (
+        @ext loader then?(\loader
+            # dynamically linked
+            c99-line(
+                "static " put
+                @ext c99-external-sig-return put " " put
+                "(*" put @ext symbol put ")" put
+                @ext c99-external-sig-params put ";" put
+            )
+            c99-line("if (!" put @ext symbol put ") {" put)
+            c99-nest(
+                c99-line(
+                    @ext symbol put " = (" put
+                    @ext c99-external-sig-return put "(*)" put
+                    @ext c99-external-sig-params put ")(" put
+                    @loader put "(" put @ext symbol put-cstr "));" put
+                )
+                c99-line("EXPECT(" put @ext symbol put ", \"Failed to load symbol: \" "put @ext symbol put-cstr ");" put)
+            )
+            c99-line("}" put)
+        )
+
+
         @cty dom parts
         @ext type dom parts reverse \dom-parts
         dup len >arg-index

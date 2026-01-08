@@ -19,6 +19,7 @@ table +Mirth |- External {
     symbol: Str
     head: Token
     sig: Token
+    loader: Maybe(Str)
     ~qname: Prop(QName)
     ~ctx-type: Prop([Ctx ArrowType])
     ~ctype: Prop(CTypeArrow)
@@ -37,6 +38,7 @@ table +Mirth |- ExternalBlock {
     doc: Maybe(Str)
     token: Token
     parts: List(ExternalBlockPart)
+    loader: Maybe(Str)
 }
 
 data ExternalBlockPart {
@@ -54,8 +56,9 @@ data ExternalDeclPart {
 |||     external( ExternalPart* )
 |||     external{ ExternalPart* }
 |||     external ExternalPart
-def parse-external-decl [ +Mirth Token |- List(ExternalDeclPart) doc:Maybe(Str) ] {
+def parse-external-decl [ +Mirth Token |- List(ExternalDeclPart) doc:Maybe(Str) loader:Maybe(Str) ] {
     dup doc >doc
+    None >loader
     succ dup num-args 0> or(dup lcurly? >Bool) if(
         List(
             succ
@@ -65,6 +68,27 @@ def parse-external-decl [ +Mirth Token |- List(ExternalDeclPart) doc:Maybe(Str) 
 
         parse-external-decl-word L1
         None >doc
+    )
+}
+
+||| Parse an external-with-loader block.
+|||
+|||     external-with-loader Name { ExternalPart* }
+def parse-external-with-loader-decl [ +Mirth Token |- List(ExternalDeclPart) doc:Maybe(Str) loader:Maybe(Str) ] {
+    dup doc >doc
+    succ dup name? if?(
+        >Str Some >loader,
+
+        "Expected name of loader" emit-fatal-error!
+    )
+    succ dup lcurly? if(
+        List(
+            succ
+            while(dup args-end? not, parse-external-decl-part ;)
+            succ
+        ),
+
+        "Expected external block { ... }" emit-fatal-error!
     )
 }
 
@@ -112,12 +136,20 @@ def elab-external! [ +Mirth Token |- ] {
     ExternalBlock.Make! drop
 }
 
-def elab-external-block-part! [ +Mirth |- ExternalDeclPart -- ExternalBlockPart ] {
-    { EDPCode -> token> drop code> ExternalBlockPart.EBPCode }
-    { EDPDef -> elab-external-def! ExternalBlockPart.EBPDef }
+||| Elaborate an external-with-loader declaration.
+def elab-external-with-loader! [ +Mirth Token |- ] {
+    dup >token
+    parse-external-with-loader-decl
+    map(elab-external-block-part!) >parts
+    ExternalBlock.Make! drop
 }
 
-def elab-external-def! [ +Mirth |- doc:Maybe(Str) head:Token symbol:Maybe(Token) sig:Token -- External ] {
+def elab-external-block-part! [ +Mirth loader:Maybe(Str) |- ExternalDeclPart -- ExternalBlockPart ] {
+    { EDPCode -> token> drop code> ExternalBlockPart.EBPCode }
+    { EDPDef -> @loader >loader elab-external-def! ExternalBlockPart.EBPDef }
+}
+
+def elab-external-def! [ +Mirth |- doc:Maybe(Str) head:Token symbol:Maybe(Token) sig:Token loader:Maybe(Str) -- External ] {
     elab-def-head
     @symbol( bind(name?) unwrap(@name) >Str )
     @arity:>Int

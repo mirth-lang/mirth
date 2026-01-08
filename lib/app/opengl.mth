@@ -1,0 +1,2151 @@
+||| OpenGL bindings. Relies on GLFW (app.glfw) for dynamic loading.
+module app.opengl
+
+import std.prelude
+import std.ctypes
+
+# Core 1.0
+def-type GLvoid CVoid
+def-type GLenum CUInt
+def-type GLfloat F32
+def-type GLint CInt
+def-type GLsizei CInt
+def-type GLbitfield CUInt
+def-type GLdouble F64
+def-type GLuint CUInt
+def-type GLboolean CUChar
+def-type GLubyte U8
+
+# Core 1.1
+def-type GLclampf F32
+def-type GLclampd F64
+
+# Core 1.5
+def-type GLsizeiptr CISize
+def-type GLintptr CIntPtr
+
+# Core 2.0
+def-type GLchar CChar
+def-type GLshort I16
+def-type GLbyte I8
+def-type GLushort U16
+
+# Core 3.0
+def-type GLhalf U16
+
+# Core 3.2
+def-type GLsync Ptr
+def-type GLuint64 U64
+def-type GLint64 I64
+
+# Core 4.3
+def-type GLDEBUGPROC [ +GL |- source:GLenum type:GLenum id:GLuint severity:GLenum length:GLsizei message:CPtr(CConst(GLchar)) userParam:CPtr(CConst(CVoid)) -- ]
+
+# Core 1.0
+inline def GL_DEPTH_BUFFER_BIT        [ GLenum ] { 0x00000100u >CUInt }
+inline def GL_STENCIL_BUFFER_BIT      [ GLenum ] { 0x00000400u >CUInt }
+inline def GL_COLOR_BUFFER_BIT        [ GLenum ] { 0x00004000u >CUInt }
+inline def GL_FALSE                   [ GLenum ] { 0u >CUInt }
+inline def GL_TRUE                    [ GLenum ] { 1u >CUInt }
+inline def GL_POINTS                  [ GLenum ] { 0x0000u >CUInt }
+inline def GL_LINES                   [ GLenum ] { 0x0001u >CUInt }
+inline def GL_LINE_LOOP               [ GLenum ] { 0x0002u >CUInt }
+inline def GL_LINE_STRIP              [ GLenum ] { 0x0003u >CUInt }
+inline def GL_TRIANGLES               [ GLenum ] { 0x0004u >CUInt }
+inline def GL_TRIANGLE_STRIP          [ GLenum ] { 0x0005u >CUInt }
+inline def GL_TRIANGLE_FAN            [ GLenum ] { 0x0006u >CUInt }
+inline def GL_QUADS                   [ GLenum ] { 0x0007u >CUInt }
+inline def GL_NEVER                   [ GLenum ] { 0x0200u >CUInt }
+inline def GL_LESS                    [ GLenum ] { 0x0201u >CUInt }
+inline def GL_EQUAL                   [ GLenum ] { 0x0202u >CUInt }
+inline def GL_LEQUAL                  [ GLenum ] { 0x0203u >CUInt }
+inline def GL_GREATER                 [ GLenum ] { 0x0204u >CUInt }
+inline def GL_NOTEQUAL                [ GLenum ] { 0x0205u >CUInt }
+inline def GL_GEQUAL                  [ GLenum ] { 0x0206u >CUInt }
+inline def GL_ALWAYS                  [ GLenum ] { 0x0207u >CUInt }
+inline def GL_ZERO                    [ GLenum ] { 0u >CUInt }
+inline def GL_ONE                     [ GLenum ] { 1u >CUInt }
+inline def GL_SRC_COLOR               [ GLenum ] { 0x0300u >CUInt }
+inline def GL_ONE_MINUS_SRC_COLOR     [ GLenum ] { 0x0301u >CUInt }
+inline def GL_SRC_ALPHA               [ GLenum ] { 0x0302u >CUInt }
+inline def GL_ONE_MINUS_SRC_ALPHA     [ GLenum ] { 0x0303u >CUInt }
+inline def GL_DST_ALPHA               [ GLenum ] { 0x0304u >CUInt }
+inline def GL_ONE_MINUS_DST_ALPHA     [ GLenum ] { 0x0305u >CUInt }
+inline def GL_DST_COLOR               [ GLenum ] { 0x0306u >CUInt }
+inline def GL_ONE_MINUS_DST_COLOR     [ GLenum ] { 0x0307u >CUInt }
+inline def GL_SRC_ALPHA_SATURATE      [ GLenum ] { 0x0308u >CUInt }
+inline def GL_NONE                    [ GLenum ] { 0u >CUInt }
+inline def GL_FRONT_LEFT              [ GLenum ] { 0x0400u >CUInt }
+inline def GL_FRONT_RIGHT             [ GLenum ] { 0x0401u >CUInt }
+inline def GL_BACK_LEFT               [ GLenum ] { 0x0402u >CUInt }
+inline def GL_BACK_RIGHT              [ GLenum ] { 0x0403u >CUInt }
+inline def GL_FRONT                   [ GLenum ] { 0x0404u >CUInt }
+inline def GL_BACK                    [ GLenum ] { 0x0405u >CUInt }
+inline def GL_LEFT                    [ GLenum ] { 0x0406u >CUInt }
+inline def GL_RIGHT                   [ GLenum ] { 0x0407u >CUInt }
+inline def GL_FRONT_AND_BACK          [ GLenum ] { 0x0408u >CUInt }
+inline def GL_NO_ERROR                [ GLenum ] { 0u >CUInt }
+inline def GL_INVALID_ENUM            [ GLenum ] { 0x0500u >CUInt }
+inline def GL_INVALID_VALUE           [ GLenum ] { 0x0501u >CUInt }
+inline def GL_INVALID_OPERATION       [ GLenum ] { 0x0502u >CUInt }
+inline def GL_OUT_OF_MEMORY           [ GLenum ] { 0x0505u >CUInt }
+inline def GL_CW                      [ GLenum ] { 0x0900u >CUInt }
+inline def GL_CCW                     [ GLenum ] { 0x0901u >CUInt }
+inline def GL_POINT_SIZE              [ GLenum ] { 0x0B11u >CUInt }
+inline def GL_POINT_SIZE_RANGE        [ GLenum ] { 0x0B12u >CUInt }
+inline def GL_POINT_SIZE_GRANULARITY  [ GLenum ] { 0x0B13u >CUInt }
+inline def GL_LINE_SMOOTH             [ GLenum ] { 0x0B20u >CUInt }
+inline def GL_LINE_WIDTH              [ GLenum ] { 0x0B21u >CUInt }
+inline def GL_LINE_WIDTH_RANGE        [ GLenum ] { 0x0B22u >CUInt }
+inline def GL_LINE_WIDTH_GRANULARITY  [ GLenum ] { 0x0B23u >CUInt }
+inline def GL_POLYGON_MODE            [ GLenum ] { 0x0B40u >CUInt }
+inline def GL_POLYGON_SMOOTH          [ GLenum ] { 0x0B41u >CUInt }
+inline def GL_CULL_FACE               [ GLenum ] { 0x0B44u >CUInt }
+inline def GL_CULL_FACE_MODE          [ GLenum ] { 0x0B45u >CUInt }
+inline def GL_FRONT_FACE              [ GLenum ] { 0x0B46u >CUInt }
+inline def GL_DEPTH_RANGE             [ GLenum ] { 0x0B70u >CUInt }
+inline def GL_DEPTH_TEST              [ GLenum ] { 0x0B71u >CUInt }
+inline def GL_DEPTH_WRITEMASK         [ GLenum ] { 0x0B72u >CUInt }
+inline def GL_DEPTH_CLEAR_VALUE       [ GLenum ] { 0x0B73u >CUInt }
+inline def GL_DEPTH_FUNC              [ GLenum ] { 0x0B74u >CUInt }
+inline def GL_STENCIL_TEST            [ GLenum ] { 0x0B90u >CUInt }
+inline def GL_STENCIL_CLEAR_VALUE     [ GLenum ] { 0x0B91u >CUInt }
+inline def GL_STENCIL_FUNC            [ GLenum ] { 0x0B92u >CUInt }
+inline def GL_STENCIL_VALUE_MASK      [ GLenum ] { 0x0B93u >CUInt }
+inline def GL_STENCIL_FAIL            [ GLenum ] { 0x0B94u >CUInt }
+inline def GL_STENCIL_PASS_DEPTH_FAIL [ GLenum ] { 0x0B95u >CUInt }
+inline def GL_STENCIL_PASS_DEPTH_PASS [ GLenum ] { 0x0B96u >CUInt }
+inline def GL_STENCIL_REF             [ GLenum ] { 0x0B97u >CUInt }
+inline def GL_STENCIL_WRITEMASK       [ GLenum ] { 0x0B98u >CUInt }
+inline def GL_VIEWPORT                [ GLenum ] { 0x0BA2u >CUInt }
+inline def GL_DITHER                  [ GLenum ] { 0x0BD0u >CUInt }
+inline def GL_BLEND_DST               [ GLenum ] { 0x0BE0u >CUInt }
+inline def GL_BLEND_SRC               [ GLenum ] { 0x0BE1u >CUInt }
+inline def GL_BLEND                   [ GLenum ] { 0x0BE2u >CUInt }
+inline def GL_LOGIC_OP_MODE           [ GLenum ] { 0x0BF0u >CUInt }
+inline def GL_DRAW_BUFFER             [ GLenum ] { 0x0C01u >CUInt }
+inline def GL_READ_BUFFER             [ GLenum ] { 0x0C02u >CUInt }
+inline def GL_SCISSOR_BOX             [ GLenum ] { 0x0C10u >CUInt }
+inline def GL_SCISSOR_TEST            [ GLenum ] { 0x0C11u >CUInt }
+inline def GL_COLOR_CLEAR_VALUE       [ GLenum ] { 0x0C22u >CUInt }
+inline def GL_COLOR_WRITEMASK         [ GLenum ] { 0x0C23u >CUInt }
+inline def GL_DOUBLEBUFFER            [ GLenum ] { 0x0C32u >CUInt }
+inline def GL_STEREO                  [ GLenum ] { 0x0C33u >CUInt }
+inline def GL_LINE_SMOOTH_HINT        [ GLenum ] { 0x0C52u >CUInt }
+inline def GL_POLYGON_SMOOTH_HINT     [ GLenum ] { 0x0C53u >CUInt }
+inline def GL_UNPACK_SWAP_BYTES       [ GLenum ] { 0x0CF0u >CUInt }
+inline def GL_UNPACK_LSB_FIRST        [ GLenum ] { 0x0CF1u >CUInt }
+inline def GL_UNPACK_ROW_LENGTH       [ GLenum ] { 0x0CF2u >CUInt }
+inline def GL_UNPACK_SKIP_ROWS        [ GLenum ] { 0x0CF3u >CUInt }
+inline def GL_UNPACK_SKIP_PIXELS      [ GLenum ] { 0x0CF4u >CUInt }
+inline def GL_UNPACK_ALIGNMENT        [ GLenum ] { 0x0CF5u >CUInt }
+inline def GL_PACK_SWAP_BYTES         [ GLenum ] { 0x0D00u >CUInt }
+inline def GL_PACK_LSB_FIRST          [ GLenum ] { 0x0D01u >CUInt }
+inline def GL_PACK_ROW_LENGTH         [ GLenum ] { 0x0D02u >CUInt }
+inline def GL_PACK_SKIP_ROWS          [ GLenum ] { 0x0D03u >CUInt }
+inline def GL_PACK_SKIP_PIXELS        [ GLenum ] { 0x0D04u >CUInt }
+inline def GL_PACK_ALIGNMENT          [ GLenum ] { 0x0D05u >CUInt }
+inline def GL_MAX_TEXTURE_SIZE        [ GLenum ] { 0x0D33u >CUInt }
+inline def GL_MAX_VIEWPORT_DIMS       [ GLenum ] { 0x0D3Au >CUInt }
+inline def GL_SUBPIXEL_BITS           [ GLenum ] { 0x0D50u >CUInt }
+inline def GL_TEXTURE_1D              [ GLenum ] { 0x0DE0u >CUInt }
+inline def GL_TEXTURE_2D              [ GLenum ] { 0x0DE1u >CUInt }
+inline def GL_TEXTURE_WIDTH           [ GLenum ] { 0x1000u >CUInt }
+inline def GL_TEXTURE_HEIGHT          [ GLenum ] { 0x1001u >CUInt }
+inline def GL_TEXTURE_BORDER_COLOR    [ GLenum ] { 0x1004u >CUInt }
+inline def GL_DONT_CARE               [ GLenum ] { 0x1100u >CUInt }
+inline def GL_FASTEST                 [ GLenum ] { 0x1101u >CUInt }
+inline def GL_NICEST                  [ GLenum ] { 0x1102u >CUInt }
+inline def GL_BYTE                    [ GLenum ] { 0x1400u >CUInt }
+inline def GL_UNSIGNED_BYTE           [ GLenum ] { 0x1401u >CUInt }
+inline def GL_SHORT                   [ GLenum ] { 0x1402u >CUInt }
+inline def GL_UNSIGNED_SHORT          [ GLenum ] { 0x1403u >CUInt }
+inline def GL_INT                     [ GLenum ] { 0x1404u >CUInt }
+inline def GL_UNSIGNED_INT            [ GLenum ] { 0x1405u >CUInt }
+inline def GL_FLOAT                   [ GLenum ] { 0x1406u >CUInt }
+inline def GL_STACK_OVERFLOW          [ GLenum ] { 0x0503u >CUInt }
+inline def GL_STACK_UNDERFLOW         [ GLenum ] { 0x0504u >CUInt }
+inline def GL_CLEAR                   [ GLenum ] { 0x1500u >CUInt }
+inline def GL_AND                     [ GLenum ] { 0x1501u >CUInt }
+inline def GL_AND_REVERSE             [ GLenum ] { 0x1502u >CUInt }
+inline def GL_COPY                    [ GLenum ] { 0x1503u >CUInt }
+inline def GL_AND_INVERTED            [ GLenum ] { 0x1504u >CUInt }
+inline def GL_NOOP                    [ GLenum ] { 0x1505u >CUInt }
+inline def GL_XOR                     [ GLenum ] { 0x1506u >CUInt }
+inline def GL_OR                      [ GLenum ] { 0x1507u >CUInt }
+inline def GL_NOR                     [ GLenum ] { 0x1508u >CUInt }
+inline def GL_EQUIV                   [ GLenum ] { 0x1509u >CUInt }
+inline def GL_INVERT                  [ GLenum ] { 0x150Au >CUInt }
+inline def GL_OR_REVERSE              [ GLenum ] { 0x150Bu >CUInt }
+inline def GL_COPY_INVERTED           [ GLenum ] { 0x150Cu >CUInt }
+inline def GL_OR_INVERTED             [ GLenum ] { 0x150Du >CUInt }
+inline def GL_NAND                    [ GLenum ] { 0x150Eu >CUInt }
+inline def GL_SET                     [ GLenum ] { 0x150Fu >CUInt }
+inline def GL_TEXTURE                 [ GLenum ] { 0x1702u >CUInt }
+inline def GL_COLOR                   [ GLenum ] { 0x1800u >CUInt }
+inline def GL_DEPTH                   [ GLenum ] { 0x1801u >CUInt }
+inline def GL_STENCIL                 [ GLenum ] { 0x1802u >CUInt }
+inline def GL_STENCIL_INDEX           [ GLenum ] { 0x1901u >CUInt }
+inline def GL_DEPTH_COMPONENT         [ GLenum ] { 0x1902u >CUInt }
+inline def GL_RED                     [ GLenum ] { 0x1903u >CUInt }
+inline def GL_GREEN                   [ GLenum ] { 0x1904u >CUInt }
+inline def GL_BLUE                    [ GLenum ] { 0x1905u >CUInt }
+inline def GL_ALPHA                   [ GLenum ] { 0x1906u >CUInt }
+inline def GL_RGB                     [ GLenum ] { 0x1907u >CUInt }
+inline def GL_RGBA                    [ GLenum ] { 0x1908u >CUInt }
+inline def GL_POINT                   [ GLenum ] { 0x1B00u >CUInt }
+inline def GL_LINE                    [ GLenum ] { 0x1B01u >CUInt }
+inline def GL_FILL                    [ GLenum ] { 0x1B02u >CUInt }
+inline def GL_KEEP                    [ GLenum ] { 0x1E00u >CUInt }
+inline def GL_REPLACE                 [ GLenum ] { 0x1E01u >CUInt }
+inline def GL_INCR                    [ GLenum ] { 0x1E02u >CUInt }
+inline def GL_DECR                    [ GLenum ] { 0x1E03u >CUInt }
+inline def GL_VENDOR                  [ GLenum ] { 0x1F00u >CUInt }
+inline def GL_RENDERER                [ GLenum ] { 0x1F01u >CUInt }
+inline def GL_VERSION                 [ GLenum ] { 0x1F02u >CUInt }
+inline def GL_EXTENSIONS              [ GLenum ] { 0x1F03u >CUInt }
+inline def GL_NEAREST                 [ GLenum ] { 0x2600u >CUInt }
+inline def GL_LINEAR                  [ GLenum ] { 0x2601u >CUInt }
+inline def GL_NEAREST_MIPMAP_NEAREST  [ GLenum ] { 0x2700u >CUInt }
+inline def GL_LINEAR_MIPMAP_NEAREST   [ GLenum ] { 0x2701u >CUInt }
+inline def GL_NEAREST_MIPMAP_LINEAR   [ GLenum ] { 0x2702u >CUInt }
+inline def GL_LINEAR_MIPMAP_LINEAR    [ GLenum ] { 0x2703u >CUInt }
+inline def GL_TEXTURE_MAG_FILTER      [ GLenum ] { 0x2800u >CUInt }
+inline def GL_TEXTURE_MIN_FILTER      [ GLenum ] { 0x2801u >CUInt }
+inline def GL_TEXTURE_WRAP_S          [ GLenum ] { 0x2802u >CUInt }
+inline def GL_TEXTURE_WRAP_T          [ GLenum ] { 0x2803u >CUInt }
+inline def GL_REPEAT                  [ GLenum ] { 0x2901u >CUInt }
+
+# Core 1.1
+inline def GL_COLOR_LOGIC_OP          [ GLenum ] { 0x0BF2u >CUInt }
+inline def GL_POLYGON_OFFSET_UNITS    [ GLenum ] { 0x2A00u >CUInt }
+inline def GL_POLYGON_OFFSET_POINT    [ GLenum ] { 0x2A01u >CUInt }
+inline def GL_POLYGON_OFFSET_LINE     [ GLenum ] { 0x2A02u >CUInt }
+inline def GL_POLYGON_OFFSET_FILL     [ GLenum ] { 0x8037u >CUInt }
+inline def GL_POLYGON_OFFSET_FACTOR   [ GLenum ] { 0x8038u >CUInt }
+inline def GL_TEXTURE_BINDING_1D      [ GLenum ] { 0x8068u >CUInt }
+inline def GL_TEXTURE_BINDING_2D      [ GLenum ] { 0x8069u >CUInt }
+inline def GL_TEXTURE_INTERNAL_FORMAT [ GLenum ] { 0x1003u >CUInt }
+inline def GL_TEXTURE_RED_SIZE        [ GLenum ] { 0x805Cu >CUInt }
+inline def GL_TEXTURE_GREEN_SIZE      [ GLenum ] { 0x805Du >CUInt }
+inline def GL_TEXTURE_BLUE_SIZE       [ GLenum ] { 0x805Eu >CUInt }
+inline def GL_TEXTURE_ALPHA_SIZE      [ GLenum ] { 0x805Fu >CUInt }
+inline def GL_DOUBLE                  [ GLenum ] { 0x140Au >CUInt }
+inline def GL_PROXY_TEXTURE_1D        [ GLenum ] { 0x8063u >CUInt }
+inline def GL_PROXY_TEXTURE_2D        [ GLenum ] { 0x8064u >CUInt }
+inline def GL_R3_G3_B2                [ GLenum ] { 0x2A10u >CUInt }
+inline def GL_RGB4                    [ GLenum ] { 0x804Fu >CUInt }
+inline def GL_RGB5                    [ GLenum ] { 0x8050u >CUInt }
+inline def GL_RGB8                    [ GLenum ] { 0x8051u >CUInt }
+inline def GL_RGB10                   [ GLenum ] { 0x8052u >CUInt }
+inline def GL_RGB12                   [ GLenum ] { 0x8053u >CUInt }
+inline def GL_RGB16                   [ GLenum ] { 0x8054u >CUInt }
+inline def GL_RGBA2                   [ GLenum ] { 0x8055u >CUInt }
+inline def GL_RGBA4                   [ GLenum ] { 0x8056u >CUInt }
+inline def GL_RGB5_A1                 [ GLenum ] { 0x8057u >CUInt }
+inline def GL_RGBA8                   [ GLenum ] { 0x8058u >CUInt }
+inline def GL_RGB10_A2                [ GLenum ] { 0x8059u >CUInt }
+inline def GL_RGBA12                  [ GLenum ] { 0x805Au >CUInt }
+inline def GL_RGBA16                  [ GLenum ] { 0x805Bu >CUInt }
+inline def GL_VERTEX_ARRAY            [ GLenum ] { 0x8074u >CUInt }
+
+# Core 1.2
+inline def GL_UNSIGNED_BYTE_3_3_2 		    [ GLenum ] { 0x8032u >CUInt }
+inline def GL_UNSIGNED_SHORT_4_4_4_4        [ GLenum ] { 0x8033u >CUInt }
+inline def GL_UNSIGNED_SHORT_5_5_5_1        [ GLenum ] { 0x8034u >CUInt }
+inline def GL_UNSIGNED_INT_8_8_8_8          [ GLenum ] { 0x8035u >CUInt }
+inline def GL_UNSIGNED_INT_10_10_10_2       [ GLenum ] { 0x8036u >CUInt }
+inline def GL_TEXTURE_BINDING_3D            [ GLenum ] { 0x806Au >CUInt }
+inline def GL_PACK_SKIP_IMAGES              [ GLenum ] { 0x806Bu >CUInt }
+inline def GL_PACK_IMAGE_HEIGHT             [ GLenum ] { 0x806Cu >CUInt }
+inline def GL_UNPACK_SKIP_IMAGES            [ GLenum ] { 0x806Du >CUInt }
+inline def GL_UNPACK_IMAGE_HEIGHT           [ GLenum ] { 0x806Eu >CUInt }
+inline def GL_TEXTURE_3D                    [ GLenum ] { 0x806Fu >CUInt }
+inline def GL_PROXY_TEXTURE_3D              [ GLenum ] { 0x8070u >CUInt }
+inline def GL_TEXTURE_DEPTH                 [ GLenum ] { 0x8071u >CUInt }
+inline def GL_TEXTURE_WRAP_R                [ GLenum ] { 0x8072u >CUInt }
+inline def GL_MAX_3D_TEXTURE_SIZE           [ GLenum ] { 0x8073u >CUInt }
+inline def GL_UNSIGNED_BYTE_2_3_3_REV       [ GLenum ] { 0x8362u >CUInt }
+inline def GL_UNSIGNED_SHORT_5_6_5          [ GLenum ] { 0x8363u >CUInt }
+inline def GL_UNSIGNED_SHORT_5_6_5_REV      [ GLenum ] { 0x8364u >CUInt }
+inline def GL_UNSIGNED_SHORT_4_4_4_4_REV    [ GLenum ] { 0x8365u >CUInt }
+inline def GL_UNSIGNED_SHORT_1_5_5_5_REV    [ GLenum ] { 0x8366u >CUInt }
+inline def GL_UNSIGNED_INT_8_8_8_8_REV      [ GLenum ] { 0x8367u >CUInt }
+inline def GL_UNSIGNED_INT_2_10_10_10_REV   [ GLenum ] { 0x8368u >CUInt }
+inline def GL_BGR                           [ GLenum ] { 0x80E0u >CUInt }
+inline def GL_BGRA                          [ GLenum ] { 0x80E1u >CUInt }
+inline def GL_MAX_ELEMENTS_VERTICES         [ GLenum ] { 0x80E8u >CUInt }
+inline def GL_MAX_ELEMENTS_INDICES          [ GLenum ] { 0x80E9u >CUInt }
+inline def GL_CLAMP_TO_EDGE                 [ GLenum ] { 0x812Fu >CUInt }
+inline def GL_TEXTURE_MIN_LOD               [ GLenum ] { 0x813Au >CUInt }
+inline def GL_TEXTURE_MAX_LOD               [ GLenum ] { 0x813Bu >CUInt }
+inline def GL_TEXTURE_BASE_LEVEL            [ GLenum ] { 0x813Cu >CUInt }
+inline def GL_TEXTURE_MAX_LEVEL             [ GLenum ] { 0x813Du >CUInt }
+inline def GL_SMOOTH_POINT_SIZE_RANGE       [ GLenum ] { 0x0B12u >CUInt }
+inline def GL_SMOOTH_POINT_SIZE_GRANULARITY [ GLenum ] { 0x0B13u >CUInt }
+inline def GL_SMOOTH_LINE_WIDTH_RANGE       [ GLenum ] { 0x0B22u >CUInt }
+inline def GL_SMOOTH_LINE_WIDTH_GRANULARITY [ GLenum ] { 0x0B23u >CUInt }
+inline def GL_ALIASED_LINE_WIDTH_RANGE      [ GLenum ] { 0x846Eu >CUInt }
+
+# Core 1.3
+inline def GL_TEXTURE0                       [ GLenum ] { 0x84C0u >CUInt }
+inline def GL_TEXTURE1                       [ GLenum ] { 0x84C1u >CUInt }
+inline def GL_TEXTURE2                       [ GLenum ] { 0x84C2u >CUInt }
+inline def GL_TEXTURE3                       [ GLenum ] { 0x84C3u >CUInt }
+inline def GL_TEXTURE4                       [ GLenum ] { 0x84C4u >CUInt }
+inline def GL_TEXTURE5                       [ GLenum ] { 0x84C5u >CUInt }
+inline def GL_TEXTURE6                       [ GLenum ] { 0x84C6u >CUInt }
+inline def GL_TEXTURE7                       [ GLenum ] { 0x84C7u >CUInt }
+inline def GL_TEXTURE8                       [ GLenum ] { 0x84C8u >CUInt }
+inline def GL_TEXTURE9                       [ GLenum ] { 0x84C9u >CUInt }
+inline def GL_TEXTURE10                      [ GLenum ] { 0x84CAu >CUInt }
+inline def GL_TEXTURE11                      [ GLenum ] { 0x84CBu >CUInt }
+inline def GL_TEXTURE12                      [ GLenum ] { 0x84CCu >CUInt }
+inline def GL_TEXTURE13                      [ GLenum ] { 0x84CDu >CUInt }
+inline def GL_TEXTURE14                      [ GLenum ] { 0x84CEu >CUInt }
+inline def GL_TEXTURE15                      [ GLenum ] { 0x84CFu >CUInt }
+inline def GL_TEXTURE16                      [ GLenum ] { 0x84D0u >CUInt }
+inline def GL_TEXTURE17                      [ GLenum ] { 0x84D1u >CUInt }
+inline def GL_TEXTURE18                      [ GLenum ] { 0x84D2u >CUInt }
+inline def GL_TEXTURE19                      [ GLenum ] { 0x84D3u >CUInt }
+inline def GL_TEXTURE20                      [ GLenum ] { 0x84D4u >CUInt }
+inline def GL_TEXTURE21                      [ GLenum ] { 0x84D5u >CUInt }
+inline def GL_TEXTURE22                      [ GLenum ] { 0x84D6u >CUInt }
+inline def GL_TEXTURE23                      [ GLenum ] { 0x84D7u >CUInt }
+inline def GL_TEXTURE24                      [ GLenum ] { 0x84D8u >CUInt }
+inline def GL_TEXTURE25                      [ GLenum ] { 0x84D9u >CUInt }
+inline def GL_TEXTURE26                      [ GLenum ] { 0x84DAu >CUInt }
+inline def GL_TEXTURE27                      [ GLenum ] { 0x84DBu >CUInt }
+inline def GL_TEXTURE28                      [ GLenum ] { 0x84DCu >CUInt }
+inline def GL_TEXTURE29                      [ GLenum ] { 0x84DDu >CUInt }
+inline def GL_TEXTURE30                      [ GLenum ] { 0x84DEu >CUInt }
+inline def GL_TEXTURE31                      [ GLenum ] { 0x84DFu >CUInt }
+inline def GL_ACTIVE_TEXTURE                 [ GLenum ] { 0x84E0u >CUInt }
+inline def GL_MULTISAMPLE                    [ GLenum ] { 0x809Du >CUInt }
+inline def GL_SAMPLE_ALPHA_TO_COVERAGE       [ GLenum ] { 0x809Eu >CUInt }
+inline def GL_SAMPLE_ALPHA_TO_ONE            [ GLenum ] { 0x809Fu >CUInt }
+inline def GL_SAMPLE_COVERAGE                [ GLenum ] { 0x80A0u >CUInt }
+inline def GL_SAMPLE_BUFFERS                 [ GLenum ] { 0x80A8u >CUInt }
+inline def GL_SAMPLES                        [ GLenum ] { 0x80A9u >CUInt }
+inline def GL_SAMPLE_COVERAGE_VALUE          [ GLenum ] { 0x80AAu >CUInt }
+inline def GL_SAMPLE_COVERAGE_INVERT         [ GLenum ] { 0x80ABu >CUInt }
+inline def GL_TEXTURE_CUBE_MAP               [ GLenum ] { 0x8513u >CUInt }
+inline def GL_TEXTURE_BINDING_CUBE_MAP       [ GLenum ] { 0x8514u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_POSITIVE_X    [ GLenum ] { 0x8515u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_NEGATIVE_X    [ GLenum ] { 0x8516u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_POSITIVE_Y    [ GLenum ] { 0x8517u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_NEGATIVE_Y    [ GLenum ] { 0x8518u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_POSITIVE_Z    [ GLenum ] { 0x8519u >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_NEGATIVE_Z    [ GLenum ] { 0x851Au >CUInt }
+inline def GL_PROXY_TEXTURE_CUBE_MAP         [ GLenum ] { 0x851Bu >CUInt }
+inline def GL_MAX_CUBE_MAP_TEXTURE_SIZE      [ GLenum ] { 0x851Cu >CUInt }
+inline def GL_COMPRESSED_RGB                 [ GLenum ] { 0x84EDu >CUInt }
+inline def GL_COMPRESSED_RGBA                [ GLenum ] { 0x84EEu >CUInt }
+inline def GL_TEXTURE_COMPRESSION_HINT       [ GLenum ] { 0x84EFu >CUInt }
+inline def GL_TEXTURE_COMPRESSED_IMAGE_SIZE  [ GLenum ] { 0x86A0u >CUInt }
+inline def GL_TEXTURE_COMPRESSED             [ GLenum ] { 0x86A1u >CUInt }
+inline def GL_NUM_COMPRESSED_TEXTURE_FORMATS [ GLenum ] { 0x86A2u >CUInt }
+inline def GL_COMPRESSED_TEXTURE_FORMATS     [ GLenum ] { 0x86A3u >CUInt }
+inline def GL_CLAMP_TO_BORDER                [ GLenum ] { 0x812Du >CUInt }
+
+# Core 1.4
+inline def GL_BLEND_DST_RGB                  [ GLenum ] { 0x80C8u >CUInt }
+inline def GL_BLEND_SRC_RGB                  [ GLenum ] { 0x80C9u >CUInt }
+inline def GL_BLEND_DST_ALPHA                [ GLenum ] { 0x80CAu >CUInt }
+inline def GL_BLEND_SRC_ALPHA                [ GLenum ] { 0x80CBu >CUInt }
+inline def GL_POINT_FADE_THRESHOLD_SIZE      [ GLenum ] { 0x8128u >CUInt }
+inline def GL_DEPTH_COMPONENT16              [ GLenum ] { 0x81A5u >CUInt }
+inline def GL_DEPTH_COMPONENT24              [ GLenum ] { 0x81A6u >CUInt }
+inline def GL_DEPTH_COMPONENT32              [ GLenum ] { 0x81A7u >CUInt }
+inline def GL_MIRRORED_REPEAT                [ GLenum ] { 0x8370u >CUInt }
+inline def GL_MAX_TEXTURE_LOD_BIAS           [ GLenum ] { 0x84FDu >CUInt }
+inline def GL_TEXTURE_LOD_BIAS               [ GLenum ] { 0x8501u >CUInt }
+inline def GL_INCR_WRAP                      [ GLenum ] { 0x8507u >CUInt }
+inline def GL_DECR_WRAP                      [ GLenum ] { 0x8508u >CUInt }
+inline def GL_TEXTURE_DEPTH_SIZE             [ GLenum ] { 0x884Au >CUInt }
+inline def GL_TEXTURE_COMPARE_MODE           [ GLenum ] { 0x884Cu >CUInt }
+inline def GL_TEXTURE_COMPARE_FUNC           [ GLenum ] { 0x884Du >CUInt }
+inline def GL_BLEND_COLOR                    [ GLenum ] { 0x8005u >CUInt }
+inline def GL_BLEND_EQUATION                 [ GLenum ] { 0x8009u >CUInt }
+inline def GL_CONSTANT_COLOR                 [ GLenum ] { 0x8001u >CUInt }
+inline def GL_ONE_MINUS_CONSTANT_COLOR       [ GLenum ] { 0x8002u >CUInt }
+inline def GL_CONSTANT_ALPHA                 [ GLenum ] { 0x8003u >CUInt }
+inline def GL_ONE_MINUS_CONSTANT_ALPHA       [ GLenum ] { 0x8004u >CUInt }
+inline def GL_FUNC_ADD                       [ GLenum ] { 0x8006u >CUInt }
+inline def GL_FUNC_REVERSE_SUBTRACT          [ GLenum ] { 0x800Bu >CUInt }
+inline def GL_FUNC_SUBTRACT                  [ GLenum ] { 0x800Au >CUInt }
+inline def GL_MIN                            [ GLenum ] { 0x8007u >CUInt }
+inline def GL_MAX                            [ GLenum ] { 0x8008u >CUInt }
+
+# Core 1.5
+inline def GL_BUFFER_SIZE                        [ GLenum ] { 0x8764u >CUInt }
+inline def GL_BUFFER_USAGE                       [ GLenum ] { 0x8765u >CUInt }
+inline def GL_QUERY_COUNTER_BITS                 [ GLenum ] { 0x8864u >CUInt }
+inline def GL_CURRENT_QUERY                      [ GLenum ] { 0x8865u >CUInt }
+inline def GL_QUERY_RESULT                       [ GLenum ] { 0x8866u >CUInt }
+inline def GL_QUERY_RESULT_AVAILABLE             [ GLenum ] { 0x8867u >CUInt }
+inline def GL_ARRAY_BUFFER                       [ GLenum ] { 0x8892u >CUInt }
+inline def GL_ELEMENT_ARRAY_BUFFER               [ GLenum ] { 0x8893u >CUInt }
+inline def GL_ARRAY_BUFFER_BINDING               [ GLenum ] { 0x8894u >CUInt }
+inline def GL_ELEMENT_ARRAY_BUFFER_BINDING       [ GLenum ] { 0x8895u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING [ GLenum ] { 0x889Fu >CUInt }
+inline def GL_READ_ONLY                          [ GLenum ] { 0x88B8u >CUInt }
+inline def GL_WRITE_ONLY                         [ GLenum ] { 0x88B9u >CUInt }
+inline def GL_READ_WRITE                         [ GLenum ] { 0x88BAu >CUInt }
+inline def GL_BUFFER_ACCESS                      [ GLenum ] { 0x88BBu >CUInt }
+inline def GL_BUFFER_MAPPED                      [ GLenum ] { 0x88BCu >CUInt }
+inline def GL_BUFFER_MAP_POINTER                 [ GLenum ] { 0x88BDu >CUInt }
+inline def GL_STREAM_DRAW                        [ GLenum ] { 0x88E0u >CUInt }
+inline def GL_STREAM_READ                        [ GLenum ] { 0x88E1u >CUInt }
+inline def GL_STREAM_COPY                        [ GLenum ] { 0x88E2u >CUInt }
+inline def GL_STATIC_DRAW                        [ GLenum ] { 0x88E4u >CUInt }
+inline def GL_STATIC_READ                        [ GLenum ] { 0x88E5u >CUInt }
+inline def GL_STATIC_COPY                        [ GLenum ] { 0x88E6u >CUInt }
+inline def GL_DYNAMIC_DRAW                       [ GLenum ] { 0x88E8u >CUInt }
+inline def GL_DYNAMIC_READ                       [ GLenum ] { 0x88E9u >CUInt }
+inline def GL_DYNAMIC_COPY                       [ GLenum ] { 0x88EAu >CUInt }
+inline def GL_SAMPLES_PASSED                     [ GLenum ] { 0x8914u >CUInt }
+inline def GL_SRC1_ALPHA                         [ GLenum ] { 0x8589u >CUInt }
+
+# Core 2.0
+inline def GL_BLEND_EQUATION_RGB               [ GLenum ] { 0x8009u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_ENABLED      [ GLenum ] { 0x8622u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_SIZE         [ GLenum ] { 0x8623u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_STRIDE       [ GLenum ] { 0x8624u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_TYPE         [ GLenum ] { 0x8625u >CUInt }
+inline def GL_CURRENT_VERTEX_ATTRIB            [ GLenum ] { 0x8626u >CUInt }
+inline def GL_VERTEX_PROGRAM_POINT_SIZE        [ GLenum ] { 0x8642u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_POINTER      [ GLenum ] { 0x8645u >CUInt }
+inline def GL_STENCIL_BACK_FUNC                [ GLenum ] { 0x8800u >CUInt }
+inline def GL_STENCIL_BACK_FAIL                [ GLenum ] { 0x8801u >CUInt }
+inline def GL_STENCIL_BACK_PASS_DEPTH_FAIL     [ GLenum ] { 0x8802u >CUInt }
+inline def GL_STENCIL_BACK_PASS_DEPTH_PASS     [ GLenum ] { 0x8803u >CUInt }
+inline def GL_MAX_DRAW_BUFFERS                 [ GLenum ] { 0x8824u >CUInt }
+inline def GL_DRAW_BUFFER0                     [ GLenum ] { 0x8825u >CUInt }
+inline def GL_DRAW_BUFFER1                     [ GLenum ] { 0x8826u >CUInt }
+inline def GL_DRAW_BUFFER2                     [ GLenum ] { 0x8827u >CUInt }
+inline def GL_DRAW_BUFFER3                     [ GLenum ] { 0x8828u >CUInt }
+inline def GL_DRAW_BUFFER4                     [ GLenum ] { 0x8829u >CUInt }
+inline def GL_DRAW_BUFFER5                     [ GLenum ] { 0x882Au >CUInt }
+inline def GL_DRAW_BUFFER6                     [ GLenum ] { 0x882Bu >CUInt }
+inline def GL_DRAW_BUFFER7                     [ GLenum ] { 0x882Cu >CUInt }
+inline def GL_DRAW_BUFFER8                     [ GLenum ] { 0x882Du >CUInt }
+inline def GL_DRAW_BUFFER9                     [ GLenum ] { 0x882Eu >CUInt }
+inline def GL_DRAW_BUFFER10                    [ GLenum ] { 0x882Fu >CUInt }
+inline def GL_DRAW_BUFFER11                    [ GLenum ] { 0x8830u >CUInt }
+inline def GL_DRAW_BUFFER12                    [ GLenum ] { 0x8831u >CUInt }
+inline def GL_DRAW_BUFFER13                    [ GLenum ] { 0x8832u >CUInt }
+inline def GL_DRAW_BUFFER14                    [ GLenum ] { 0x8833u >CUInt }
+inline def GL_DRAW_BUFFER15                    [ GLenum ] { 0x8834u >CUInt }
+inline def GL_BLEND_EQUATION_ALPHA             [ GLenum ] { 0x883Du >CUInt }
+inline def GL_MAX_VERTEX_ATTRIBS               [ GLenum ] { 0x8869u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_NORMALIZED   [ GLenum ] { 0x886Au >CUInt }
+inline def GL_MAX_TEXTURE_IMAGE_UNITS          [ GLenum ] { 0x8872u >CUInt }
+inline def GL_FRAGMENT_SHADER                  [ GLenum ] { 0x8B30u >CUInt }
+inline def GL_VERTEX_SHADER                    [ GLenum ] { 0x8B31u >CUInt }
+inline def GL_MAX_FRAGMENT_UNIFORM_COMPONENTS  [ GLenum ] { 0x8B49u >CUInt }
+inline def GL_MAX_VERTEX_UNIFORM_COMPONENTS    [ GLenum ] { 0x8B4Au >CUInt }
+inline def GL_MAX_VARYING_FLOATS               [ GLenum ] { 0x8B4Bu >CUInt }
+inline def GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS   [ GLenum ] { 0x8B4Cu >CUInt }
+inline def GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS [ GLenum ] { 0x8B4Du >CUInt }
+inline def GL_SHADER_TYPE                      [ GLenum ] { 0x8B4Fu >CUInt }
+inline def GL_FLOAT_VEC2                       [ GLenum ] { 0x8B50u >CUInt }
+inline def GL_FLOAT_VEC3                       [ GLenum ] { 0x8B51u >CUInt }
+inline def GL_FLOAT_VEC4                       [ GLenum ] { 0x8B52u >CUInt }
+inline def GL_INT_VEC2                         [ GLenum ] { 0x8B53u >CUInt }
+inline def GL_INT_VEC3                         [ GLenum ] { 0x8B54u >CUInt }
+inline def GL_INT_VEC4                         [ GLenum ] { 0x8B55u >CUInt }
+inline def GL_BOOL                             [ GLenum ] { 0x8B56u >CUInt }
+inline def GL_BOOL_VEC2                        [ GLenum ] { 0x8B57u >CUInt }
+inline def GL_BOOL_VEC3                        [ GLenum ] { 0x8B58u >CUInt }
+inline def GL_BOOL_VEC4                        [ GLenum ] { 0x8B59u >CUInt }
+inline def GL_FLOAT_MAT2                       [ GLenum ] { 0x8B5Au >CUInt }
+inline def GL_FLOAT_MAT3                       [ GLenum ] { 0x8B5Bu >CUInt }
+inline def GL_FLOAT_MAT4                       [ GLenum ] { 0x8B5Cu >CUInt }
+inline def GL_SAMPLER_1D                       [ GLenum ] { 0x8B5Du >CUInt }
+inline def GL_SAMPLER_2D                       [ GLenum ] { 0x8B5Eu >CUInt }
+inline def GL_SAMPLER_3D                       [ GLenum ] { 0x8B5Fu >CUInt }
+inline def GL_SAMPLER_CUBE                     [ GLenum ] { 0x8B60u >CUInt }
+inline def GL_SAMPLER_1D_SHADOW                [ GLenum ] { 0x8B61u >CUInt }
+inline def GL_SAMPLER_2D_SHADOW                [ GLenum ] { 0x8B62u >CUInt }
+inline def GL_DELETE_STATUS                    [ GLenum ] { 0x8B80u >CUInt }
+inline def GL_COMPILE_STATUS                   [ GLenum ] { 0x8B81u >CUInt }
+inline def GL_LINK_STATUS                      [ GLenum ] { 0x8B82u >CUInt }
+inline def GL_VALIDATE_STATUS                  [ GLenum ] { 0x8B83u >CUInt }
+inline def GL_INFO_LOG_LENGTH                  [ GLenum ] { 0x8B84u >CUInt }
+inline def GL_ATTACHED_SHADERS                 [ GLenum ] { 0x8B85u >CUInt }
+inline def GL_ACTIVE_UNIFORMS                  [ GLenum ] { 0x8B86u >CUInt }
+inline def GL_ACTIVE_UNIFORM_MAX_LENGTH        [ GLenum ] { 0x8B87u >CUInt }
+inline def GL_SHADER_SOURCE_LENGTH             [ GLenum ] { 0x8B88u >CUInt }
+inline def GL_ACTIVE_ATTRIBUTES                [ GLenum ] { 0x8B89u >CUInt }
+inline def GL_ACTIVE_ATTRIBUTE_MAX_LENGTH      [ GLenum ] { 0x8B8Au >CUInt }
+inline def GL_FRAGMENT_SHADER_DERIVATIVE_HINT  [ GLenum ] { 0x8B8Bu >CUInt }
+inline def GL_SHADING_LANGUAGE_VERSION         [ GLenum ] { 0x8B8Cu >CUInt }
+inline def GL_CURRENT_PROGRAM                  [ GLenum ] { 0x8B8Du >CUInt }
+inline def GL_POINT_SPRITE_COORD_ORIGIN        [ GLenum ] { 0x8CA0u >CUInt }
+inline def GL_LOWER_LEFT                       [ GLenum ] { 0x8CA1u >CUInt }
+inline def GL_UPPER_LEFT                       [ GLenum ] { 0x8CA2u >CUInt }
+inline def GL_STENCIL_BACK_REF                 [ GLenum ] { 0x8CA3u >CUInt }
+inline def GL_STENCIL_BACK_VALUE_MASK          [ GLenum ] { 0x8CA4u >CUInt }
+inline def GL_STENCIL_BACK_WRITEMASK           [ GLenum ] { 0x8CA5u >CUInt }
+
+# Core 2.1
+inline def GL_PIXEL_PACK_BUFFER           [ GLenum ] { 0x88EBu >CUInt }
+inline def GL_PIXEL_UNPACK_BUFFER         [ GLenum ] { 0x88ECu >CUInt }
+inline def GL_PIXEL_PACK_BUFFER_BINDING   [ GLenum ] { 0x88EDu >CUInt }
+inline def GL_PIXEL_UNPACK_BUFFER_BINDING [ GLenum ] { 0x88EFu >CUInt }
+inline def GL_FLOAT_MAT2x3                [ GLenum ] { 0x8B65u >CUInt }
+inline def GL_FLOAT_MAT2x4                [ GLenum ] { 0x8B66u >CUInt }
+inline def GL_FLOAT_MAT3x2                [ GLenum ] { 0x8B67u >CUInt }
+inline def GL_FLOAT_MAT3x4                [ GLenum ] { 0x8B68u >CUInt }
+inline def GL_FLOAT_MAT4x2                [ GLenum ] { 0x8B69u >CUInt }
+inline def GL_FLOAT_MAT4x3                [ GLenum ] { 0x8B6Au >CUInt }
+inline def GL_SRGB                        [ GLenum ] { 0x8C40u >CUInt }
+inline def GL_SRGB8                       [ GLenum ] { 0x8C41u >CUInt }
+inline def GL_SRGB_ALPHA                  [ GLenum ] { 0x8C42u >CUInt }
+inline def GL_SRGB8_ALPHA8                [ GLenum ] { 0x8C43u >CUInt }
+inline def GL_COMPRESSED_SRGB             [ GLenum ] { 0x8C48u >CUInt }
+inline def GL_COMPRESSED_SRGB_ALPHA       [ GLenum ] { 0x8C49u >CUInt }
+
+# Core 3.0
+inline def GL_COMPARE_REF_TO_TEXTURE                        [ GLenum ] { 0x884Eu >CUInt }
+inline def GL_CLIP_DISTANCE0                                [ GLenum ] { 0x3000u >CUInt }
+inline def GL_CLIP_DISTANCE1                                [ GLenum ] { 0x3001u >CUInt }
+inline def GL_CLIP_DISTANCE2                                [ GLenum ] { 0x3002u >CUInt }
+inline def GL_CLIP_DISTANCE3                                [ GLenum ] { 0x3003u >CUInt }
+inline def GL_CLIP_DISTANCE4                                [ GLenum ] { 0x3004u >CUInt }
+inline def GL_CLIP_DISTANCE5                                [ GLenum ] { 0x3005u >CUInt }
+inline def GL_CLIP_DISTANCE6                                [ GLenum ] { 0x3006u >CUInt }
+inline def GL_CLIP_DISTANCE7                                [ GLenum ] { 0x3007u >CUInt }
+inline def GL_MAX_CLIP_DISTANCES                            [ GLenum ] { 0x0D32u >CUInt }
+inline def GL_MAJOR_VERSION                                 [ GLenum ] { 0x821Bu >CUInt }
+inline def GL_MINOR_VERSION                                 [ GLenum ] { 0x821Cu >CUInt }
+inline def GL_NUM_EXTENSIONS                                [ GLenum ] { 0x821Du >CUInt }
+inline def GL_CONTEXT_FLAGS                                 [ GLenum ] { 0x821Eu >CUInt }
+inline def GL_COMPRESSED_RED                                [ GLenum ] { 0x8225u >CUInt }
+inline def GL_COMPRESSED_RG                                 [ GLenum ] { 0x8226u >CUInt }
+inline def GL_CONTEXT_FLAG_FORWARD_COMPATIBLE_BIT           [ GLenum ] { 0x00000001u >CUInt }
+inline def GL_RGBA32F                                       [ GLenum ] { 0x8814u >CUInt }
+inline def GL_RGB32F                                        [ GLenum ] { 0x8815u >CUInt }
+inline def GL_RGBA16F                                       [ GLenum ] { 0x881Au >CUInt }
+inline def GL_RGB16F                                        [ GLenum ] { 0x881Bu >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_INTEGER                   [ GLenum ] { 0x88FDu >CUInt }
+inline def GL_MAX_ARRAY_TEXTURE_LAYERS                      [ GLenum ] { 0x88FFu >CUInt }
+inline def GL_MIN_PROGRAM_TEXEL_OFFSET                      [ GLenum ] { 0x8904u >CUInt }
+inline def GL_MAX_PROGRAM_TEXEL_OFFSET                      [ GLenum ] { 0x8905u >CUInt }
+inline def GL_CLAMP_READ_COLOR                              [ GLenum ] { 0x891Cu >CUInt }
+inline def GL_FIXED_ONLY                                    [ GLenum ] { 0x891Du >CUInt }
+inline def GL_MAX_VARYING_COMPONENTS                        [ GLenum ] { 0x8B4Bu >CUInt }
+inline def GL_TEXTURE_1D_ARRAY                              [ GLenum ] { 0x8C18u >CUInt }
+inline def GL_PROXY_TEXTURE_1D_ARRAY                        [ GLenum ] { 0x8C19u >CUInt }
+inline def GL_TEXTURE_2D_ARRAY                              [ GLenum ] { 0x8C1Au >CUInt }
+inline def GL_PROXY_TEXTURE_2D_ARRAY                        [ GLenum ] { 0x8C1Bu >CUInt }
+inline def GL_TEXTURE_BINDING_1D_ARRAY                      [ GLenum ] { 0x8C1Cu >CUInt }
+inline def GL_TEXTURE_BINDING_2D_ARRAY                      [ GLenum ] { 0x8C1Du >CUInt }
+inline def GL_R11F_G11F_B10F                                [ GLenum ] { 0x8C3Au >CUInt }
+inline def GL_UNSIGNED_INT_10F_11F_11F_REV                  [ GLenum ] { 0x8C3Bu >CUInt }
+inline def GL_RGB9_E5                                       [ GLenum ] { 0x8C3Du >CUInt }
+inline def GL_UNSIGNED_INT_5_9_9_9_REV                      [ GLenum ] { 0x8C3Eu >CUInt }
+inline def GL_TEXTURE_SHARED_SIZE                           [ GLenum ] { 0x8C3Fu >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_VARYING_MAX_LENGTH         [ GLenum ] { 0x8C76u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_MODE                [ GLenum ] { 0x8C7Fu >CUInt }
+inline def GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_COMPONENTS    [ GLenum ] { 0x8C80u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_VARYINGS                   [ GLenum ] { 0x8C83u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_START               [ GLenum ] { 0x8C84u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_SIZE                [ GLenum ] { 0x8C85u >CUInt }
+inline def GL_PRIMITIVES_GENERATED                          [ GLenum ] { 0x8C87u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_PRIMITIVES_WRITTEN         [ GLenum ] { 0x8C88u >CUInt }
+inline def GL_RASTERIZER_DISCARD                            [ GLenum ] { 0x8C89u >CUInt }
+inline def GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS [ GLenum ] { 0x8C8Au >CUInt }
+inline def GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS       [ GLenum ] { 0x8C8Bu >CUInt }
+inline def GL_INTERLEAVED_ATTRIBS                           [ GLenum ] { 0x8C8Cu >CUInt }
+inline def GL_SEPARATE_ATTRIBS                              [ GLenum ] { 0x8C8Du >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER                     [ GLenum ] { 0x8C8Eu >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_BINDING             [ GLenum ] { 0x8C8Fu >CUInt }
+inline def GL_RGBA32UI                                      [ GLenum ] { 0x8D70u >CUInt }
+inline def GL_RGB32UI                                       [ GLenum ] { 0x8D71u >CUInt }
+inline def GL_RGBA16UI                                      [ GLenum ] { 0x8D76u >CUInt }
+inline def GL_RGB16UI                                       [ GLenum ] { 0x8D77u >CUInt }
+inline def GL_RGBA8UI                                       [ GLenum ] { 0x8D7Cu >CUInt }
+inline def GL_RGB8UI                                        [ GLenum ] { 0x8D7Du >CUInt }
+inline def GL_RGBA32I                                       [ GLenum ] { 0x8D82u >CUInt }
+inline def GL_RGB32I                                        [ GLenum ] { 0x8D83u >CUInt }
+inline def GL_RGBA16I                                       [ GLenum ] { 0x8D88u >CUInt }
+inline def GL_RGB16I                                        [ GLenum ] { 0x8D89u >CUInt }
+inline def GL_RGBA8I                                        [ GLenum ] { 0x8D8Eu >CUInt }
+inline def GL_RGB8I                                         [ GLenum ] { 0x8D8Fu >CUInt }
+inline def GL_RED_INTEGER                                   [ GLenum ] { 0x8D94u >CUInt }
+inline def GL_GREEN_INTEGER                                 [ GLenum ] { 0x8D95u >CUInt }
+inline def GL_BLUE_INTEGER                                  [ GLenum ] { 0x8D96u >CUInt }
+inline def GL_RGB_INTEGER                                   [ GLenum ] { 0x8D98u >CUInt }
+inline def GL_RGBA_INTEGER                                  [ GLenum ] { 0x8D99u >CUInt }
+inline def GL_BGR_INTEGER                                   [ GLenum ] { 0x8D9Au >CUInt }
+inline def GL_BGRA_INTEGER                                  [ GLenum ] { 0x8D9Bu >CUInt }
+inline def GL_SAMPLER_1D_ARRAY                              [ GLenum ] { 0x8DC0u >CUInt }
+inline def GL_SAMPLER_2D_ARRAY                              [ GLenum ] { 0x8DC1u >CUInt }
+inline def GL_SAMPLER_1D_ARRAY_SHADOW                       [ GLenum ] { 0x8DC3u >CUInt }
+inline def GL_SAMPLER_2D_ARRAY_SHADOW                       [ GLenum ] { 0x8DC4u >CUInt }
+inline def GL_SAMPLER_CUBE_SHADOW                           [ GLenum ] { 0x8DC5u >CUInt }
+inline def GL_UNSIGNED_INT_VEC2                             [ GLenum ] { 0x8DC6u >CUInt }
+inline def GL_UNSIGNED_INT_VEC3                             [ GLenum ] { 0x8DC7u >CUInt }
+inline def GL_UNSIGNED_INT_VEC4                             [ GLenum ] { 0x8DC8u >CUInt }
+inline def GL_INT_SAMPLER_1D                                [ GLenum ] { 0x8DC9u >CUInt }
+inline def GL_INT_SAMPLER_2D                                [ GLenum ] { 0x8DCAu >CUInt }
+inline def GL_INT_SAMPLER_3D                                [ GLenum ] { 0x8DCBu >CUInt }
+inline def GL_INT_SAMPLER_CUBE                              [ GLenum ] { 0x8DCCu >CUInt }
+inline def GL_INT_SAMPLER_1D_ARRAY                          [ GLenum ] { 0x8DCEu >CUInt }
+inline def GL_INT_SAMPLER_2D_ARRAY                          [ GLenum ] { 0x8DCFu >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_1D                       [ GLenum ] { 0x8DD1u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_2D                       [ GLenum ] { 0x8DD2u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_3D                       [ GLenum ] { 0x8DD3u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_CUBE                     [ GLenum ] { 0x8DD4u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_1D_ARRAY                 [ GLenum ] { 0x8DD6u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_2D_ARRAY                 [ GLenum ] { 0x8DD7u >CUInt }
+inline def GL_QUERY_WAIT                                    [ GLenum ] { 0x8E13u >CUInt }
+inline def GL_QUERY_NO_WAIT                                 [ GLenum ] { 0x8E14u >CUInt }
+inline def GL_QUERY_BY_REGION_WAIT                          [ GLenum ] { 0x8E15u >CUInt }
+inline def GL_QUERY_BY_REGION_NO_WAIT                       [ GLenum ] { 0x8E16u >CUInt }
+inline def GL_BUFFER_ACCESS_FLAGS                           [ GLenum ] { 0x911Fu >CUInt }
+inline def GL_BUFFER_MAP_LENGTH                             [ GLenum ] { 0x9120u >CUInt }
+inline def GL_BUFFER_MAP_OFFSET                             [ GLenum ] { 0x9121u >CUInt }
+inline def GL_DEPTH_COMPONENT32F                            [ GLenum ] { 0x8CACu >CUInt }
+inline def GL_DEPTH32F_STENCIL8                             [ GLenum ] { 0x8CADu >CUInt }
+inline def GL_FLOAT_32_UNSIGNED_INT_24_8_REV                [ GLenum ] { 0x8DADu >CUInt }
+inline def GL_INVALID_FRAMEBUFFER_OPERATION                 [ GLenum ] { 0x0506u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_COLOR_ENCODING         [ GLenum ] { 0x8210u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_COMPONENT_TYPE         [ GLenum ] { 0x8211u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE               [ GLenum ] { 0x8212u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE             [ GLenum ] { 0x8213u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE              [ GLenum ] { 0x8214u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE             [ GLenum ] { 0x8215u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE             [ GLenum ] { 0x8216u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE           [ GLenum ] { 0x8217u >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT                           [ GLenum ] { 0x8218u >CUInt }
+inline def GL_FRAMEBUFFER_UNDEFINED                         [ GLenum ] { 0x8219u >CUInt }
+inline def GL_DEPTH_STENCIL_ATTACHMENT                      [ GLenum ] { 0x821Au >CUInt }
+inline def GL_MAX_RENDERBUFFER_SIZE                         [ GLenum ] { 0x84E8u >CUInt }
+inline def GL_DEPTH_STENCIL                                 [ GLenum ] { 0x84F9u >CUInt }
+inline def GL_UNSIGNED_INT_24_8                             [ GLenum ] { 0x84FAu >CUInt }
+inline def GL_DEPTH24_STENCIL8                              [ GLenum ] { 0x88F0u >CUInt }
+inline def GL_TEXTURE_STENCIL_SIZE                          [ GLenum ] { 0x88F1u >CUInt }
+inline def GL_TEXTURE_RED_TYPE                              [ GLenum ] { 0x8C10u >CUInt }
+inline def GL_TEXTURE_GREEN_TYPE                            [ GLenum ] { 0x8C11u >CUInt }
+inline def GL_TEXTURE_BLUE_TYPE                             [ GLenum ] { 0x8C12u >CUInt }
+inline def GL_TEXTURE_ALPHA_TYPE                            [ GLenum ] { 0x8C13u >CUInt }
+inline def GL_TEXTURE_DEPTH_TYPE                            [ GLenum ] { 0x8C16u >CUInt }
+inline def GL_UNSIGNED_NORMALIZED                           [ GLenum ] { 0x8C17u >CUInt }
+inline def GL_FRAMEBUFFER_BINDING                           [ GLenum ] { 0x8CA6u >CUInt }
+inline def GL_DRAW_FRAMEBUFFER_BINDING                      [ GLenum ] { 0x8CA6u >CUInt }
+inline def GL_RENDERBUFFER_BINDING                          [ GLenum ] { 0x8CA7u >CUInt }
+inline def GL_READ_FRAMEBUFFER                              [ GLenum ] { 0x8CA8u >CUInt }
+inline def GL_DRAW_FRAMEBUFFER                              [ GLenum ] { 0x8CA9u >CUInt }
+inline def GL_READ_FRAMEBUFFER_BINDING                      [ GLenum ] { 0x8CAAu >CUInt }
+inline def GL_RENDERBUFFER_SAMPLES                          [ GLenum ] { 0x8CABu >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE            [ GLenum ] { 0x8CD0u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME            [ GLenum ] { 0x8CD1u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL          [ GLenum ] { 0x8CD2u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE  [ GLenum ] { 0x8CD3u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LAYER          [ GLenum ] { 0x8CD4u >CUInt }
+inline def GL_FRAMEBUFFER_COMPLETE                          [ GLenum ] { 0x8CD5u >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT             [ GLenum ] { 0x8CD6u >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT     [ GLenum ] { 0x8CD7u >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER            [ GLenum ] { 0x8CDBu >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER            [ GLenum ] { 0x8CDCu >CUInt }
+inline def GL_FRAMEBUFFER_UNSUPPORTED                       [ GLenum ] { 0x8CDDu >CUInt }
+inline def GL_MAX_COLOR_ATTACHMENTS                         [ GLenum ] { 0x8CDFu >CUInt }
+inline def GL_COLOR_ATTACHMENT0                             [ GLenum ] { 0x8CE0u >CUInt }
+inline def GL_COLOR_ATTACHMENT1                             [ GLenum ] { 0x8CE1u >CUInt }
+inline def GL_COLOR_ATTACHMENT2                             [ GLenum ] { 0x8CE2u >CUInt }
+inline def GL_COLOR_ATTACHMENT3                             [ GLenum ] { 0x8CE3u >CUInt }
+inline def GL_COLOR_ATTACHMENT4                             [ GLenum ] { 0x8CE4u >CUInt }
+inline def GL_COLOR_ATTACHMENT5                             [ GLenum ] { 0x8CE5u >CUInt }
+inline def GL_COLOR_ATTACHMENT6                             [ GLenum ] { 0x8CE6u >CUInt }
+inline def GL_COLOR_ATTACHMENT7                             [ GLenum ] { 0x8CE7u >CUInt }
+inline def GL_COLOR_ATTACHMENT8                             [ GLenum ] { 0x8CE8u >CUInt }
+inline def GL_COLOR_ATTACHMENT9                             [ GLenum ] { 0x8CE9u >CUInt }
+inline def GL_COLOR_ATTACHMENT10                            [ GLenum ] { 0x8CEAu >CUInt }
+inline def GL_COLOR_ATTACHMENT11                            [ GLenum ] { 0x8CEBu >CUInt }
+inline def GL_COLOR_ATTACHMENT12                            [ GLenum ] { 0x8CECu >CUInt }
+inline def GL_COLOR_ATTACHMENT13                            [ GLenum ] { 0x8CEDu >CUInt }
+inline def GL_COLOR_ATTACHMENT14                            [ GLenum ] { 0x8CEEu >CUInt }
+inline def GL_COLOR_ATTACHMENT15                            [ GLenum ] { 0x8CEFu >CUInt }
+inline def GL_COLOR_ATTACHMENT16                            [ GLenum ] { 0x8CF0u >CUInt }
+inline def GL_COLOR_ATTACHMENT17                            [ GLenum ] { 0x8CF1u >CUInt }
+inline def GL_COLOR_ATTACHMENT18                            [ GLenum ] { 0x8CF2u >CUInt }
+inline def GL_COLOR_ATTACHMENT19                            [ GLenum ] { 0x8CF3u >CUInt }
+inline def GL_COLOR_ATTACHMENT20                            [ GLenum ] { 0x8CF4u >CUInt }
+inline def GL_COLOR_ATTACHMENT21                            [ GLenum ] { 0x8CF5u >CUInt }
+inline def GL_COLOR_ATTACHMENT22                            [ GLenum ] { 0x8CF6u >CUInt }
+inline def GL_COLOR_ATTACHMENT23                            [ GLenum ] { 0x8CF7u >CUInt }
+inline def GL_COLOR_ATTACHMENT24                            [ GLenum ] { 0x8CF8u >CUInt }
+inline def GL_COLOR_ATTACHMENT25                            [ GLenum ] { 0x8CF9u >CUInt }
+inline def GL_COLOR_ATTACHMENT26                            [ GLenum ] { 0x8CFAu >CUInt }
+inline def GL_COLOR_ATTACHMENT27                            [ GLenum ] { 0x8CFBu >CUInt }
+inline def GL_COLOR_ATTACHMENT28                            [ GLenum ] { 0x8CFCu >CUInt }
+inline def GL_COLOR_ATTACHMENT29                            [ GLenum ] { 0x8CFDu >CUInt }
+inline def GL_COLOR_ATTACHMENT30                            [ GLenum ] { 0x8CFEu >CUInt }
+inline def GL_COLOR_ATTACHMENT31                            [ GLenum ] { 0x8CFFu >CUInt }
+inline def GL_DEPTH_ATTACHMENT                              [ GLenum ] { 0x8D00u >CUInt }
+inline def GL_STENCIL_ATTACHMENT                            [ GLenum ] { 0x8D20u >CUInt }
+inline def GL_FRAMEBUFFER                                   [ GLenum ] { 0x8D40u >CUInt }
+inline def GL_RENDERBUFFER                                  [ GLenum ] { 0x8D41u >CUInt }
+inline def GL_RENDERBUFFER_WIDTH                            [ GLenum ] { 0x8D42u >CUInt }
+inline def GL_RENDERBUFFER_HEIGHT                           [ GLenum ] { 0x8D43u >CUInt }
+inline def GL_RENDERBUFFER_INTERNAL_FORMAT                  [ GLenum ] { 0x8D44u >CUInt }
+inline def GL_STENCIL_INDEX1                                [ GLenum ] { 0x8D46u >CUInt }
+inline def GL_STENCIL_INDEX4                                [ GLenum ] { 0x8D47u >CUInt }
+inline def GL_STENCIL_INDEX8                                [ GLenum ] { 0x8D48u >CUInt }
+inline def GL_STENCIL_INDEX16                               [ GLenum ] { 0x8D49u >CUInt }
+inline def GL_RENDERBUFFER_RED_SIZE                         [ GLenum ] { 0x8D50u >CUInt }
+inline def GL_RENDERBUFFER_GREEN_SIZE                       [ GLenum ] { 0x8D51u >CUInt }
+inline def GL_RENDERBUFFER_BLUE_SIZE                        [ GLenum ] { 0x8D52u >CUInt }
+inline def GL_RENDERBUFFER_ALPHA_SIZE                       [ GLenum ] { 0x8D53u >CUInt }
+inline def GL_RENDERBUFFER_DEPTH_SIZE                       [ GLenum ] { 0x8D54u >CUInt }
+inline def GL_RENDERBUFFER_STENCIL_SIZE                     [ GLenum ] { 0x8D55u >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_MULTISAMPLE            [ GLenum ] { 0x8D56u >CUInt }
+inline def GL_MAX_SAMPLES                                   [ GLenum ] { 0x8D57u >CUInt }
+inline def GL_FRAMEBUFFER_SRGB                              [ GLenum ] { 0x8DB9u >CUInt }
+inline def GL_HALF_FLOAT                                    [ GLenum ] { 0x140Bu >CUInt }
+inline def GL_MAP_READ_BIT                                  [ GLenum ] { 0x0001u >CUInt }
+inline def GL_MAP_WRITE_BIT                                 [ GLenum ] { 0x0002u >CUInt }
+inline def GL_MAP_INVALIDATE_RANGE_BIT                      [ GLenum ] { 0x0004u >CUInt }
+inline def GL_MAP_INVALIDATE_BUFFER_BIT                     [ GLenum ] { 0x0008u >CUInt }
+inline def GL_MAP_FLUSH_EXPLICIT_BIT                        [ GLenum ] { 0x0010u >CUInt }
+inline def GL_MAP_UNSYNCHRONIZED_BIT                        [ GLenum ] { 0x0020u >CUInt }
+inline def GL_COMPRESSED_RED_RGTC1                          [ GLenum ] { 0x8DBBu >CUInt }
+inline def GL_COMPRESSED_SIGNED_RED_RGTC1                   [ GLenum ] { 0x8DBCu >CUInt }
+inline def GL_COMPRESSED_RG_RGTC2                           [ GLenum ] { 0x8DBDu >CUInt }
+inline def GL_COMPRESSED_SIGNED_RG_RGTC2                    [ GLenum ] { 0x8DBEu >CUInt }
+inline def GL_RG                                            [ GLenum ] { 0x8227u >CUInt }
+inline def GL_RG_INTEGER                                    [ GLenum ] { 0x8228u >CUInt }
+inline def GL_R8                                            [ GLenum ] { 0x8229u >CUInt }
+inline def GL_R16                                           [ GLenum ] { 0x822Au >CUInt }
+inline def GL_RG8                                           [ GLenum ] { 0x822Bu >CUInt }
+inline def GL_RG16                                          [ GLenum ] { 0x822Cu >CUInt }
+inline def GL_R16F                                          [ GLenum ] { 0x822Du >CUInt }
+inline def GL_R32F                                          [ GLenum ] { 0x822Eu >CUInt }
+inline def GL_RG16F                                         [ GLenum ] { 0x822Fu >CUInt }
+inline def GL_RG32F                                         [ GLenum ] { 0x8230u >CUInt }
+inline def GL_R8I                                           [ GLenum ] { 0x8231u >CUInt }
+inline def GL_R8UI                                          [ GLenum ] { 0x8232u >CUInt }
+inline def GL_R16I                                          [ GLenum ] { 0x8233u >CUInt }
+inline def GL_R16UI                                         [ GLenum ] { 0x8234u >CUInt }
+inline def GL_R32I                                          [ GLenum ] { 0x8235u >CUInt }
+inline def GL_R32UI                                         [ GLenum ] { 0x8236u >CUInt }
+inline def GL_RG8I                                          [ GLenum ] { 0x8237u >CUInt }
+inline def GL_RG8UI                                         [ GLenum ] { 0x8238u >CUInt }
+inline def GL_RG16I                                         [ GLenum ] { 0x8239u >CUInt }
+inline def GL_RG16UI                                        [ GLenum ] { 0x823Au >CUInt }
+inline def GL_RG32I                                         [ GLenum ] { 0x823Bu >CUInt }
+inline def GL_RG32UI                                        [ GLenum ] { 0x823Cu >CUInt }
+inline def GL_VERTEX_ARRAY_BINDING                          [ GLenum ] { 0x85B5u >CUInt }
+
+# Core 3.1
+inline def GL_SAMPLER_2D_RECT                             [ GLenum ] { 0x8B63u >CUInt }
+inline def GL_SAMPLER_2D_RECT_SHADOW                      [ GLenum ] { 0x8B64u >CUInt }
+inline def GL_SAMPLER_BUFFER                              [ GLenum ] { 0x8DC2u >CUInt }
+inline def GL_INT_SAMPLER_2D_RECT                         [ GLenum ] { 0x8DCDu >CUInt }
+inline def GL_INT_SAMPLER_BUFFER                          [ GLenum ] { 0x8DD0u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_2D_RECT                [ GLenum ] { 0x8DD5u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_BUFFER                 [ GLenum ] { 0x8DD8u >CUInt }
+inline def GL_TEXTURE_BUFFER                              [ GLenum ] { 0x8C2Au >CUInt }
+inline def GL_MAX_TEXTURE_BUFFER_SIZE                     [ GLenum ] { 0x8C2Bu >CUInt }
+inline def GL_TEXTURE_BINDING_BUFFER                      [ GLenum ] { 0x8C2Cu >CUInt }
+inline def GL_TEXTURE_BUFFER_DATA_STORE_BINDING           [ GLenum ] { 0x8C2Du >CUInt }
+inline def GL_TEXTURE_RECTANGLE                           [ GLenum ] { 0x84F5u >CUInt }
+inline def GL_TEXTURE_BINDING_RECTANGLE                   [ GLenum ] { 0x84F6u >CUInt }
+inline def GL_PROXY_TEXTURE_RECTANGLE                     [ GLenum ] { 0x84F7u >CUInt }
+inline def GL_MAX_RECTANGLE_TEXTURE_SIZE                  [ GLenum ] { 0x84F8u >CUInt }
+inline def GL_R8_SNORM                                    [ GLenum ] { 0x8F94u >CUInt }
+inline def GL_RG8_SNORM                                   [ GLenum ] { 0x8F95u >CUInt }
+inline def GL_RGB8_SNORM                                  [ GLenum ] { 0x8F96u >CUInt }
+inline def GL_RGBA8_SNORM                                 [ GLenum ] { 0x8F97u >CUInt }
+inline def GL_R16_SNORM                                   [ GLenum ] { 0x8F98u >CUInt }
+inline def GL_RG16_SNORM                                  [ GLenum ] { 0x8F99u >CUInt }
+inline def GL_RGB16_SNORM                                 [ GLenum ] { 0x8F9Au >CUInt }
+inline def GL_RGBA16_SNORM                                [ GLenum ] { 0x8F9Bu >CUInt }
+inline def GL_SIGNED_NORMALIZED                           [ GLenum ] { 0x8F9Cu >CUInt }
+inline def GL_PRIMITIVE_RESTART                           [ GLenum ] { 0x8F9Du >CUInt }
+inline def GL_PRIMITIVE_RESTART_INDEX                     [ GLenum ] { 0x8F9Eu >CUInt }
+inline def GL_COPY_READ_BUFFER                            [ GLenum ] { 0x8F36u >CUInt }
+inline def GL_COPY_WRITE_BUFFER                           [ GLenum ] { 0x8F37u >CUInt }
+inline def GL_UNIFORM_BUFFER                              [ GLenum ] { 0x8A11u >CUInt }
+inline def GL_UNIFORM_BUFFER_BINDING                      [ GLenum ] { 0x8A28u >CUInt }
+inline def GL_UNIFORM_BUFFER_START                        [ GLenum ] { 0x8A29u >CUInt }
+inline def GL_UNIFORM_BUFFER_SIZE                         [ GLenum ] { 0x8A2Au >CUInt }
+inline def GL_MAX_VERTEX_UNIFORM_BLOCKS                   [ GLenum ] { 0x8A2Bu >CUInt }
+inline def GL_MAX_GEOMETRY_UNIFORM_BLOCKS                 [ GLenum ] { 0x8A2Cu >CUInt }
+inline def GL_MAX_FRAGMENT_UNIFORM_BLOCKS                 [ GLenum ] { 0x8A2Du >CUInt }
+inline def GL_MAX_COMBINED_UNIFORM_BLOCKS                 [ GLenum ] { 0x8A2Eu >CUInt }
+inline def GL_MAX_UNIFORM_BUFFER_BINDINGS                 [ GLenum ] { 0x8A2Fu >CUInt }
+inline def GL_MAX_UNIFORM_BLOCK_SIZE                      [ GLenum ] { 0x8A30u >CUInt }
+inline def GL_MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS      [ GLenum ] { 0x8A31u >CUInt }
+inline def GL_MAX_COMBINED_GEOMETRY_UNIFORM_COMPONENTS    [ GLenum ] { 0x8A32u >CUInt }
+inline def GL_MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS    [ GLenum ] { 0x8A33u >CUInt }
+inline def GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT             [ GLenum ] { 0x8A34u >CUInt }
+inline def GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH        [ GLenum ] { 0x8A35u >CUInt }
+inline def GL_ACTIVE_UNIFORM_BLOCKS                       [ GLenum ] { 0x8A36u >CUInt }
+inline def GL_UNIFORM_TYPE                                [ GLenum ] { 0x8A37u >CUInt }
+inline def GL_UNIFORM_SIZE                                [ GLenum ] { 0x8A38u >CUInt }
+inline def GL_UNIFORM_NAME_LENGTH                         [ GLenum ] { 0x8A39u >CUInt }
+inline def GL_UNIFORM_BLOCK_INDEX                         [ GLenum ] { 0x8A3Au >CUInt }
+inline def GL_UNIFORM_OFFSET                              [ GLenum ] { 0x8A3Bu >CUInt }
+inline def GL_UNIFORM_ARRAY_STRIDE                        [ GLenum ] { 0x8A3Cu >CUInt }
+inline def GL_UNIFORM_MATRIX_STRIDE                       [ GLenum ] { 0x8A3Du >CUInt }
+inline def GL_UNIFORM_IS_ROW_MAJOR                        [ GLenum ] { 0x8A3Eu >CUInt }
+inline def GL_UNIFORM_BLOCK_BINDING                       [ GLenum ] { 0x8A3Fu >CUInt }
+inline def GL_UNIFORM_BLOCK_DATA_SIZE                     [ GLenum ] { 0x8A40u >CUInt }
+inline def GL_UNIFORM_BLOCK_NAME_LENGTH                   [ GLenum ] { 0x8A41u >CUInt }
+inline def GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS               [ GLenum ] { 0x8A42u >CUInt }
+inline def GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES        [ GLenum ] { 0x8A43u >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER   [ GLenum ] { 0x8A44u >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_GEOMETRY_SHADER [ GLenum ] { 0x8A45u >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER [ GLenum ] { 0x8A46u >CUInt }
+inline def GL_INVALID_INDEX                               [ GLenum ] { 0xFFFFFFFFu >CUInt }
+
+# Core 3.2
+inline def GL_CONTEXT_CORE_PROFILE_BIT                  [ GLenum   ] { 0x00000001u >CUInt }
+inline def GL_CONTEXT_COMPATIBILITY_PROFILE_BIT         [ GLenum   ] { 0x00000002u >CUInt }
+inline def GL_LINES_ADJACENCY                           [ GLenum   ] { 0x000Au >CUInt }
+inline def GL_LINE_STRIP_ADJACENCY                      [ GLenum   ] { 0x000Bu >CUInt }
+inline def GL_TRIANGLES_ADJACENCY                       [ GLenum   ] { 0x000Cu >CUInt }
+inline def GL_TRIANGLE_STRIP_ADJACENCY                  [ GLenum   ] { 0x000Du >CUInt }
+inline def GL_PROGRAM_POINT_SIZE                        [ GLenum   ] { 0x8642u >CUInt }
+inline def GL_MAX_GEOMETRY_TEXTURE_IMAGE_UNITS          [ GLenum   ] { 0x8C29u >CUInt }
+inline def GL_FRAMEBUFFER_ATTACHMENT_LAYERED            [ GLenum   ] { 0x8DA7u >CUInt }
+inline def GL_FRAMEBUFFER_INCOMPLETE_LAYER_TARGETS      [ GLenum   ] { 0x8DA8u >CUInt }
+inline def GL_GEOMETRY_SHADER                           [ GLenum   ] { 0x8DD9u >CUInt }
+inline def GL_GEOMETRY_VERTICES_OUT                     [ GLenum   ] { 0x8916u >CUInt }
+inline def GL_GEOMETRY_INPUT_TYPE                       [ GLenum   ] { 0x8917u >CUInt }
+inline def GL_GEOMETRY_OUTPUT_TYPE                      [ GLenum   ] { 0x8918u >CUInt }
+inline def GL_MAX_GEOMETRY_UNIFORM_COMPONENTS           [ GLenum   ] { 0x8DDFu >CUInt }
+inline def GL_MAX_GEOMETRY_OUTPUT_VERTICES              [ GLenum   ] { 0x8DE0u >CUInt }
+inline def GL_MAX_GEOMETRY_TOTAL_OUTPUT_COMPONENTS      [ GLenum   ] { 0x8DE1u >CUInt }
+inline def GL_MAX_VERTEX_OUTPUT_COMPONENTS              [ GLenum   ] { 0x9122u >CUInt }
+inline def GL_MAX_GEOMETRY_INPUT_COMPONENTS             [ GLenum   ] { 0x9123u >CUInt }
+inline def GL_MAX_GEOMETRY_OUTPUT_COMPONENTS            [ GLenum   ] { 0x9124u >CUInt }
+inline def GL_MAX_FRAGMENT_INPUT_COMPONENTS             [ GLenum   ] { 0x9125u >CUInt }
+inline def GL_CONTEXT_PROFILE_MASK                      [ GLenum   ] { 0x9126u >CUInt }
+inline def GL_DEPTH_CLAMP                               [ GLenum   ] { 0x864Fu >CUInt }
+inline def GL_QUADS_FOLLOW_PROVOKING_VERTEX_CONVENTION  [ GLenum   ] { 0x8E4Cu >CUInt }
+inline def GL_FIRST_VERTEX_CONVENTION                   [ GLenum   ] { 0x8E4Du >CUInt }
+inline def GL_LAST_VERTEX_CONVENTION                    [ GLenum   ] { 0x8E4Eu >CUInt }
+inline def GL_PROVOKING_VERTEX                          [ GLenum   ] { 0x8E4Fu >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_SEAMLESS                 [ GLenum   ] { 0x884Fu >CUInt }
+inline def GL_MAX_SERVER_WAIT_TIMEOUT                   [ GLenum   ] { 0x9111u >CUInt }
+inline def GL_OBJECT_TYPE                               [ GLenum   ] { 0x9112u >CUInt }
+inline def GL_SYNC_CONDITION                            [ GLenum   ] { 0x9113u >CUInt }
+inline def GL_SYNC_STATUS                               [ GLenum   ] { 0x9114u >CUInt }
+inline def GL_SYNC_FLAGS                                [ GLenum   ] { 0x9115u >CUInt }
+inline def GL_SYNC_FENCE                                [ GLenum   ] { 0x9116u >CUInt }
+inline def GL_SYNC_GPU_COMMANDS_COMPLETE                [ GLenum   ] { 0x9117u >CUInt }
+inline def GL_UNSIGNALED                                [ GLenum   ] { 0x9118u >CUInt }
+inline def GL_SIGNALED                                  [ GLenum   ] { 0x9119u >CUInt }
+inline def GL_ALREADY_SIGNALED                          [ GLenum   ] { 0x911Au >CUInt }
+inline def GL_TIMEOUT_EXPIRED                           [ GLenum   ] { 0x911Bu >CUInt }
+inline def GL_CONDITION_SATISFIED                       [ GLenum   ] { 0x911Cu >CUInt }
+inline def GL_WAIT_FAILED                               [ GLenum   ] { 0x911Du >CUInt }
+inline def GL_TIMEOUT_IGNORED                           [ GLuint64 ] { 0xFFFF_FFFF_FFFF_FFFFu64 }
+inline def GL_SYNC_FLUSH_COMMANDS_BIT                   [ GLenum   ] { 0x00000001u >CUInt }
+inline def GL_SAMPLE_POSITION                           [ GLenum   ] { 0x8E50u >CUInt }
+inline def GL_SAMPLE_MASK                               [ GLenum   ] { 0x8E51u >CUInt }
+inline def GL_SAMPLE_MASK_VALUE                         [ GLenum   ] { 0x8E52u >CUInt }
+inline def GL_MAX_SAMPLE_MASK_WORDS                     [ GLenum   ] { 0x8E59u >CUInt }
+inline def GL_TEXTURE_2D_MULTISAMPLE                    [ GLenum   ] { 0x9100u >CUInt }
+inline def GL_PROXY_TEXTURE_2D_MULTISAMPLE              [ GLenum   ] { 0x9101u >CUInt }
+inline def GL_TEXTURE_2D_MULTISAMPLE_ARRAY              [ GLenum   ] { 0x9102u >CUInt }
+inline def GL_PROXY_TEXTURE_2D_MULTISAMPLE_ARRAY        [ GLenum   ] { 0x9103u >CUInt }
+inline def GL_TEXTURE_BINDING_2D_MULTISAMPLE            [ GLenum   ] { 0x9104u >CUInt }
+inline def GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY      [ GLenum   ] { 0x9105u >CUInt }
+inline def GL_TEXTURE_SAMPLES                           [ GLenum   ] { 0x9106u >CUInt }
+inline def GL_TEXTURE_FIXED_SAMPLE_LOCATIONS            [ GLenum   ] { 0x9107u >CUInt }
+inline def GL_SAMPLER_2D_MULTISAMPLE                    [ GLenum   ] { 0x9108u >CUInt }
+inline def GL_INT_SAMPLER_2D_MULTISAMPLE                [ GLenum   ] { 0x9109u >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE       [ GLenum   ] { 0x910Au >CUInt }
+inline def GL_SAMPLER_2D_MULTISAMPLE_ARRAY              [ GLenum   ] { 0x910Bu >CUInt }
+inline def GL_INT_SAMPLER_2D_MULTISAMPLE_ARRAY          [ GLenum   ] { 0x910Cu >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE_ARRAY [ GLenum   ] { 0x910Du >CUInt }
+inline def GL_MAX_COLOR_TEXTURE_SAMPLES                 [ GLenum   ] { 0x910Eu >CUInt }
+inline def GL_MAX_DEPTH_TEXTURE_SAMPLES                 [ GLenum   ] { 0x910Fu >CUInt }
+inline def GL_MAX_INTEGER_SAMPLES                       [ GLenum   ] { 0x9110u >CUInt }
+
+# Core 3.3
+inline def GL_VERTEX_ATTRIB_ARRAY_DIVISOR  [ GLenum ] { 0x88FEu >CUInt }
+inline def GL_SRC1_COLOR                   [ GLenum ] { 0x88F9u >CUInt }
+inline def GL_ONE_MINUS_SRC1_COLOR         [ GLenum ] { 0x88FAu >CUInt }
+inline def GL_ONE_MINUS_SRC1_ALPHA         [ GLenum ] { 0x88FBu >CUInt }
+inline def GL_MAX_DUAL_SOURCE_DRAW_BUFFERS [ GLenum ] { 0x88FCu >CUInt }
+inline def GL_ANY_SAMPLES_PASSED           [ GLenum ] { 0x8C2Fu >CUInt }
+inline def GL_SAMPLER_BINDING              [ GLenum ] { 0x8919u >CUInt }
+inline def GL_RGB10_A2UI                   [ GLenum ] { 0x906Fu >CUInt }
+inline def GL_TEXTURE_SWIZZLE_R            [ GLenum ] { 0x8E42u >CUInt }
+inline def GL_TEXTURE_SWIZZLE_G            [ GLenum ] { 0x8E43u >CUInt }
+inline def GL_TEXTURE_SWIZZLE_B            [ GLenum ] { 0x8E44u >CUInt }
+inline def GL_TEXTURE_SWIZZLE_A            [ GLenum ] { 0x8E45u >CUInt }
+inline def GL_TEXTURE_SWIZZLE_RGBA         [ GLenum ] { 0x8E46u >CUInt }
+inline def GL_TIME_ELAPSED                 [ GLenum ] { 0x88BFu >CUInt }
+inline def GL_TIMESTAMP                    [ GLenum ] { 0x8E28u >CUInt }
+inline def GL_INT_2_10_10_10_REV           [ GLenum ] { 0x8D9Fu >CUInt }
+
+# Core 4.0
+inline def GL_SAMPLE_SHADING                                     [ GLenum ] { 0x8C36u >CUInt }
+inline def GL_MIN_SAMPLE_SHADING_VALUE                           [ GLenum ] { 0x8C37u >CUInt }
+inline def GL_MIN_PROGRAM_TEXTURE_GATHER_OFFSET                  [ GLenum ] { 0x8E5Eu >CUInt }
+inline def GL_MAX_PROGRAM_TEXTURE_GATHER_OFFSET                  [ GLenum ] { 0x8E5Fu >CUInt }
+inline def GL_TEXTURE_CUBE_MAP_ARRAY                             [ GLenum ] { 0x9009u >CUInt }
+inline def GL_TEXTURE_BINDING_CUBE_MAP_ARRAY                     [ GLenum ] { 0x900Au >CUInt }
+inline def GL_PROXY_TEXTURE_CUBE_MAP_ARRAY                       [ GLenum ] { 0x900Bu >CUInt }
+inline def GL_SAMPLER_CUBE_MAP_ARRAY                             [ GLenum ] { 0x900Cu >CUInt }
+inline def GL_SAMPLER_CUBE_MAP_ARRAY_SHADOW                      [ GLenum ] { 0x900Du >CUInt }
+inline def GL_INT_SAMPLER_CUBE_MAP_ARRAY                         [ GLenum ] { 0x900Eu >CUInt }
+inline def GL_UNSIGNED_INT_SAMPLER_CUBE_MAP_ARRAY                [ GLenum ] { 0x900Fu >CUInt }
+inline def GL_DRAW_INDIRECT_BUFFER                               [ GLenum ] { 0x8F3Fu >CUInt }
+inline def GL_DRAW_INDIRECT_BUFFER_BINDING                       [ GLenum ] { 0x8F43u >CUInt }
+inline def GL_GEOMETRY_SHADER_INVOCATIONS                        [ GLenum ] { 0x887Fu >CUInt }
+inline def GL_MAX_GEOMETRY_SHADER_INVOCATIONS                    [ GLenum ] { 0x8E5Au >CUInt }
+inline def GL_MIN_FRAGMENT_INTERPOLATION_OFFSET                  [ GLenum ] { 0x8E5Bu >CUInt }
+inline def GL_MAX_FRAGMENT_INTERPOLATION_OFFSET                  [ GLenum ] { 0x8E5Cu >CUInt }
+inline def GL_FRAGMENT_INTERPOLATION_OFFSET_BITS                 [ GLenum ] { 0x8E5Du >CUInt }
+inline def GL_MAX_VERTEX_STREAMS                                 [ GLenum ] { 0x8E71u >CUInt }
+inline def GL_DOUBLE_VEC2                                        [ GLenum ] { 0x8FFCu >CUInt }
+inline def GL_DOUBLE_VEC3                                        [ GLenum ] { 0x8FFDu >CUInt }
+inline def GL_DOUBLE_VEC4                                        [ GLenum ] { 0x8FFEu >CUInt }
+inline def GL_DOUBLE_MAT2                                        [ GLenum ] { 0x8F46u >CUInt }
+inline def GL_DOUBLE_MAT3                                        [ GLenum ] { 0x8F47u >CUInt }
+inline def GL_DOUBLE_MAT4                                        [ GLenum ] { 0x8F48u >CUInt }
+inline def GL_DOUBLE_MAT2x3                                      [ GLenum ] { 0x8F49u >CUInt }
+inline def GL_DOUBLE_MAT2x4                                      [ GLenum ] { 0x8F4Au >CUInt }
+inline def GL_DOUBLE_MAT3x2                                      [ GLenum ] { 0x8F4Bu >CUInt }
+inline def GL_DOUBLE_MAT3x4                                      [ GLenum ] { 0x8F4Cu >CUInt }
+inline def GL_DOUBLE_MAT4x2                                      [ GLenum ] { 0x8F4Du >CUInt }
+inline def GL_DOUBLE_MAT4x3                                      [ GLenum ] { 0x8F4Eu >CUInt }
+inline def GL_ACTIVE_SUBROUTINES                                 [ GLenum ] { 0x8DE5u >CUInt }
+inline def GL_ACTIVE_SUBROUTINE_UNIFORMS                         [ GLenum ] { 0x8DE6u >CUInt }
+inline def GL_ACTIVE_SUBROUTINE_UNIFORM_LOCATIONS                [ GLenum ] { 0x8E47u >CUInt }
+inline def GL_ACTIVE_SUBROUTINE_MAX_LENGTH                       [ GLenum ] { 0x8E48u >CUInt }
+inline def GL_ACTIVE_SUBROUTINE_UNIFORM_MAX_LENGTH               [ GLenum ] { 0x8E49u >CUInt }
+inline def GL_MAX_SUBROUTINES                                    [ GLenum ] { 0x8DE7u >CUInt }
+inline def GL_MAX_SUBROUTINE_UNIFORM_LOCATIONS                   [ GLenum ] { 0x8DE8u >CUInt }
+inline def GL_NUM_COMPATIBLE_SUBROUTINES                         [ GLenum ] { 0x8E4Au >CUInt }
+inline def GL_COMPATIBLE_SUBROUTINES                             [ GLenum ] { 0x8E4Bu >CUInt }
+inline def GL_PATCHES                                            [ GLenum ] { 0x000Eu >CUInt }
+inline def GL_PATCH_VERTICES                                     [ GLenum ] { 0x8E72u >CUInt }
+inline def GL_PATCH_DEFAULT_INNER_LEVEL                          [ GLenum ] { 0x8E73u >CUInt }
+inline def GL_PATCH_DEFAULT_OUTER_LEVEL                          [ GLenum ] { 0x8E74u >CUInt }
+inline def GL_TESS_CONTROL_OUTPUT_VERTICES                       [ GLenum ] { 0x8E75u >CUInt }
+inline def GL_TESS_GEN_MODE                                      [ GLenum ] { 0x8E76u >CUInt }
+inline def GL_TESS_GEN_SPACING                                   [ GLenum ] { 0x8E77u >CUInt }
+inline def GL_TESS_GEN_VERTEX_ORDER                              [ GLenum ] { 0x8E78u >CUInt }
+inline def GL_TESS_GEN_POINT_MODE                                [ GLenum ] { 0x8E79u >CUInt }
+inline def GL_ISOLINES                                           [ GLenum ] { 0x8E7Au >CUInt }
+inline def GL_FRACTIONAL_ODD                                     [ GLenum ] { 0x8E7Bu >CUInt }
+inline def GL_FRACTIONAL_EVEN                                    [ GLenum ] { 0x8E7Cu >CUInt }
+inline def GL_MAX_PATCH_VERTICES                                 [ GLenum ] { 0x8E7Du >CUInt }
+inline def GL_MAX_TESS_GEN_LEVEL                                 [ GLenum ] { 0x8E7Eu >CUInt }
+inline def GL_MAX_TESS_CONTROL_UNIFORM_COMPONENTS                [ GLenum ] { 0x8E7Fu >CUInt }
+inline def GL_MAX_TESS_EVALUATION_UNIFORM_COMPONENTS             [ GLenum ] { 0x8E80u >CUInt }
+inline def GL_MAX_TESS_CONTROL_TEXTURE_IMAGE_UNITS               [ GLenum ] { 0x8E81u >CUInt }
+inline def GL_MAX_TESS_EVALUATION_TEXTURE_IMAGE_UNITS            [ GLenum ] { 0x8E82u >CUInt }
+inline def GL_MAX_TESS_CONTROL_OUTPUT_COMPONENTS                 [ GLenum ] { 0x8E83u >CUInt }
+inline def GL_MAX_TESS_PATCH_COMPONENTS                          [ GLenum ] { 0x8E84u >CUInt }
+inline def GL_MAX_TESS_CONTROL_TOTAL_OUTPUT_COMPONENTS           [ GLenum ] { 0x8E85u >CUInt }
+inline def GL_MAX_TESS_EVALUATION_OUTPUT_COMPONENTS              [ GLenum ] { 0x8E86u >CUInt }
+inline def GL_MAX_TESS_CONTROL_UNIFORM_BLOCKS                    [ GLenum ] { 0x8E89u >CUInt }
+inline def GL_MAX_TESS_EVALUATION_UNIFORM_BLOCKS                 [ GLenum ] { 0x8E8Au >CUInt }
+inline def GL_MAX_TESS_CONTROL_INPUT_COMPONENTS                  [ GLenum ] { 0x886Cu >CUInt }
+inline def GL_MAX_TESS_EVALUATION_INPUT_COMPONENTS               [ GLenum ] { 0x886Du >CUInt }
+inline def GL_MAX_COMBINED_TESS_CONTROL_UNIFORM_COMPONENTS       [ GLenum ] { 0x8E1Eu >CUInt }
+inline def GL_MAX_COMBINED_TESS_EVALUATION_UNIFORM_COMPONENTS    [ GLenum ] { 0x8E1Fu >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_TESS_CONTROL_SHADER    [ GLenum ] { 0x84F0u >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_TESS_EVALUATION_SHADER [ GLenum ] { 0x84F1u >CUInt }
+inline def GL_TESS_EVALUATION_SHADER                             [ GLenum ] { 0x8E87u >CUInt }
+inline def GL_TESS_CONTROL_SHADER                                [ GLenum ] { 0x8E88u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK                                 [ GLenum ] { 0x8E22u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_PAUSED                   [ GLenum ] { 0x8E23u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_ACTIVE                   [ GLenum ] { 0x8E24u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BINDING                         [ GLenum ] { 0x8E25u >CUInt }
+inline def GL_MAX_TRANSFORM_FEEDBACK_BUFFERS                     [ GLenum ] { 0x8E70u >CUInt }
+
+# Core 4.1
+inline def GL_FIXED                            [ GLenum ] { 0x140Cu >CUInt }
+inline def GL_IMPLEMENTATION_COLOR_READ_TYPE   [ GLenum ] { 0x8B9Au >CUInt }
+inline def GL_IMPLEMENTATION_COLOR_READ_FORMAT [ GLenum ] { 0x8B9Bu >CUInt }
+inline def GL_LOW_FLOAT                        [ GLenum ] { 0x8DF0u >CUInt }
+inline def GL_MEDIUM_FLOAT                     [ GLenum ] { 0x8DF1u >CUInt }
+inline def GL_HIGH_FLOAT                       [ GLenum ] { 0x8DF2u >CUInt }
+inline def GL_LOW_INT                          [ GLenum ] { 0x8DF3u >CUInt }
+inline def GL_MEDIUM_INT                       [ GLenum ] { 0x8DF4u >CUInt }
+inline def GL_HIGH_INT                         [ GLenum ] { 0x8DF5u >CUInt }
+inline def GL_SHADER_COMPILER                  [ GLenum ] { 0x8DFAu >CUInt }
+inline def GL_SHADER_BINARY_FORMATS            [ GLenum ] { 0x8DF8u >CUInt }
+inline def GL_NUM_SHADER_BINARY_FORMATS        [ GLenum ] { 0x8DF9u >CUInt }
+inline def GL_MAX_VERTEX_UNIFORM_VECTORS       [ GLenum ] { 0x8DFBu >CUInt }
+inline def GL_MAX_VARYING_VECTORS              [ GLenum ] { 0x8DFCu >CUInt }
+inline def GL_MAX_FRAGMENT_UNIFORM_VECTORS     [ GLenum ] { 0x8DFDu >CUInt }
+inline def GL_RGB565                           [ GLenum ] { 0x8D62u >CUInt }
+inline def GL_PROGRAM_BINARY_RETRIEVABLE_HINT  [ GLenum ] { 0x8257u >CUInt }
+inline def GL_PROGRAM_BINARY_LENGTH            [ GLenum ] { 0x8741u >CUInt }
+inline def GL_NUM_PROGRAM_BINARY_FORMATS       [ GLenum ] { 0x87FEu >CUInt }
+inline def GL_PROGRAM_BINARY_FORMATS           [ GLenum ] { 0x87FFu >CUInt }
+inline def GL_VERTEX_SHADER_BIT                [ GLenum ] { 0x00000001u >CUInt }
+inline def GL_FRAGMENT_SHADER_BIT              [ GLenum ] { 0x00000002u >CUInt }
+inline def GL_GEOMETRY_SHADER_BIT              [ GLenum ] { 0x00000004u >CUInt }
+inline def GL_TESS_CONTROL_SHADER_BIT          [ GLenum ] { 0x00000008u >CUInt }
+inline def GL_TESS_EVALUATION_SHADER_BIT       [ GLenum ] { 0x00000010u >CUInt }
+inline def GL_ALL_SHADER_BITS                  [ GLenum ] { 0xFFFFFFFFu >CUInt }
+inline def GL_PROGRAM_SEPARABLE                [ GLenum ] { 0x8258u >CUInt }
+inline def GL_ACTIVE_PROGRAM                   [ GLenum ] { 0x8259u >CUInt }
+inline def GL_PROGRAM_PIPELINE_BINDING         [ GLenum ] { 0x825Au >CUInt }
+inline def GL_MAX_VIEWPORTS                    [ GLenum ] { 0x825Bu >CUInt }
+inline def GL_VIEWPORT_SUBPIXEL_BITS           [ GLenum ] { 0x825Cu >CUInt }
+inline def GL_VIEWPORT_BOUNDS_RANGE            [ GLenum ] { 0x825Du >CUInt }
+inline def GL_LAYER_PROVOKING_VERTEX           [ GLenum ] { 0x825Eu >CUInt }
+inline def GL_VIEWPORT_INDEX_PROVOKING_VERTEX  [ GLenum ] { 0x825Fu >CUInt }
+inline def GL_UNDEFINED_VERTEX                 [ GLenum ] { 0x8260u >CUInt }
+
+# Core 4.2
+inline def GL_COPY_READ_BUFFER_BINDING                                   [ GLenum ] { 0x8F36u >CUInt }
+inline def GL_COPY_WRITE_BUFFER_BINDING                                  [ GLenum ] { 0x8F37u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_ACTIVE                                  [ GLenum ] { 0x8E24u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_PAUSED                                  [ GLenum ] { 0x8E23u >CUInt }
+inline def GL_UNPACK_COMPRESSED_BLOCK_WIDTH                              [ GLenum ] { 0x9127u >CUInt }
+inline def GL_UNPACK_COMPRESSED_BLOCK_HEIGHT                             [ GLenum ] { 0x9128u >CUInt }
+inline def GL_UNPACK_COMPRESSED_BLOCK_DEPTH                              [ GLenum ] { 0x9129u >CUInt }
+inline def GL_UNPACK_COMPRESSED_BLOCK_SIZE                               [ GLenum ] { 0x912Au >CUInt }
+inline def GL_PACK_COMPRESSED_BLOCK_WIDTH                                [ GLenum ] { 0x912Bu >CUInt }
+inline def GL_PACK_COMPRESSED_BLOCK_HEIGHT                               [ GLenum ] { 0x912Cu >CUInt }
+inline def GL_PACK_COMPRESSED_BLOCK_DEPTH                                [ GLenum ] { 0x912Du >CUInt }
+inline def GL_PACK_COMPRESSED_BLOCK_SIZE                                 [ GLenum ] { 0x912Eu >CUInt }
+inline def GL_NUM_SAMPLE_COUNTS                                          [ GLenum ] { 0x9380u >CUInt }
+inline def GL_MIN_MAP_BUFFER_ALIGNMENT                                   [ GLenum ] { 0x90BCu >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER                                      [ GLenum ] { 0x92C0u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_BINDING                              [ GLenum ] { 0x92C1u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_START                                [ GLenum ] { 0x92C2u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_SIZE                                 [ GLenum ] { 0x92C3u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_DATA_SIZE                            [ GLenum ] { 0x92C4u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_ACTIVE_ATOMIC_COUNTERS               [ GLenum ] { 0x92C5u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_ACTIVE_ATOMIC_COUNTER_INDICES        [ GLenum ] { 0x92C6u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_VERTEX_SHADER          [ GLenum ] { 0x92C7u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_TESS_CONTROL_SHADER    [ GLenum ] { 0x92C8u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_TESS_EVALUATION_SHADER [ GLenum ] { 0x92C9u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_GEOMETRY_SHADER        [ GLenum ] { 0x92CAu >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_FRAGMENT_SHADER        [ GLenum ] { 0x92CBu >CUInt }
+inline def GL_MAX_VERTEX_ATOMIC_COUNTER_BUFFERS                          [ GLenum ] { 0x92CCu >CUInt }
+inline def GL_MAX_TESS_CONTROL_ATOMIC_COUNTER_BUFFERS                    [ GLenum ] { 0x92CDu >CUInt }
+inline def GL_MAX_TESS_EVALUATION_ATOMIC_COUNTER_BUFFERS                 [ GLenum ] { 0x92CEu >CUInt }
+inline def GL_MAX_GEOMETRY_ATOMIC_COUNTER_BUFFERS                        [ GLenum ] { 0x92CFu >CUInt }
+inline def GL_MAX_FRAGMENT_ATOMIC_COUNTER_BUFFERS                        [ GLenum ] { 0x92D0u >CUInt }
+inline def GL_MAX_COMBINED_ATOMIC_COUNTER_BUFFERS                        [ GLenum ] { 0x92D1u >CUInt }
+inline def GL_MAX_VERTEX_ATOMIC_COUNTERS                                 [ GLenum ] { 0x92D2u >CUInt }
+inline def GL_MAX_TESS_CONTROL_ATOMIC_COUNTERS                           [ GLenum ] { 0x92D3u >CUInt }
+inline def GL_MAX_TESS_EVALUATION_ATOMIC_COUNTERS                        [ GLenum ] { 0x92D4u >CUInt }
+inline def GL_MAX_GEOMETRY_ATOMIC_COUNTERS                               [ GLenum ] { 0x92D5u >CUInt }
+inline def GL_MAX_FRAGMENT_ATOMIC_COUNTERS                               [ GLenum ] { 0x92D6u >CUInt }
+inline def GL_MAX_COMBINED_ATOMIC_COUNTERS                               [ GLenum ] { 0x92D7u >CUInt }
+inline def GL_MAX_ATOMIC_COUNTER_BUFFER_SIZE                             [ GLenum ] { 0x92D8u >CUInt }
+inline def GL_MAX_ATOMIC_COUNTER_BUFFER_BINDINGS                         [ GLenum ] { 0x92DCu >CUInt }
+inline def GL_ACTIVE_ATOMIC_COUNTER_BUFFERS                              [ GLenum ] { 0x92D9u >CUInt }
+inline def GL_UNIFORM_ATOMIC_COUNTER_BUFFER_INDEX                        [ GLenum ] { 0x92DAu >CUInt }
+inline def GL_UNSIGNED_INT_ATOMIC_COUNTER                                [ GLenum ] { 0x92DBu >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_BARRIER_BIT                            [ GLenum ] { 0x00000001u >CUInt }
+inline def GL_ELEMENT_ARRAY_BARRIER_BIT                                  [ GLenum ] { 0x00000002u >CUInt }
+inline def GL_UNIFORM_BARRIER_BIT                                        [ GLenum ] { 0x00000004u >CUInt }
+inline def GL_TEXTURE_FETCH_BARRIER_BIT                                  [ GLenum ] { 0x00000008u >CUInt }
+inline def GL_SHADER_IMAGE_ACCESS_BARRIER_BIT                            [ GLenum ] { 0x00000020u >CUInt }
+inline def GL_COMMAND_BARRIER_BIT                                        [ GLenum ] { 0x00000040u >CUInt }
+inline def GL_PIXEL_BUFFER_BARRIER_BIT                                   [ GLenum ] { 0x00000080u >CUInt }
+inline def GL_TEXTURE_UPDATE_BARRIER_BIT                                 [ GLenum ] { 0x00000100u >CUInt }
+inline def GL_BUFFER_UPDATE_BARRIER_BIT                                  [ GLenum ] { 0x00000200u >CUInt }
+inline def GL_FRAMEBUFFER_BARRIER_BIT                                    [ GLenum ] { 0x00000400u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BARRIER_BIT                             [ GLenum ] { 0x00000800u >CUInt }
+inline def GL_ATOMIC_COUNTER_BARRIER_BIT                                 [ GLenum ] { 0x00001000u >CUInt }
+inline def GL_ALL_BARRIER_BITS                                           [ GLenum ] { 0xFFFFFFFFu >CUInt }
+inline def GL_MAX_IMAGE_UNITS                                            [ GLenum ] { 0x8F38u >CUInt }
+inline def GL_MAX_COMBINED_IMAGE_UNITS_AND_FRAGMENT_OUTPUTS              [ GLenum ] { 0x8F39u >CUInt }
+inline def GL_IMAGE_BINDING_NAME                                         [ GLenum ] { 0x8F3Au >CUInt }
+inline def GL_IMAGE_BINDING_LEVEL                                        [ GLenum ] { 0x8F3Bu >CUInt }
+inline def GL_IMAGE_BINDING_LAYERED                                      [ GLenum ] { 0x8F3Cu >CUInt }
+inline def GL_IMAGE_BINDING_LAYER                                        [ GLenum ] { 0x8F3Du >CUInt }
+inline def GL_IMAGE_BINDING_ACCESS                                       [ GLenum ] { 0x8F3Eu >CUInt }
+inline def GL_IMAGE_1D                                                   [ GLenum ] { 0x904Cu >CUInt }
+inline def GL_IMAGE_2D                                                   [ GLenum ] { 0x904Du >CUInt }
+inline def GL_IMAGE_3D                                                   [ GLenum ] { 0x904Eu >CUInt }
+inline def GL_IMAGE_2D_RECT                                              [ GLenum ] { 0x904Fu >CUInt }
+inline def GL_IMAGE_CUBE                                                 [ GLenum ] { 0x9050u >CUInt }
+inline def GL_IMAGE_BUFFER                                               [ GLenum ] { 0x9051u >CUInt }
+inline def GL_IMAGE_1D_ARRAY                                             [ GLenum ] { 0x9052u >CUInt }
+inline def GL_IMAGE_2D_ARRAY                                             [ GLenum ] { 0x9053u >CUInt }
+inline def GL_IMAGE_CUBE_MAP_ARRAY                                       [ GLenum ] { 0x9054u >CUInt }
+inline def GL_IMAGE_2D_MULTISAMPLE                                       [ GLenum ] { 0x9055u >CUInt }
+inline def GL_IMAGE_2D_MULTISAMPLE_ARRAY                                 [ GLenum ] { 0x9056u >CUInt }
+inline def GL_INT_IMAGE_1D                                               [ GLenum ] { 0x9057u >CUInt }
+inline def GL_INT_IMAGE_2D                                               [ GLenum ] { 0x9058u >CUInt }
+inline def GL_INT_IMAGE_3D                                               [ GLenum ] { 0x9059u >CUInt }
+inline def GL_INT_IMAGE_2D_RECT                                          [ GLenum ] { 0x905Au >CUInt }
+inline def GL_INT_IMAGE_CUBE                                             [ GLenum ] { 0x905Bu >CUInt }
+inline def GL_INT_IMAGE_BUFFER                                           [ GLenum ] { 0x905Cu >CUInt }
+inline def GL_INT_IMAGE_1D_ARRAY                                         [ GLenum ] { 0x905Du >CUInt }
+inline def GL_INT_IMAGE_2D_ARRAY                                         [ GLenum ] { 0x905Eu >CUInt }
+inline def GL_INT_IMAGE_CUBE_MAP_ARRAY                                   [ GLenum ] { 0x905Fu >CUInt }
+inline def GL_INT_IMAGE_2D_MULTISAMPLE                                   [ GLenum ] { 0x9060u >CUInt }
+inline def GL_INT_IMAGE_2D_MULTISAMPLE_ARRAY                             [ GLenum ] { 0x9061u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_1D                                      [ GLenum ] { 0x9062u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_2D                                      [ GLenum ] { 0x9063u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_3D                                      [ GLenum ] { 0x9064u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_2D_RECT                                 [ GLenum ] { 0x9065u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_CUBE                                    [ GLenum ] { 0x9066u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_BUFFER                                  [ GLenum ] { 0x9067u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_1D_ARRAY                                [ GLenum ] { 0x9068u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_2D_ARRAY                                [ GLenum ] { 0x9069u >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_CUBE_MAP_ARRAY                          [ GLenum ] { 0x906Au >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_2D_MULTISAMPLE                          [ GLenum ] { 0x906Bu >CUInt }
+inline def GL_UNSIGNED_INT_IMAGE_2D_MULTISAMPLE_ARRAY                    [ GLenum ] { 0x906Cu >CUInt }
+inline def GL_MAX_IMAGE_SAMPLES                                          [ GLenum ] { 0x906Du >CUInt }
+inline def GL_IMAGE_BINDING_FORMAT                                       [ GLenum ] { 0x906Eu >CUInt }
+inline def GL_IMAGE_FORMAT_COMPATIBILITY_TYPE                            [ GLenum ] { 0x90C7u >CUInt }
+inline def GL_IMAGE_FORMAT_COMPATIBILITY_BY_SIZE                         [ GLenum ] { 0x90C8u >CUInt }
+inline def GL_IMAGE_FORMAT_COMPATIBILITY_BY_CLASS                        [ GLenum ] { 0x90C9u >CUInt }
+inline def GL_MAX_VERTEX_IMAGE_UNIFORMS                                  [ GLenum ] { 0x90CAu >CUInt }
+inline def GL_MAX_TESS_CONTROL_IMAGE_UNIFORMS                            [ GLenum ] { 0x90CBu >CUInt }
+inline def GL_MAX_TESS_EVALUATION_IMAGE_UNIFORMS                         [ GLenum ] { 0x90CCu >CUInt }
+inline def GL_MAX_GEOMETRY_IMAGE_UNIFORMS                                [ GLenum ] { 0x90CDu >CUInt }
+inline def GL_MAX_FRAGMENT_IMAGE_UNIFORMS                                [ GLenum ] { 0x90CEu >CUInt }
+inline def GL_MAX_COMBINED_IMAGE_UNIFORMS                                [ GLenum ] { 0x90CFu >CUInt }
+inline def GL_COMPRESSED_RGBA_BPTC_UNORM                                 [ GLenum ] { 0x8E8Cu >CUInt }
+inline def GL_COMPRESSED_SRGB_ALPHA_BPTC_UNORM                           [ GLenum ] { 0x8E8Du >CUInt }
+inline def GL_COMPRESSED_RGB_BPTC_SIGNED_FLOAT                           [ GLenum ] { 0x8E8Eu >CUInt }
+inline def GL_COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT                         [ GLenum ] { 0x8E8Fu >CUInt }
+inline def GL_TEXTURE_IMMUTABLE_FORMAT                                   [ GLenum ] { 0x912Fu >CUInt }
+
+# Core 4.3
+inline def GL_NUM_SHADING_LANGUAGE_VERSIONS                      [ GLenum ] { 0x82E9u >CUInt }
+inline def GL_VERTEX_ATTRIB_ARRAY_LONG                           [ GLenum ] { 0x874Eu >CUInt }
+inline def GL_COMPRESSED_RGB8_ETC2                               [ GLenum ] { 0x9274u >CUInt }
+inline def GL_COMPRESSED_SRGB8_ETC2                              [ GLenum ] { 0x9275u >CUInt }
+inline def GL_COMPRESSED_RGB8_PUNCHTHROUGH_ALPHA1_ETC2           [ GLenum ] { 0x9276u >CUInt }
+inline def GL_COMPRESSED_SRGB8_PUNCHTHROUGH_ALPHA1_ETC2          [ GLenum ] { 0x9277u >CUInt }
+inline def GL_COMPRESSED_RGBA8_ETC2_EAC                          [ GLenum ] { 0x9278u >CUInt }
+inline def GL_COMPRESSED_SRGB8_ALPHA8_ETC2_EAC                   [ GLenum ] { 0x9279u >CUInt }
+inline def GL_COMPRESSED_R11_EAC                                 [ GLenum ] { 0x9270u >CUInt }
+inline def GL_COMPRESSED_SIGNED_R11_EAC                          [ GLenum ] { 0x9271u >CUInt }
+inline def GL_COMPRESSED_RG11_EAC                                [ GLenum ] { 0x9272u >CUInt }
+inline def GL_COMPRESSED_SIGNED_RG11_EAC                         [ GLenum ] { 0x9273u >CUInt }
+inline def GL_PRIMITIVE_RESTART_FIXED_INDEX                      [ GLenum ] { 0x8D69u >CUInt }
+inline def GL_ANY_SAMPLES_PASSED_CONSERVATIVE                    [ GLenum ] { 0x8D6Au >CUInt }
+inline def GL_MAX_ELEMENT_INDEX                                  [ GLenum ] { 0x8D6Bu >CUInt }
+inline def GL_COMPUTE_SHADER                                     [ GLenum ] { 0x91B9u >CUInt }
+inline def GL_MAX_COMPUTE_UNIFORM_BLOCKS                         [ GLenum ] { 0x91BBu >CUInt }
+inline def GL_MAX_COMPUTE_TEXTURE_IMAGE_UNITS                    [ GLenum ] { 0x91BCu >CUInt }
+inline def GL_MAX_COMPUTE_IMAGE_UNIFORMS                         [ GLenum ] { 0x91BDu >CUInt }
+inline def GL_MAX_COMPUTE_SHARED_MEMORY_SIZE                     [ GLenum ] { 0x8262u >CUInt }
+inline def GL_MAX_COMPUTE_UNIFORM_COMPONENTS                     [ GLenum ] { 0x8263u >CUInt }
+inline def GL_MAX_COMPUTE_ATOMIC_COUNTER_BUFFERS                 [ GLenum ] { 0x8264u >CUInt }
+inline def GL_MAX_COMPUTE_ATOMIC_COUNTERS                        [ GLenum ] { 0x8265u >CUInt }
+inline def GL_MAX_COMBINED_COMPUTE_UNIFORM_COMPONENTS            [ GLenum ] { 0x8266u >CUInt }
+inline def GL_MAX_COMPUTE_WORK_GROUP_INVOCATIONS                 [ GLenum ] { 0x90EBu >CUInt }
+inline def GL_MAX_COMPUTE_WORK_GROUP_COUNT                       [ GLenum ] { 0x91BEu >CUInt }
+inline def GL_MAX_COMPUTE_WORK_GROUP_SIZE                        [ GLenum ] { 0x91BFu >CUInt }
+inline def GL_COMPUTE_WORK_GROUP_SIZE                            [ GLenum ] { 0x8267u >CUInt }
+inline def GL_UNIFORM_BLOCK_REFERENCED_BY_COMPUTE_SHADER         [ GLenum ] { 0x90ECu >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_REFERENCED_BY_COMPUTE_SHADER [ GLenum ] { 0x90EDu >CUInt }
+inline def GL_DISPATCH_INDIRECT_BUFFER                           [ GLenum ] { 0x90EEu >CUInt }
+inline def GL_DISPATCH_INDIRECT_BUFFER_BINDING                   [ GLenum ] { 0x90EFu >CUInt }
+inline def GL_COMPUTE_SHADER_BIT                                 [ GLenum ] { 0x00000020u >CUInt }
+inline def GL_DEBUG_OUTPUT_SYNCHRONOUS                           [ GLenum ] { 0x8242u >CUInt }
+inline def GL_DEBUG_NEXT_LOGGED_MESSAGE_LENGTH                   [ GLenum ] { 0x8243u >CUInt }
+inline def GL_DEBUG_CALLBACK_FUNCTION                            [ GLenum ] { 0x8244u >CUInt }
+inline def GL_DEBUG_CALLBACK_USER_PARAM                          [ GLenum ] { 0x8245u >CUInt }
+inline def GL_DEBUG_SOURCE_API                                   [ GLenum ] { 0x8246u >CUInt }
+inline def GL_DEBUG_SOURCE_WINDOW_SYSTEM                         [ GLenum ] { 0x8247u >CUInt }
+inline def GL_DEBUG_SOURCE_SHADER_COMPILER                       [ GLenum ] { 0x8248u >CUInt }
+inline def GL_DEBUG_SOURCE_THIRD_PARTY                           [ GLenum ] { 0x8249u >CUInt }
+inline def GL_DEBUG_SOURCE_APPLICATION                           [ GLenum ] { 0x824Au >CUInt }
+inline def GL_DEBUG_SOURCE_OTHER                                 [ GLenum ] { 0x824Bu >CUInt }
+inline def GL_DEBUG_TYPE_ERROR                                   [ GLenum ] { 0x824Cu >CUInt }
+inline def GL_DEBUG_TYPE_DEPRECATED_BEHAVIOR                     [ GLenum ] { 0x824Du >CUInt }
+inline def GL_DEBUG_TYPE_UNDEFINED_BEHAVIOR                      [ GLenum ] { 0x824Eu >CUInt }
+inline def GL_DEBUG_TYPE_PORTABILITY                             [ GLenum ] { 0x824Fu >CUInt }
+inline def GL_DEBUG_TYPE_PERFORMANCE                             [ GLenum ] { 0x8250u >CUInt }
+inline def GL_DEBUG_TYPE_OTHER                                   [ GLenum ] { 0x8251u >CUInt }
+inline def GL_MAX_DEBUG_MESSAGE_LENGTH                           [ GLenum ] { 0x9143u >CUInt }
+inline def GL_MAX_DEBUG_LOGGED_MESSAGES                          [ GLenum ] { 0x9144u >CUInt }
+inline def GL_DEBUG_LOGGED_MESSAGES                              [ GLenum ] { 0x9145u >CUInt }
+inline def GL_DEBUG_SEVERITY_HIGH                                [ GLenum ] { 0x9146u >CUInt }
+inline def GL_DEBUG_SEVERITY_MEDIUM                              [ GLenum ] { 0x9147u >CUInt }
+inline def GL_DEBUG_SEVERITY_LOW                                 [ GLenum ] { 0x9148u >CUInt }
+inline def GL_DEBUG_TYPE_MARKER                                  [ GLenum ] { 0x8268u >CUInt }
+inline def GL_DEBUG_TYPE_PUSH_GROUP                              [ GLenum ] { 0x8269u >CUInt }
+inline def GL_DEBUG_TYPE_POP_GROUP                               [ GLenum ] { 0x826Au >CUInt }
+inline def GL_DEBUG_SEVERITY_NOTIFICATION                        [ GLenum ] { 0x826Bu >CUInt }
+inline def GL_MAX_DEBUG_GROUP_STACK_DEPTH                        [ GLenum ] { 0x826Cu >CUInt }
+inline def GL_DEBUG_GROUP_STACK_DEPTH                            [ GLenum ] { 0x826Du >CUInt }
+inline def GL_BUFFER                                             [ GLenum ] { 0x82E0u >CUInt }
+inline def GL_SHADER                                             [ GLenum ] { 0x82E1u >CUInt }
+inline def GL_PROGRAM                                            [ GLenum ] { 0x82E2u >CUInt }
+inline def GL_QUERY                                              [ GLenum ] { 0x82E3u >CUInt }
+inline def GL_PROGRAM_PIPELINE                                   [ GLenum ] { 0x82E4u >CUInt }
+inline def GL_SAMPLER                                            [ GLenum ] { 0x82E6u >CUInt }
+inline def GL_MAX_LABEL_LENGTH                                   [ GLenum ] { 0x82E8u >CUInt }
+inline def GL_DEBUG_OUTPUT                                       [ GLenum ] { 0x92E0u >CUInt }
+inline def GL_CONTEXT_FLAG_DEBUG_BIT                             [ GLenum ] { 0x00000002u >CUInt }
+inline def GL_MAX_UNIFORM_LOCATIONS                              [ GLenum ] { 0x826Eu >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT_WIDTH                          [ GLenum ] { 0x9310u >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT_HEIGHT                         [ GLenum ] { 0x9311u >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT_LAYERS                         [ GLenum ] { 0x9312u >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT_SAMPLES                        [ GLenum ] { 0x9313u >CUInt }
+inline def GL_FRAMEBUFFER_DEFAULT_FIXED_SAMPLE_LOCATIONS         [ GLenum ] { 0x9314u >CUInt }
+inline def GL_MAX_FRAMEBUFFER_WIDTH                              [ GLenum ] { 0x9315u >CUInt }
+inline def GL_MAX_FRAMEBUFFER_HEIGHT                             [ GLenum ] { 0x9316u >CUInt }
+inline def GL_MAX_FRAMEBUFFER_LAYERS                             [ GLenum ] { 0x9317u >CUInt }
+inline def GL_MAX_FRAMEBUFFER_SAMPLES                            [ GLenum ] { 0x9318u >CUInt }
+inline def GL_INTERNALFORMAT_SUPPORTED                           [ GLenum ] { 0x826Fu >CUInt }
+inline def GL_INTERNALFORMAT_PREFERRED                           [ GLenum ] { 0x8270u >CUInt }
+inline def GL_INTERNALFORMAT_RED_SIZE                            [ GLenum ] { 0x8271u >CUInt }
+inline def GL_INTERNALFORMAT_GREEN_SIZE                          [ GLenum ] { 0x8272u >CUInt }
+inline def GL_INTERNALFORMAT_BLUE_SIZE                           [ GLenum ] { 0x8273u >CUInt }
+inline def GL_INTERNALFORMAT_ALPHA_SIZE                          [ GLenum ] { 0x8274u >CUInt }
+inline def GL_INTERNALFORMAT_DEPTH_SIZE                          [ GLenum ] { 0x8275u >CUInt }
+inline def GL_INTERNALFORMAT_STENCIL_SIZE                        [ GLenum ] { 0x8276u >CUInt }
+inline def GL_INTERNALFORMAT_SHARED_SIZE                         [ GLenum ] { 0x8277u >CUInt }
+inline def GL_INTERNALFORMAT_RED_TYPE                            [ GLenum ] { 0x8278u >CUInt }
+inline def GL_INTERNALFORMAT_GREEN_TYPE                          [ GLenum ] { 0x8279u >CUInt }
+inline def GL_INTERNALFORMAT_BLUE_TYPE                           [ GLenum ] { 0x827Au >CUInt }
+inline def GL_INTERNALFORMAT_ALPHA_TYPE                          [ GLenum ] { 0x827Bu >CUInt }
+inline def GL_INTERNALFORMAT_DEPTH_TYPE                          [ GLenum ] { 0x827Cu >CUInt }
+inline def GL_INTERNALFORMAT_STENCIL_TYPE                        [ GLenum ] { 0x827Du >CUInt }
+inline def GL_MAX_WIDTH                                          [ GLenum ] { 0x827Eu >CUInt }
+inline def GL_MAX_HEIGHT                                         [ GLenum ] { 0x827Fu >CUInt }
+inline def GL_MAX_DEPTH                                          [ GLenum ] { 0x8280u >CUInt }
+inline def GL_MAX_LAYERS                                         [ GLenum ] { 0x8281u >CUInt }
+inline def GL_MAX_COMBINED_DIMENSIONS                            [ GLenum ] { 0x8282u >CUInt }
+inline def GL_COLOR_COMPONENTS                                   [ GLenum ] { 0x8283u >CUInt }
+inline def GL_DEPTH_COMPONENTS                                   [ GLenum ] { 0x8284u >CUInt }
+inline def GL_STENCIL_COMPONENTS                                 [ GLenum ] { 0x8285u >CUInt }
+inline def GL_COLOR_RENDERABLE                                   [ GLenum ] { 0x8286u >CUInt }
+inline def GL_DEPTH_RENDERABLE                                   [ GLenum ] { 0x8287u >CUInt }
+inline def GL_STENCIL_RENDERABLE                                 [ GLenum ] { 0x8288u >CUInt }
+inline def GL_FRAMEBUFFER_RENDERABLE                             [ GLenum ] { 0x8289u >CUInt }
+inline def GL_FRAMEBUFFER_RENDERABLE_LAYERED                     [ GLenum ] { 0x828Au >CUInt }
+inline def GL_FRAMEBUFFER_BLEND                                  [ GLenum ] { 0x828Bu >CUInt }
+inline def GL_READ_PIXELS                                        [ GLenum ] { 0x828Cu >CUInt }
+inline def GL_READ_PIXELS_FORMAT                                 [ GLenum ] { 0x828Du >CUInt }
+inline def GL_READ_PIXELS_TYPE                                   [ GLenum ] { 0x828Eu >CUInt }
+inline def GL_TEXTURE_IMAGE_FORMAT                               [ GLenum ] { 0x828Fu >CUInt }
+inline def GL_TEXTURE_IMAGE_TYPE                                 [ GLenum ] { 0x8290u >CUInt }
+inline def GL_GET_TEXTURE_IMAGE_FORMAT                           [ GLenum ] { 0x8291u >CUInt }
+inline def GL_GET_TEXTURE_IMAGE_TYPE                             [ GLenum ] { 0x8292u >CUInt }
+inline def GL_MIPMAP                                             [ GLenum ] { 0x8293u >CUInt }
+inline def GL_MANUAL_GENERATE_MIPMAP                             [ GLenum ] { 0x8294u >CUInt }
+inline def GL_AUTO_GENERATE_MIPMAP                               [ GLenum ] { 0x8295u >CUInt }
+inline def GL_COLOR_ENCODING                                     [ GLenum ] { 0x8296u >CUInt }
+inline def GL_SRGB_READ                                          [ GLenum ] { 0x8297u >CUInt }
+inline def GL_SRGB_WRITE                                         [ GLenum ] { 0x8298u >CUInt }
+inline def GL_FILTER                                             [ GLenum ] { 0x829Au >CUInt }
+inline def GL_VERTEX_TEXTURE                                     [ GLenum ] { 0x829Bu >CUInt }
+inline def GL_TESS_CONTROL_TEXTURE                               [ GLenum ] { 0x829Cu >CUInt }
+inline def GL_TESS_EVALUATION_TEXTURE                            [ GLenum ] { 0x829Du >CUInt }
+inline def GL_GEOMETRY_TEXTURE                                   [ GLenum ] { 0x829Eu >CUInt }
+inline def GL_FRAGMENT_TEXTURE                                   [ GLenum ] { 0x829Fu >CUInt }
+inline def GL_COMPUTE_TEXTURE                                    [ GLenum ] { 0x82A0u >CUInt }
+inline def GL_TEXTURE_SHADOW                                     [ GLenum ] { 0x82A1u >CUInt }
+inline def GL_TEXTURE_GATHER                                     [ GLenum ] { 0x82A2u >CUInt }
+inline def GL_TEXTURE_GATHER_SHADOW                              [ GLenum ] { 0x82A3u >CUInt }
+inline def GL_SHADER_IMAGE_LOAD                                  [ GLenum ] { 0x82A4u >CUInt }
+inline def GL_SHADER_IMAGE_STORE                                 [ GLenum ] { 0x82A5u >CUInt }
+inline def GL_SHADER_IMAGE_ATOMIC                                [ GLenum ] { 0x82A6u >CUInt }
+inline def GL_IMAGE_TEXEL_SIZE                                   [ GLenum ] { 0x82A7u >CUInt }
+inline def GL_IMAGE_COMPATIBILITY_CLASS                          [ GLenum ] { 0x82A8u >CUInt }
+inline def GL_IMAGE_PIXEL_FORMAT                                 [ GLenum ] { 0x82A9u >CUInt }
+inline def GL_IMAGE_PIXEL_TYPE                                   [ GLenum ] { 0x82AAu >CUInt }
+inline def GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_TEST                [ GLenum ] { 0x82ACu >CUInt }
+inline def GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_TEST              [ GLenum ] { 0x82ADu >CUInt }
+inline def GL_SIMULTANEOUS_TEXTURE_AND_DEPTH_WRITE               [ GLenum ] { 0x82AEu >CUInt }
+inline def GL_SIMULTANEOUS_TEXTURE_AND_STENCIL_WRITE             [ GLenum ] { 0x82AFu >CUInt }
+inline def GL_TEXTURE_COMPRESSED_BLOCK_WIDTH                     [ GLenum ] { 0x82B1u >CUInt }
+inline def GL_TEXTURE_COMPRESSED_BLOCK_HEIGHT                    [ GLenum ] { 0x82B2u >CUInt }
+inline def GL_TEXTURE_COMPRESSED_BLOCK_SIZE                      [ GLenum ] { 0x82B3u >CUInt }
+inline def GL_CLEAR_BUFFER                                       [ GLenum ] { 0x82B4u >CUInt }
+inline def GL_TEXTURE_VIEW                                       [ GLenum ] { 0x82B5u >CUInt }
+inline def GL_VIEW_COMPATIBILITY_CLASS                           [ GLenum ] { 0x82B6u >CUInt }
+inline def GL_FULL_SUPPORT                                       [ GLenum ] { 0x82B7u >CUInt }
+inline def GL_CAVEAT_SUPPORT                                     [ GLenum ] { 0x82B8u >CUInt }
+inline def GL_IMAGE_CLASS_4_X_32                                 [ GLenum ] { 0x82B9u >CUInt }
+inline def GL_IMAGE_CLASS_2_X_32                                 [ GLenum ] { 0x82BAu >CUInt }
+inline def GL_IMAGE_CLASS_1_X_32                                 [ GLenum ] { 0x82BBu >CUInt }
+inline def GL_IMAGE_CLASS_4_X_16                                 [ GLenum ] { 0x82BCu >CUInt }
+inline def GL_IMAGE_CLASS_2_X_16                                 [ GLenum ] { 0x82BDu >CUInt }
+inline def GL_IMAGE_CLASS_1_X_16                                 [ GLenum ] { 0x82BEu >CUInt }
+inline def GL_IMAGE_CLASS_4_X_8                                  [ GLenum ] { 0x82BFu >CUInt }
+inline def GL_IMAGE_CLASS_2_X_8                                  [ GLenum ] { 0x82C0u >CUInt }
+inline def GL_IMAGE_CLASS_1_X_8                                  [ GLenum ] { 0x82C1u >CUInt }
+inline def GL_IMAGE_CLASS_11_11_10                               [ GLenum ] { 0x82C2u >CUInt }
+inline def GL_IMAGE_CLASS_10_10_10_2                             [ GLenum ] { 0x82C3u >CUInt }
+inline def GL_VIEW_CLASS_128_BITS                                [ GLenum ] { 0x82C4u >CUInt }
+inline def GL_VIEW_CLASS_96_BITS                                 [ GLenum ] { 0x82C5u >CUInt }
+inline def GL_VIEW_CLASS_64_BITS                                 [ GLenum ] { 0x82C6u >CUInt }
+inline def GL_VIEW_CLASS_48_BITS                                 [ GLenum ] { 0x82C7u >CUInt }
+inline def GL_VIEW_CLASS_32_BITS                                 [ GLenum ] { 0x82C8u >CUInt }
+inline def GL_VIEW_CLASS_24_BITS                                 [ GLenum ] { 0x82C9u >CUInt }
+inline def GL_VIEW_CLASS_16_BITS                                 [ GLenum ] { 0x82CAu >CUInt }
+inline def GL_VIEW_CLASS_8_BITS                                  [ GLenum ] { 0x82CBu >CUInt }
+inline def GL_VIEW_CLASS_S3TC_DXT1_RGB                           [ GLenum ] { 0x82CCu >CUInt }
+inline def GL_VIEW_CLASS_S3TC_DXT1_RGBA                          [ GLenum ] { 0x82CDu >CUInt }
+inline def GL_VIEW_CLASS_S3TC_DXT3_RGBA                          [ GLenum ] { 0x82CEu >CUInt }
+inline def GL_VIEW_CLASS_S3TC_DXT5_RGBA                          [ GLenum ] { 0x82CFu >CUInt }
+inline def GL_VIEW_CLASS_RGTC1_RED                               [ GLenum ] { 0x82D0u >CUInt }
+inline def GL_VIEW_CLASS_RGTC2_RG                                [ GLenum ] { 0x82D1u >CUInt }
+inline def GL_VIEW_CLASS_BPTC_UNORM                              [ GLenum ] { 0x82D2u >CUInt }
+inline def GL_VIEW_CLASS_BPTC_FLOAT                              [ GLenum ] { 0x82D3u >CUInt }
+inline def GL_UNIFORM                                            [ GLenum ] { 0x92E1u >CUInt }
+inline def GL_UNIFORM_BLOCK                                      [ GLenum ] { 0x92E2u >CUInt }
+inline def GL_PROGRAM_INPUT                                      [ GLenum ] { 0x92E3u >CUInt }
+inline def GL_PROGRAM_OUTPUT                                     [ GLenum ] { 0x92E4u >CUInt }
+inline def GL_BUFFER_VARIABLE                                    [ GLenum ] { 0x92E5u >CUInt }
+inline def GL_SHADER_STORAGE_BLOCK                               [ GLenum ] { 0x92E6u >CUInt }
+inline def GL_VERTEX_SUBROUTINE                                  [ GLenum ] { 0x92E8u >CUInt }
+inline def GL_TESS_CONTROL_SUBROUTINE                            [ GLenum ] { 0x92E9u >CUInt }
+inline def GL_TESS_EVALUATION_SUBROUTINE                         [ GLenum ] { 0x92EAu >CUInt }
+inline def GL_GEOMETRY_SUBROUTINE                                [ GLenum ] { 0x92EBu >CUInt }
+inline def GL_FRAGMENT_SUBROUTINE                                [ GLenum ] { 0x92ECu >CUInt }
+inline def GL_COMPUTE_SUBROUTINE                                 [ GLenum ] { 0x92EDu >CUInt }
+inline def GL_VERTEX_SUBROUTINE_UNIFORM                          [ GLenum ] { 0x92EEu >CUInt }
+inline def GL_TESS_CONTROL_SUBROUTINE_UNIFORM                    [ GLenum ] { 0x92EFu >CUInt }
+inline def GL_TESS_EVALUATION_SUBROUTINE_UNIFORM                 [ GLenum ] { 0x92F0u >CUInt }
+inline def GL_GEOMETRY_SUBROUTINE_UNIFORM                        [ GLenum ] { 0x92F1u >CUInt }
+inline def GL_FRAGMENT_SUBROUTINE_UNIFORM                        [ GLenum ] { 0x92F2u >CUInt }
+inline def GL_COMPUTE_SUBROUTINE_UNIFORM                         [ GLenum ] { 0x92F3u >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_VARYING                         [ GLenum ] { 0x92F4u >CUInt }
+inline def GL_ACTIVE_RESOURCES                                   [ GLenum ] { 0x92F5u >CUInt }
+inline def GL_MAX_NAME_LENGTH                                    [ GLenum ] { 0x92F6u >CUInt }
+inline def GL_MAX_NUM_ACTIVE_VARIABLES                           [ GLenum ] { 0x92F7u >CUInt }
+inline def GL_MAX_NUM_COMPATIBLE_SUBROUTINES                     [ GLenum ] { 0x92F8u >CUInt }
+inline def GL_NAME_LENGTH                                        [ GLenum ] { 0x92F9u >CUInt }
+inline def GL_TYPE                                               [ GLenum ] { 0x92FAu >CUInt }
+inline def GL_ARRAY_SIZE                                         [ GLenum ] { 0x92FBu >CUInt }
+inline def GL_OFFSET                                             [ GLenum ] { 0x92FCu >CUInt }
+inline def GL_BLOCK_INDEX                                        [ GLenum ] { 0x92FDu >CUInt }
+inline def GL_ARRAY_STRIDE                                       [ GLenum ] { 0x92FEu >CUInt }
+inline def GL_MATRIX_STRIDE                                      [ GLenum ] { 0x92FFu >CUInt }
+inline def GL_IS_ROW_MAJOR                                       [ GLenum ] { 0x9300u >CUInt }
+inline def GL_ATOMIC_COUNTER_BUFFER_INDEX                        [ GLenum ] { 0x9301u >CUInt }
+inline def GL_BUFFER_BINDING                                     [ GLenum ] { 0x9302u >CUInt }
+inline def GL_BUFFER_DATA_SIZE                                   [ GLenum ] { 0x9303u >CUInt }
+inline def GL_NUM_ACTIVE_VARIABLES                               [ GLenum ] { 0x9304u >CUInt }
+inline def GL_ACTIVE_VARIABLES                                   [ GLenum ] { 0x9305u >CUInt }
+inline def GL_REFERENCED_BY_VERTEX_SHADER                        [ GLenum ] { 0x9306u >CUInt }
+inline def GL_REFERENCED_BY_TESS_CONTROL_SHADER                  [ GLenum ] { 0x9307u >CUInt }
+inline def GL_REFERENCED_BY_TESS_EVALUATION_SHADER               [ GLenum ] { 0x9308u >CUInt }
+inline def GL_REFERENCED_BY_GEOMETRY_SHADER                      [ GLenum ] { 0x9309u >CUInt }
+inline def GL_REFERENCED_BY_FRAGMENT_SHADER                      [ GLenum ] { 0x930Au >CUInt }
+inline def GL_REFERENCED_BY_COMPUTE_SHADER                       [ GLenum ] { 0x930Bu >CUInt }
+inline def GL_TOP_LEVEL_ARRAY_SIZE                               [ GLenum ] { 0x930Cu >CUInt }
+inline def GL_TOP_LEVEL_ARRAY_STRIDE                             [ GLenum ] { 0x930Du >CUInt }
+inline def GL_LOCATION                                           [ GLenum ] { 0x930Eu >CUInt }
+inline def GL_LOCATION_INDEX                                     [ GLenum ] { 0x930Fu >CUInt }
+inline def GL_IS_PER_PATCH                                       [ GLenum ] { 0x92E7u >CUInt }
+inline def GL_SHADER_STORAGE_BUFFER                              [ GLenum ] { 0x90D2u >CUInt }
+inline def GL_SHADER_STORAGE_BUFFER_BINDING                      [ GLenum ] { 0x90D3u >CUInt }
+inline def GL_SHADER_STORAGE_BUFFER_START                        [ GLenum ] { 0x90D4u >CUInt }
+inline def GL_SHADER_STORAGE_BUFFER_SIZE                         [ GLenum ] { 0x90D5u >CUInt }
+inline def GL_MAX_VERTEX_SHADER_STORAGE_BLOCKS                   [ GLenum ] { 0x90D6u >CUInt }
+inline def GL_MAX_GEOMETRY_SHADER_STORAGE_BLOCKS                 [ GLenum ] { 0x90D7u >CUInt }
+inline def GL_MAX_TESS_CONTROL_SHADER_STORAGE_BLOCKS             [ GLenum ] { 0x90D8u >CUInt }
+inline def GL_MAX_TESS_EVALUATION_SHADER_STORAGE_BLOCKS          [ GLenum ] { 0x90D9u >CUInt }
+inline def GL_MAX_FRAGMENT_SHADER_STORAGE_BLOCKS                 [ GLenum ] { 0x90DAu >CUInt }
+inline def GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS                  [ GLenum ] { 0x90DBu >CUInt }
+inline def GL_MAX_COMBINED_SHADER_STORAGE_BLOCKS                 [ GLenum ] { 0x90DCu >CUInt }
+inline def GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS                 [ GLenum ] { 0x90DDu >CUInt }
+inline def GL_MAX_SHADER_STORAGE_BLOCK_SIZE                      [ GLenum ] { 0x90DEu >CUInt }
+inline def GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT             [ GLenum ] { 0x90DFu >CUInt }
+inline def GL_SHADER_STORAGE_BARRIER_BIT                         [ GLenum ] { 0x00002000u >CUInt }
+inline def GL_MAX_COMBINED_SHADER_OUTPUT_RESOURCES               [ GLenum ] { 0x8F39u >CUInt }
+inline def GL_DEPTH_STENCIL_TEXTURE_MODE                         [ GLenum ] { 0x90EAu >CUInt }
+inline def GL_TEXTURE_BUFFER_OFFSET                              [ GLenum ] { 0x919Du >CUInt }
+inline def GL_TEXTURE_BUFFER_SIZE                                [ GLenum ] { 0x919Eu >CUInt }
+inline def GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT                    [ GLenum ] { 0x919Fu >CUInt }
+inline def GL_TEXTURE_VIEW_MIN_LEVEL                             [ GLenum ] { 0x82DBu >CUInt }
+inline def GL_TEXTURE_VIEW_NUM_LEVELS                            [ GLenum ] { 0x82DCu >CUInt }
+inline def GL_TEXTURE_VIEW_MIN_LAYER                             [ GLenum ] { 0x82DDu >CUInt }
+inline def GL_TEXTURE_VIEW_NUM_LAYERS                            [ GLenum ] { 0x82DEu >CUInt }
+inline def GL_TEXTURE_IMMUTABLE_LEVELS                           [ GLenum ] { 0x82DFu >CUInt }
+inline def GL_VERTEX_ATTRIB_BINDING                              [ GLenum ] { 0x82D4u >CUInt }
+inline def GL_VERTEX_ATTRIB_RELATIVE_OFFSET                      [ GLenum ] { 0x82D5u >CUInt }
+inline def GL_VERTEX_BINDING_DIVISOR                             [ GLenum ] { 0x82D6u >CUInt }
+inline def GL_VERTEX_BINDING_OFFSET                              [ GLenum ] { 0x82D7u >CUInt }
+inline def GL_VERTEX_BINDING_STRIDE                              [ GLenum ] { 0x82D8u >CUInt }
+inline def GL_MAX_VERTEX_ATTRIB_RELATIVE_OFFSET                  [ GLenum ] { 0x82D9u >CUInt }
+inline def GL_MAX_VERTEX_ATTRIB_BINDINGS                         [ GLenum ] { 0x82DAu >CUInt }
+inline def GL_VERTEX_BINDING_BUFFER                              [ GLenum ] { 0x8F4Fu >CUInt }
+
+# Core 4.4
+inline def GL_MAX_VERTEX_ATTRIB_STRIDE                [ GLenum ] { 0x82E5u >CUInt }
+inline def GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED [ GLenum ] { 0x8221u >CUInt }
+inline def GL_TEXTURE_BUFFER_BINDING                  [ GLenum ] { 0x8C2Au >CUInt }
+inline def GL_MAP_PERSISTENT_BIT                      [ GLenum ] { 0x0040u >CUInt }
+inline def GL_MAP_COHERENT_BIT                        [ GLenum ] { 0x0080u >CUInt }
+inline def GL_DYNAMIC_STORAGE_BIT                     [ GLenum ] { 0x0100u >CUInt }
+inline def GL_CLIENT_STORAGE_BIT                      [ GLenum ] { 0x0200u >CUInt }
+inline def GL_CLIENT_MAPPED_BUFFER_BARRIER_BIT        [ GLenum ] { 0x00004000u >CUInt }
+inline def GL_BUFFER_IMMUTABLE_STORAGE                [ GLenum ] { 0x821Fu >CUInt }
+inline def GL_BUFFER_STORAGE_FLAGS                    [ GLenum ] { 0x8220u >CUInt }
+inline def GL_CLEAR_TEXTURE                           [ GLenum ] { 0x9365u >CUInt }
+inline def GL_LOCATION_COMPONENT                      [ GLenum ] { 0x934Au >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_INDEX         [ GLenum ] { 0x934Bu >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_BUFFER_STRIDE        [ GLenum ] { 0x934Cu >CUInt }
+inline def GL_QUERY_BUFFER                            [ GLenum ] { 0x9192u >CUInt }
+inline def GL_QUERY_BUFFER_BARRIER_BIT                [ GLenum ] { 0x00008000u >CUInt }
+inline def GL_QUERY_BUFFER_BINDING                    [ GLenum ] { 0x9193u >CUInt }
+inline def GL_QUERY_RESULT_NO_WAIT                    [ GLenum ] { 0x9194u >CUInt }
+inline def GL_MIRROR_CLAMP_TO_EDGE                    [ GLenum ] { 0x8743u >CUInt }
+
+# Core 4.5
+inline def GL_CONTEXT_LOST                         [ GLenum ] { 0x0507u >CUInt }
+inline def GL_NEGATIVE_ONE_TO_ONE                  [ GLenum ] { 0x935Eu >CUInt }
+inline def GL_ZERO_TO_ONE                          [ GLenum ] { 0x935Fu >CUInt }
+inline def GL_CLIP_ORIGIN                          [ GLenum ] { 0x935Cu >CUInt }
+inline def GL_CLIP_DEPTH_MODE                      [ GLenum ] { 0x935Du >CUInt }
+inline def GL_QUERY_WAIT_INVERTED                  [ GLenum ] { 0x8E17u >CUInt }
+inline def GL_QUERY_NO_WAIT_INVERTED               [ GLenum ] { 0x8E18u >CUInt }
+inline def GL_QUERY_BY_REGION_WAIT_INVERTED        [ GLenum ] { 0x8E19u >CUInt }
+inline def GL_QUERY_BY_REGION_NO_WAIT_INVERTED     [ GLenum ] { 0x8E1Au >CUInt }
+inline def GL_MAX_CULL_DISTANCES                   [ GLenum ] { 0x82F9u >CUInt }
+inline def GL_MAX_COMBINED_CLIP_AND_CULL_DISTANCES [ GLenum ] { 0x82FAu >CUInt }
+inline def GL_TEXTURE_TARGET                       [ GLenum ] { 0x1006u >CUInt }
+inline def GL_QUERY_TARGET                         [ GLenum ] { 0x82EAu >CUInt }
+inline def GL_GUILTY_CONTEXT_RESET                 [ GLenum ] { 0x8253u >CUInt }
+inline def GL_INNOCENT_CONTEXT_RESET               [ GLenum ] { 0x8254u >CUInt }
+inline def GL_UNKNOWN_CONTEXT_RESET                [ GLenum ] { 0x8255u >CUInt }
+inline def GL_RESET_NOTIFICATION_STRATEGY          [ GLenum ] { 0x8256u >CUInt }
+inline def GL_LOSE_CONTEXT_ON_RESET                [ GLenum ] { 0x8252u >CUInt }
+inline def GL_NO_RESET_NOTIFICATION                [ GLenum ] { 0x8261u >CUInt }
+inline def GL_CONTEXT_FLAG_ROBUST_ACCESS_BIT       [ GLenum ] { 0x00000004u >CUInt }
+inline def GL_CONTEXT_RELEASE_BEHAVIOR             [ GLenum ] { 0x82FBu >CUInt }
+inline def GL_CONTEXT_RELEASE_BEHAVIOR_FLUSH       [ GLenum ] { 0x82FCu >CUInt }
+
+# Core 4.6
+inline def GL_SHADER_BINARY_FORMAT_SPIR_V        [ GLenum ] { 0x9551u >CUInt }
+inline def GL_SPIR_V_BINARY                      [ GLenum ] { 0x9552u >CUInt }
+inline def GL_PARAMETER_BUFFER                   [ GLenum ] { 0x80EEu >CUInt }
+inline def GL_PARAMETER_BUFFER_BINDING           [ GLenum ] { 0x80EFu >CUInt }
+inline def GL_CONTEXT_FLAG_NO_ERROR_BIT          [ GLenum ] { 0x00000008u >CUInt }
+inline def GL_VERTICES_SUBMITTED                 [ GLenum ] { 0x82EEu >CUInt }
+inline def GL_PRIMITIVES_SUBMITTED               [ GLenum ] { 0x82EFu >CUInt }
+inline def GL_VERTEX_SHADER_INVOCATIONS          [ GLenum ] { 0x82F0u >CUInt }
+inline def GL_TESS_CONTROL_SHADER_PATCHES        [ GLenum ] { 0x82F1u >CUInt }
+inline def GL_TESS_EVALUATION_SHADER_INVOCATIONS [ GLenum ] { 0x82F2u >CUInt }
+inline def GL_GEOMETRY_SHADER_PRIMITIVES_EMITTED [ GLenum ] { 0x82F3u >CUInt }
+inline def GL_FRAGMENT_SHADER_INVOCATIONS        [ GLenum ] { 0x82F4u >CUInt }
+inline def GL_COMPUTE_SHADER_INVOCATIONS         [ GLenum ] { 0x82F5u >CUInt }
+inline def GL_CLIPPING_INPUT_PRIMITIVES          [ GLenum ] { 0x82F6u >CUInt }
+inline def GL_CLIPPING_OUTPUT_PRIMITIVES         [ GLenum ] { 0x82F7u >CUInt }
+inline def GL_POLYGON_OFFSET_CLAMP               [ GLenum ] { 0x8E1Bu >CUInt }
+inline def GL_SPIR_V_EXTENSIONS                  [ GLenum ] { 0x9553u >CUInt }
+inline def GL_NUM_SPIR_V_EXTENSIONS              [ GLenum ] { 0x9554u >CUInt }
+inline def GL_TEXTURE_MAX_ANISOTROPY             [ GLenum ] { 0x84FEu >CUInt }
+inline def GL_MAX_TEXTURE_MAX_ANISOTROPY         [ GLenum ] { 0x84FFu >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_OVERFLOW        [ GLenum ] { 0x82ECu >CUInt }
+inline def GL_TRANSFORM_FEEDBACK_STREAM_OVERFLOW [ GLenum ] { 0x82EDu >CUInt }
+
+struct +GL {
+	--
+	||| In theory we shouldn't hardcode the glfw dependency here, there can be other loaders, e.g. SDL.
+	||| But that is a problem we can tackle later.
+	external-with-loader glfwGetProcAddress {
+		"extern FNPTR glfwGetProcAddress(const char*);"
+
+		# Core 1.0
+		glCullFace  [ +GL |- mode:GLenum -- ]
+		glFrontFace [ +GL |- mode:GLenum -- ]
+		glHint      [ +GL |- target:GLenum mode:GLenum -- ]
+		glLineWidth [ +GL |- width:GLfloat -- ]
+		glPointSize [ +GL |- size:GLfloat -- ]
+		glPolygonMode [ +GL |- face:GLenum mode:GLenum -- ]
+		glScissor [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glTexParameterf  [ +GL |- target:GLenum pname:GLenum param:GLfloat -- ]
+		glTexParameterfv [ +GL |- target:GLenum pname:GLenum params:CPtr(CConst(GLfloat)) -- ]
+		glTexParameteri  [ +GL |- target:GLenum pname:GLenum param:GLint -- ]
+		glTexParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(CConst(GLint)) -- ]
+		glTexImage1D [ +GL |- target:GLenum level:GLint internalformat:GLint width:GLsizei height:GLsizei border:GLint format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glTexImage2D [ +GL |- target:GLenum level:GLint internalformat:GLint width:GLsizei height:GLsizei border:GLint format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glDrawBuffer [ +GL |- buf:GLenum -- ]
+		glClear [ +GL |- mask:GLbitfield -- ]
+		glClearColor [ +GL |- red:GLfloat green:GLfloat blue:GLfloat alpha:GLfloat -- ]
+		glClearStencil [ +GL |- s:GLint -- ]
+		glClearDepth [ +GL |- depth:GLdouble -- ]
+		glStencilMask [ +GL |- mask:GLuint -- ]
+		glColorMask [ +GL |- red:GLboolean green:GLboolean blue:GLboolean alpha:GLboolean -- ]
+		glDepthMask [ +GL |- flag:GLboolean -- ]
+		glDisable [ +GL |- cap:GLenum -- ]
+		glEnable  [ +GL |- cap:GLenum -- ]
+		glFinish  [ +GL |- -- ]
+		glFlush   [ +GL |- -- ]
+		glBlendFunc [ +GL |- sfactor:GLenum dfactor:GLenum -- ]
+		glLogicOp [ +GL |- opcode:GLenum -- ]
+		glStencilFunc [ +GL |- func:GLenum ref:GLint mask:GLuint -- ]
+		glStencilOp [ +GL |- fail:GLenum zfail:GLenum zpass:GLenum -- ]
+		glDepthFunc [ +GL |- func:GLenum -- ]
+		glPixelStoref [ +GL |- pname:GLenum param:GLfloat -- ]
+		glPixelStorei [ +GL |- pname:GLenum param:GLint -- ]
+		glReadBuffer [ +GL |- src:GLenum -- ]
+		glReadPixels [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei format:GLenum type:GLenum pixels:Ptr -- ]
+		glGetBooleanv [ +GL |- pname:GLenum data_:CPtr(GLboolean) -- ]
+		glGetDoublev [ +GL |- pname:GLenum data_:CPtr(GLdouble) -- ]
+		glGetError [ +GL |- -- GLenum ]
+		glGetFloatv [ +GL |- pname:GLenum data_:CPtr(GLfloat) -- ]
+		glGetIntv [ +GL |- pname:GLenum data_:CPtr(GLint) -- ]
+		glGetString [ +GL |- name:GLenum -- CPtr(CConst(GLubyte)) ]
+		glGetTexImage [ +GL |- target:GLenum level:GLint format:GLenum type:GLenum pixels:Ptr -- ]
+		glGetTexParameterfv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetTexParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetTexLevelParameterfv [ +GL |- target:GLenum level:GLint pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetTexLevelParameteriv [ +GL |- target:GLenum level:GLint pname:GLenum params:CPtr(GLint) -- ]
+		glIsEnabled [ +GL |- cap:GLenum -- GLboolean ]
+		glDepthRange [ +GL |- n:GLdouble f:GLdouble -- ]
+		glViewport [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+
+		# Core 1.1
+		glDrawArrays [ +GL |- mode:GLenum first:GLint count:GLsizei -- ]
+		glDrawElements [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) -- ]
+		glGetPointerv [ +GL |- pname:GLenum params:CPtr(Ptr) -- ]
+		glPolygonOffset [ +GL |- factor:GLfloat units:GLfloat -- ]
+		glCopyTexImage1D [ +GL |- target:GLenum level:GLint internalformat:GLenum x:GLint y:GLint width:GLsizei border:GLint -- ]
+		glCopyTexImage2D [ +GL |- target:GLenum level:GLint internalformat:GLenum x:GLint y:GLint width:GLsizei height:GLsizei border:GLint -- ]
+		glCopyTexSubImage1D [ +GL |- target:GLenum level:GLint xoffset:GLint x:GLint y:GLint width:GLsizei -- ]
+		glCopyTexSubImage2D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glTexSubImage1D [ +GL |- target:GLenum level:GLint xoffset:GLint width:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glTexSubImage2D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint width:GLsizei height:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glBindTexture [ +GL |- target:GLenum texture:GLuint -- ]
+		glDeleteTextures [ +GL |- n:GLsizei textures:CPtr(CConst(GLuint)) -- ]
+		glGenTextures [ +GL |- n:GLsizei textures:CPtr(GLuint) -- ]
+		glIsTexture [ texture:GLuint -- GLboolean ]
+
+		# Core 1.2
+		glDrawRangeElements [ +GL |- mode:GLenum start:GLuint end:GLuint count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) -- ]
+		glTexImage3D [ +GL |- target:GLenum level:GLint internalformat:GLint width:GLsizei height:GLsizei depth:GLsizei border:GLint format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glTexSubImage3D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glCopyTexSubImage3D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint zoffset:GLint x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+
+		# Core 1.3
+		glActiveTexture [ +GL |- texture:GLenum -- ]
+		glSampleCoverage [ +GL |- value:GLfloat invert:GLboolean -- ]
+		glCompressedTexImage3D [ +GL |- target:GLenum level:GLint internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei border:GLint imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTexImage2D [ +GL |- target:GLenum level:GLint internalformat:GLenum width:GLsizei height:GLsizei border:GLint imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTexImage1D [ +GL |- target:GLenum level:GLint internalformat:GLenum width:GLsizei border:GLint imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTexSubImage3D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTexSubImage2D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint width:GLsizei height:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTexSubImage1D [ +GL |- target:GLenum level:GLint xoffset:GLint width:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glGetCompressedTexImage [ +GL |- target:GLenum level:GLint img:Ptr -- ]
+
+		# Core 1.4
+		glBlendFuncSeparate [ +GL |- sfactorRGB:GLenum dfactorRGB:GLenum sfactorAlpha:GLenum dfactorAlpha:GLenum -- ]
+		glMultiDrawArrays   [ +GL |- mode:GLenum first:CPtr(CConst(GLsizei)) count:CPtr(CConst(GLsizei)) drawcount:GLsizei -- ]
+		glMultiDrawElements [ +GL |- mode:GLenum count:CPtr(CConst(GLsizei)) type:GLenum indices:CPtr(CConst(CPtr(CConst(CVoid)))) drawcount:GLsizei -- ]
+		glPointParameterf   [ +GL |- pname:GLenum param:GLfloat -- ]
+		glPointParameterfv  [ +GL |- pname:GLenum params:CPtr(CConst(GLfloat)) -- ]
+		glPointParameteri   [ +GL |- pname:GLenum param:GLint -- ]
+		glPointParameteriv  [ +GL |- pname:GLenum params:CPtr(CConst(GLint)) -- ]
+		glBlendColor 	    [ +GL |- red:GLfloat green:GLfloat blue:GLfloat alpha:GLfloat -- ]
+		glBlendEquation     [ +GL |- mode:GLenum -- ]
+
+		# Core 1.5
+		glGenQueries [ +GL |- n:GLsizei ids:CPtr(GLuint) -- ]
+		glDeleteQueries [ +GL |- n:GLsizei ids:CPtr(CConst(GLuint)) -- ]
+		glIsQuery [ +GL |- id:GLuint -- GLboolean ]
+		glBeginQuery [ +GL |- target:GLenum id:GLuint -- ]
+		glEndQuery [ +GL |- target:GLenum -- ]
+		glGetQueryiv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetQueryObjectiv [ +GL |- id:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetQueryObjectuiv [ +GL |- id:GLuint pname:GLenum params:CPtr(GLuint) -- ]
+		glBindBuffer [ +GL |- target:GLenum buffer:GLuint -- ]
+		glDeleteBuffers [ +GL |- n:GLsizei buffers:CPtr(CConst(GLuint)) -- ]
+		glGenBuffers [ +GL |- n:GLsizei buffers:CPtr(GLuint) -- ]
+		glIsBuffer [ +GL |- buffer:GLuint -- GLboolean ]
+		glBufferData [ +GL |- target:GLenum size:GLsizeiptr data_:CPtr(CConst(CVoid)) usage:GLenum -- ]
+		glBufferSubData [ +GL |- target:GLenum offset:GLintptr size:GLsizeiptr data_:CPtr(CConst(CVoid)) -- ]
+		glGetBufferSubData [ +GL |- target:GLenum offset:GLintptr size:GLsizeiptr data_:Ptr -- ]
+		glMapBuffer [ +GL |- target:GLenum access:GLenum -- Ptr ]
+		glUnmapBuffer [ +GL |- target:GLenum -- ]
+		glGetBufferParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetBufferPointerv [ +GL |- target:GLenum pname:GLenum params:CPtr(Ptr) -- ]
+
+		# Core 2.0
+		glBlendEquationSeparate [ +GL |- modeRGB:GLenum modeAlpha:GLenum -- ]
+		glDrawBuffers [ +GL |- n:GLsizei bufs:CPtr(CConst(GLenum)) -- ]
+		glStencilOpSeparate [ +GL |- face:GLenum sfail:GLenum dpfail:GLenum dppass:GLenum -- ]
+		glStencilFuncSeparate [ +GL |- face:GLenum func:GLenum ref:GLint mask:GLuint -- ]
+		glStencilMaskSeparate [ +GL |- face:GLenum mask:GLuint -- ]
+		glAttachShader [ +GL |- program:GLuint shader:GLuint -- ]
+		glBindAttribLocation [ +GL |- program:GLuint index:GLuint name:CPtr(CConst(GLchar)) -- ]
+		glCompileShader [ +GL |- shader:GLuint -- ]
+		glCreateProgram [ +GL |- GLuint ]
+		glCreateShader [ +GL |- type:GLenum -- GLuint ]
+		glDeleteProgram [ +GL |- program:GLuint -- ]
+		glDeleteShader [ +GL |- shader:GLuint -- ]
+		glDetachShader [ +GL |- program:GLuint shader:GLuint -- ]
+		glDisableVertexAttribArray [ +GL |- index:GLuint -- ]
+		glEnableVertexAttribArray [ +GL |- index:GLuint -- ]
+		glGetActiveAttrib [ +GL |- program:GLuint index:GLuint bufSize:GLsizei length:CPtr(GLsizei) size:CPtr(GLint) type:CPtr(GLenum) name:CPtr(GLchar) -- ]
+		glGetActiveUniform [ +GL |- program:GLuint index:GLuint bufSize:GLsizei length:CPtr(GLsizei) size:CPtr(GLint) type:CPtr(GLenum) name:CPtr(GLchar) -- ]
+		glGetAttachedShaders [ +GL |- program:GLuint maxCount:GLsizei count:CPtr(GLsizei) shaders:CPtr(GLuint) -- ]
+		glGetAttribLocation [ +GL |- program:GLuint name:CStr -- GLint ]
+		glGetProgramiv [ +GL |- program:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetProgramInfoLog [ +GL |- program:GLuint bufSize:GLsizei length:CPtr(GLsizei) infoLog:CPtr(GLchar) -- ]
+		glGetShaderiv [ +GL |- shader:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetShaderInfoLog [ +GL |- shader:GLuint bufSize:GLsizei length:CPtr(GLsizei) infoLog:CPtr(GLchar) -- ]
+		glGetShaderSource [ +GL |- shader:GLuint bufsize:GLsizei length:CPtr(GLsizei) source:CPtr(GLchar) -- ]
+		glGetUniformLocation [ +GL |- program:GLuint name:CStr -- GLint ]
+		glGetUniformfv [ +GL |- program:GLuint location:GLint params:CPtr(GLfloat) -- ]
+		glGetUniformiv [ +GL |- program:GLuint location:GLint params:CPtr(GLint) -- ]
+		glGetVertexAttribdv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLdouble) -- ]
+		glGetVertexAttribfv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetVertexAttribiv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetVertexATtribPointerv [ +GL |- index:GLuint pname:GLenum params:CPtr(Ptr) -- ]
+		glIsProgram [ +GL |- program:GLuint -- GLboolean ]
+		glIsShader [ +GL |- shader:GLuint -- GLboolean ]
+		glLinkProgram [ +GL |- program:GLuint -- ]
+		glShaderSource [ +GL |- shader:GLuint count:GLsizei string:CPtr(CConst(CStr)) length:CPtr(CConst(GLint)) -- ]
+		glUseProgram [ +GL |- program:GLuint -- ]
+		glUniform1f [ +GL |- location:GLint GLfloat -- ]
+		glUniform2f [ +GL |- location:GLint GLfloat GLfloat -- ]
+		glUniform3f [ +GL |- location:GLint GLfloat GLfloat GLfloat -- ]
+		glUniform4f [ +GL |- location:GLint GLfloat GLfloat GLfloat GLfloat -- ]
+		glUniform1i [ +GL |- location:GLint GLint -- ]
+		glUniform2i [ +GL |- location:GLint GLint GLint -- ]
+		glUniform3i [ +GL |- location:GLint GLint GLint GLint -- ]
+		glUniform4i [ +GL |- location:GLint GLint GLint GLint GLint -- ]
+		glUniform1fv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glUniform2fv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glUniform3fv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glUniform4fv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glUniform1iv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glUniform2iv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glUniform3iv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glUniform4iv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glUniformMatrix2fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix3fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix4fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glValidateProgram [ +GL |- program:GLuint -- ]
+		glVertexAttrib1d [ +GL |- index:GLuint GLdouble -- ]
+		glVertexAttrib2d [ +GL |- index:GLuint GLdouble GLdouble -- ]
+		glVertexAttrib3d [ +GL |- index:GLuint GLdouble GLdouble GLdouble -- ]
+		glVertexAttrib4d [ +GL |- index:GLuint GLdouble GLdouble GLdouble GLdouble -- ]
+		glVertexAttrib1dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttrib2dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttrib3dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttrib4dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttrib1f [ +GL |- index:GLuint GLfloat -- ]
+		glVertexAttrib2f [ +GL |- index:GLuint GLfloat GLfloat -- ]
+		glVertexAttrib3f [ +GL |- index:GLuint GLfloat GLfloat GLfloat -- ]
+		glVertexAttrib4f [ +GL |- index:GLuint GLfloat GLfloat GLfloat GLfloat -- ]
+		glVertexAttrib1fv [ +GL |- index:GLuint v:CPtr(CConst(GLfloat)) -- ]
+		glVertexAttrib2fv [ +GL |- index:GLuint v:CPtr(CConst(GLfloat)) -- ]
+		glVertexAttrib3fv [ +GL |- index:GLuint v:CPtr(CConst(GLfloat)) -- ]
+		glVertexAttrib4fv [ +GL |- index:GLuint v:CPtr(CConst(GLfloat)) -- ]
+		glVertexAttrib1s [ +GL |- index:GLuint GLshort -- ]
+		glVertexAttrib2s [ +GL |- index:GLuint GLshort GLshort -- ]
+		glVertexAttrib3s [ +GL |- index:GLuint GLshort GLshort GLshort -- ]
+		glVertexAttrib4s [ +GL |- index:GLuint GLshort GLshort GLshort GLshort -- ]
+		glVertexAttrib1sv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib2sv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib3sv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib4sv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib4Nbv [ +GL |- index:GLuint v:CPtr(CConst(GLbyte)) -- ]
+		glVertexAttrib4Niv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttrib4Nsv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib4Nub [ +GL |- index:GLuint GLubyte GLubyte GLubyte GLubyte -- ]
+		glVertexAttrib4Nubv [ +GL |- index:GLuint v:CPtr(CConst(GLubyte)) -- ]
+		glVertexAttrib4Nuiv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttrib4Nusv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttrib4bv [ +GL |- index:GLuint v:CPtr(CConst(GLbyte)) -- ]
+		glVertexAttrib4iv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttrib4ubv [ +GL |- index:GLuint v:CPtr(CConst(GLubyte)) -- ]
+		glVertexAttrib4uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
+		glVertexAttrib4usv [ +GL |- index:GLuint v:CPtr(CConst(GLushort)) -- ]
+		glVertexAttribPointer [ +GL |- index:GLuint size:GLint type:GLenum normalized:GLboolean stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+
+		# Core 2.1
+		glUniformMatrix2x3fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix3x2fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix2x4fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix4x2fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix3x4fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+		glUniformMatrix4x3fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
+
+		# Core 3.0
+		glColorMaski [ +GL |- index:GLuint r:GLboolean g:GLboolean b:GLboolean a:GLboolean -- ]
+		glGetBooleani_v [ +GL |- target:GLenum index:GLuint data_:CPtr(GLboolean) -- ]
+		glGetIntegeri_v [ +GL |- target:GLenum index:GLuint data_:CPtr(GLint) -- ]
+		glEnablei [ +GL |- target:GLenum index:GLuint -- ]
+		glDisablei [ +GL |- target:GLenum index:GLuint -- ]
+		glIsEnabledi [ +GL |- target:GLenum index:GLuint -- GLboolean ]
+		glBeginTransformFeedback [ +GL |- primitiveMode:GLenum -- ]
+		glEndTransformFeedback [ +GL |- -- ]
+		glBindBufferRange [ +GL |- target:GLenum index:GLuint buffer:GLuint offset:GLintptr size:GLsizeiptr -- ]
+		glBindBufferBase [ +GL |- target:GLenum index:GLuint buffer:GLuint -- ]
+		glTransformFeedbackVaryings [ +GL |- program:GLuint count:GLsizei varyings:CPtr(CConst(CStr)) bufferMode:GLenum -- ]
+		glGetTransformFeedbackVarying [ +GL |- program:GLuint index:GLuint bufSize:GLsizei length:CPtr(GLsizei) size:CPtr(GLsizei) type:CPtr(GLenum) name:CPtr(GLchar) -- ]
+		glClampColor [ +GL |- target:GLenum clamp:GLenum -- ]
+		glBeginConditionalRender [ +GL |- id:GLuint mode:GLenum -- ]
+		glEndConditionalRender [ +GL |- -- ]
+		glVertexAttribIPointer [ +GL |- index:GLuint size:GLint type:GLenum stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+		glGetVertexAttribIiv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetVertexAttribIuiv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLuint) -- ]
+		glVertexAttribI1i [ +GL |- index:GLuint GLint -- ]
+		glVertexAttribI2i [ +GL |- index:GLuint GLint GLint -- ]
+		glVertexAttribI3i [ +GL |- index:GLuint GLint GLint GLint -- ]
+		glVertexAttribI4i [ +GL |- index:GLuint GLint GLint GLint GLint -- ]
+		glVertexAttribI1ui [ +GL |- index:GLuint GLuint -- ]
+		glVertexAttribI2ui [ +GL |- index:GLuint GLuint GLuint -- ]
+		glVertexAttribI3ui [ +GL |- index:GLuint GLuint GLuint GLuint -- ]
+		glVertexAttribI4ui [ +GL |- index:GLuint GLuint GLuint GLuint GLuint -- ]
+		glVertexAttribI1iv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttribI2iv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttribI3iv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttribI4iv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glVertexAttribI1uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribI2uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribI3uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribI4uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribI4bv [ +GL |- index:GLuint v:CPtr(CConst(GLbyte)) -- ]
+		glVertexAttribI4sv [ +GL |- index:GLuint v:CPtr(CConst(GLshort)) -- ]
+		glVertexAttribI4ubv [ +GL |- index:GLuint v:CPtr(CConst(GLubyte)) -- ]
+		glVertexAttribI4usv [ +GL |- index:GLuint v:CPtr(CConst(GLushort)) -- ]
+		glGetUniformuiv [ +GL |- program:GLuint location:GLint params:CPtr(GLuint) -- ]
+		glBindFragDataLocation [ +GL |- program:GLuint color:GLuint name:CStr -- ]
+		glGetFragDataLocation [ +GL |- program:GLuint name:CStr -- GLint ]
+		glUniform1ui [ +GL |- location:GLint GLuint -- ]
+		glUniform2ui [ +GL |- location:GLint GLuint GLuint -- ]
+		glUniform3ui [ +GL |- location:GLint GLuint GLuint GLuint -- ]
+		glUniform4ui [ +GL |- location:GLint GLuint GLuint GLuint GLuint -- ]
+		glUniform1uiv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glUniform2uiv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glUniform3uiv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glUniform4uiv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glTexParameterIiv [ +GL |- target:GLenum pname:GLenum params:CPtr(CConst(GLint)) -- ]
+		glTexParameterIiuv [ +GL |- target:GLenum pname:GLenum params:CPtr(CConst(GLuint)) -- ]
+		glGetTexParameterIiv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetTexParameterIiuv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLuint) -- ]
+		glClearBufferiv [ +GL |- buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLint)) -- ]
+		glClearBufferuiv [ +GL |- buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLuint)) -- ]
+		glClearBufferfv [ +GL |- buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLfloat)) -- ]
+		glClearBufferfi [ +GL |- buffer:GLenum drawbuffer:GLint depth:GLfloat stencil:GLint -- ]
+		glGetStringi [ +GL |- name:GLenum index:GLuint -- ]
+		glIsRenderbuffer [ +GL |- renderbuffer:GLuint -- ]
+		glBindRenderbuffer [ +GL |- target:GLenum renderbuffer:GLuint -- ]
+		glDeleteRenderbuffers [ +GL |- n:GLsizei renderbuffers:CPtr(CConst(GLuint)) -- ]
+		glGenRenderbuffers [ +GL |- n:GLsizei renderbuffers:CPtr(GLuint) -- ]
+		glRenderbufferStorage [ +GL |- target:GLenum internalformat:GLenum width:GLsizei height:GLsizei -- ]
+		glGetRenderbufferParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glIsFramebuffer [ +GL |- framebuffer:GLuint -- GLboolean ]
+		glBindFramebuffer [ +GL |- target:GLenum framebuffer:GLuint -- ]
+		glDeleteFramebuffers [ +GL |- n:GLsizei framebuffers:CPtr(CConst(GLuint)) -- ]
+		glGenFramebuffers [ +GL |- n:GLsizei framebuffers:CPtr(GLuint) -- ]
+		glCheckFramebufferStatus [ +GL |- target:GLenum -- GLenum ]
+		glFramebufferTexture1D [ +GL |- target:GLenum attachement:GLenum textarget:GLenum texture:GLuint level:GLint -- ]
+		glFramebufferTexture2D [ +GL |- target:GLenum attachement:GLenum textarget:GLenum texture:GLuint level:GLint -- ]
+		glFramebufferTexture3D [ +GL |- target:GLenum attachement:GLenum textarget:GLenum texture:GLuint level:GLint zoffset:GLint -- ]
+		glFramebufferRenderbuffer [ +GL |- target:GLenum attachment:GLenum renderbuffertarget:GLenum renderbuffer:GLuint -- ]
+		glGetFramebufferAttachmentParameteriv [ +GL |- target:GLenum attachement:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGenerateMipmap [ +GL |- target:GLenum -- ]
+		glBlitFramebuffer [ +GL |- srcX0:GLint srcY0:GLint srcX1:GLint srcY1:GLint dstX0:GLint dstY0:GLint dstX1:GLint dstY1:GLint mask:GLbitfield filter:GLenum -- ]
+		glRenderbufferStorageMultisample [ +GL |- target:GLenum samples:GLsizei internalfromat:GLenum width:GLsizei height:GLsizei -- ]
+		glFramebufferTextureLayer [ +GL |- target:GLenum offset:GLintptr length:GLsizeiptr access:GLbitfield -- ]
+		glMapBufferRange [ +GL |- target:GLenum offset:GLintptr length:GLsizeiptr access:GLbitfield -- ]
+		glFlushMappedBufferRange [ +GL |- target:GLenum offset:GLintptr length:GLsizeiptr -- ]
+		glBindVertexArray [ +GL |- array:GLuint -- ]
+		glDeleteVertexARrays [ +GL |- n:GLsizei arrays:CPtr(CConst(GLuint)) -- ]
+		glGenVertexArrays [ +GL |- n:GLsizei arrays:CPtr(GLuint) -- ]
+		glIsVertexArray [ +GL |- array:GLuint -- GLboolean ]
+
+		# Core 3.1
+		glDrawArraysInstanced [ +GL |- mode:GLenum first:GLint count:GLsizei instancecount:GLsizei -- ]
+		glDrawElementsInstanced [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei -- ]
+		glTexBuffer [ +GL |- target:GLenum internalformat:GLenum buffer:GLuint -- ]
+		glPrimitiveRestartIndex [ +GL |- index:GLuint -- ]
+		glCopyBufferSubData [ +GL |- readTarget:GLenum writeTarget:GLenum readOffset:GLintptr writeOffset:GLintptr size:GLsizeiptr -- ]
+		glGetUniformIndices [ +GL |- program:GLuint uniformCount:GLsizei uniformNames:CPtr(CConst(CStr)) uniformindices:CPtr(GLuint) -- ]
+		glGetActiveUniformsiv [ +GL |- program:GLuint uniformCount:GLsizei uniformIndices:CPtr(CConst(GLuint)) pname:GLenum params:CPtr(GLint) -- ]
+		glGetActiveUniformName [ +GL |- program:GLuint uniformIndex:GLuint bufSize:GLsizei length:CPtr(GLsizei) uniformName:CPtr(GLchar) -- ]
+		glGetUniformBlockIndex [ +GL |- program:GLuint uniformBlockName:CStr -- GLuint ]
+		glGetActiveUniformBlockiv [ +GL |- program:GLuint uniformBLockIndex:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetActiveUniformBlockName [ +GL |- program:GLuint uniformBlockIndex:GLuint bufSize:GLsizei length:CPtr(GLsizei) uniformBlockName:CPtr(GLchar) -- ]
+		glUniformBlockBinding [ +GL |- program:GLuint uniformBlockIndex:GLuint uniformBlockBinding:GLuint -- ]
+
+		# Core 3.2
+		glDrawElementsBaseVertex [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) basevertex:GLint -- ]
+		glDrawRangeElementsBaseVertex [ +GL |- mode:GLenum start:GLuint end:GLuint count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) basevertex:GLint -- ]
+		glDrawElementsInstancedBaseVertex [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei basevertex:GLint -- ]
+		glMultiDrawElementsBaseVertex [ +GL |- mode:GLenum count:CPtr(CConst(GLsizei)) type:GLenum indices:CPtr(CConst(CPtr(CConst(CVoid)))) drawcount:GLsizei basevertex:CPtr(CConst(GLint)) -- ]
+		glProvokingVertex [ +GL |- mode:GLenum -- ]
+		glFenceSync [ +GL |- condition:GLenum flags:GLbitfield -- GLsync ]
+		glIsSync [ +GL |- sync:GLsync -- GLboolean ]
+		glDeleteSync [ +GL |- sync:GLsync -- ]
+		glClientWaitSync [ +GL |- sync:GLsync flags:GLbitfield timeout:GLuint64 -- GLenum ]
+		glWaitSync [ +GL |- sync:GLsync flags:GLbitfield timout:GLuint64 -- ]
+		glGetInteger64v [ +GL |- pname:GLenum data_:CPtr(GLint64) -- ]
+		glGetSynciv [ +GL |- sync:GLsync pname:GLenum count:GLsizei length:CPtr(GLsizei) values:CPtr(GLint) -- ]
+		glGetInteger64i_v [ +GL |- target:GLenum pname:GLenum data_:CPtr(GLint64) -- ]
+		glGetBufferParameteri64v [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint64) -- ]
+		glFramebufferTexture  [ +GL |- target:GLenum attachment:GLenum texture:GLuint level:GLint -- ]
+		glTexImage2DMultisample [ +GL |- target:GLenum samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei fixedsamplelocations:GLboolean -- ]
+		glTexImage3DMultisample [ +GL |- target:GLenum samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei fixedsamplelocations:GLboolean -- ]
+		glGetMultisamplefv [ +GL |- pname:GLenum index:GLuint val:CPtr(GLfloat) -- ]
+		glSampleMaski [ +GL |- maskNumber:GLuint mask:GLbitfield -- ]
+
+		# Core 3.3
+		glBindFragDataLocationIndexed [ +GL |- program:GLuint colorNumber:GLuint index:GLuint name:CStr -- ]
+		glGetFragDataIndex [ +GL |- program:GLuint name:CStr -- GLint ]
+		glGenSamplers [ +GL |- count:GLsizei samplers:CPtr(GLuint) -- ]
+		glDeleteSamplers [ +GL |- count:GLsizei samplers:CPtr(CConst(GLuint)) -- ]
+		glIsSampler [ +GL |- sampler:GLuint -- GLboolean ]
+		glBindSampler [ +GL |- unit:GLuint sampler:GLuint -- ]
+		glSamplerParameteri [ +GL |- sampler:GLuint pname:GLenum param:GLint -- ]
+		glSamplerParameteriv [ +GL |- sampler:GLuint pname:GLenum param:CPtr(CConst(GLint)) -- ]
+		glSamplerParameterf [ +GL |- sampler:GLuint pname:GLenum param:GLfloat -- ]
+		glSamplerParameterfv [ +GL |- sampler:GLuint pname:GLenum param:CPtr(CConst(GLfloat)) -- ]
+		glSamplerParameterIiv [ +GL |- sampler:GLuint pname:GLenum param:CPtr(CConst(GLint)) -- ]
+		glSamplerParameterIuiv  [ +GL |- sampler:GLuint pname:GLenum param:CPtr(CConst(GLuint)) -- ]
+		glGetSamplerParameteriv [ +GL |- sampler:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetSamplerParameterIiv [ +GL |- sampler:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetSamplerParameterfv [ +GL |- sampler:GLuint pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetSamplerParameterIuiv [ +GL |- sampler:GLuint pname:GLenum params:CPtr(GLuint) -- ]
+		glQueryCounter [ +GL |- id:GLuint target:GLenum -- ]
+		glGetQueryObjecti64v [ +GL |- id:GLuint pname:GLenum params:CPtr(GLint64) -- ]
+		glGetQueryObjectui64v [ +GL |- id:GLuint pname:GLenum params:CPtr(GLuint64) -- ]
+		glVertexAttribDivisor [ +GL |- index:GLuint divisor:GLuint -- ]
+		glVertexAttribP1ui [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:GLuint -- ]
+		glVertexAttribP2ui [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:GLuint -- ]
+		glVertexAttribP3ui [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:GLuint -- ]
+		glVertexAttribP4ui [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:GLuint -- ]
+		glVertexAttribP1uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribP2uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribP3uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
+		glVertexAttribP4uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
+
+		# Core 4.0
+		glMinSampleShading [ +GL |- value:GLfloat -- ]
+	    glBlendEquationi [ +GL |- buf:GLuint mode:GLenum -- ]
+	    glBlendEquationSeparatei [ +GL |- buf:GLuint modeRGB:GLenum modeAlpha:GLenum -- ]
+	    glBlendFunci [ +GL |- buf:GLuint src:GLenum dst:GLenum -- ]
+	    glBlendFuncSeparatei [ +GL |- buf:GLuint srcRGB:GLenum dstRGB:GLenum srcAlpha:GLenum dstAlpha:GLenum -- ]
+	    glDrawArraysIndirect [ +GL |- mode:GLenum indirect:CPtr(CConst(CVoid)) -- ]
+	    glDrawElementsIndirect [ +GL |- mode:GLenum type:GLenum indirect:CPtr(CConst(CVoid)) -- ]
+	    glUniform1d [ +GL |- location:GLint GLdouble -- ]
+	    glUniform2d [ +GL |- location:GLint GLdouble GLdouble -- ]
+	    glUniform3d [ +GL |- location:GLint GLdouble GLdouble GLdouble -- ]
+	    glUniform4d [ +GL |- location:GLint GLdouble GLdouble GLdouble GLdouble -- ]
+	    glUniform1dv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+	    glUniform2dv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+	    glUniform3dv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+	    glUniform4dv [ +GL |- location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix2dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix3dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix4dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix2x3dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix2x4dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix3x2dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix3x4dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix4x2dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glUniformMatrix4x3dv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLdouble)) -- ]
+	    glGetUniformdv [ +GL |- program:GLuint location:GLint params:CPtr(GLdouble) -- ]
+	    glGetSubroutineUniformLocation [ +GL |- program:GLuint shadertype:GLenum name:CStr -- GLint ]
+	    glGetSubroutineIndex [ +GL |- program:GLuint shadertype:GLenum name:CStr -- GLuint ]
+	    glGetActiveSubroutineUniformiv [ +GL |- program:GLuint shadertype:GLenum index:GLuint pname:GLenum values:CPtr(GLint) -- ]
+	    glGetActiveSubroutineUniformName [ +GL |- program:GLuint shadertype:GLenum index:GLuint bufSize:GLsizei length:CPtr(GLsizei) name:CPtr(GLchar) -- ]
+	    glGetActiveSubroutineName [ +GL |- program:GLuint shadertype:GLenum index:GLuint bufSize:GLsizei length:CPtr(GLsizei) name:CPtr(GLchar) -- ]
+	    glUniformSubroutinesuiv [ +GL |- shadertype:GLenum count:GLsizei indices:CPtr(CConst(GLuint)) -- ]
+	    glGetUniformSubroutineuiv [ +GL |- shadertype:GLenum location:GLint params:CPtr(GLuint) -- ]
+	    glGetProgramStageiv [ +GL |- program:GLuint shadertype:GLenum pname:GLenum values:CPtr(GLint) -- ]
+	    glPatchParameteri [ +GL |- pname:GLenum value:GLint -- ]
+	    glPatchParameterfv [ +GL |- pname:GLenum values:CPtr(CConst(GLfloat)) -- ]
+	    glBindTransformFeedback [ +GL |- target:GLenum id:GLuint -- ]
+	    glDeleteTransformFeedbacks [ +GL |- n:GLsizei ids:CPtr(CConst(GLuint)) -- ]
+	    glGenTransformFeedbacks [ +GL |- n:GLsizei ids:CPtr(GLuint) -- ]
+	    glIsTransformFeedback [ +GL |- id:GLuint -- GLboolean ]
+	    glPauseTransformFeedback [ +GL |- -- ]
+	    glResumeTransformFeedback [ +GL |- -- ]
+	    glDrawTransformFeedback [ +GL |- mode:GLenum id:GLuint -- ]
+	    glDrawTransformFeedbackStream [ +GL |- mode:GLenum id:GLuint stream:GLuint -- ]
+	    glBeginQueryIndexed [ +GL |- target:GLenum index:GLuint id:GLuint -- ]
+	    glEndQueryIndexed [ +GL |- target:GLenum index:GLuint -- ]
+	    glGetQueryIndexediv [ +GL |- target:GLenum index:GLuint pname:GLenum params:CPtr(GLint) -- ]
+
+	    # Core 4.1
+	    glReleaseShaderCompiler [ +GL |- ]
+		glShaderBinary [ +GL |- count:GLsizei shaders:CPtr(CConst(GLuint)) binaryFormat:GLenum binare:CPtr(CConst(CVoid)) length:GLsizei -- ]
+		glGetShaderPrecisionFormat [ +GL |- shadertype:GLenum precisiontype:GLenum range:CPtr(GLint) precision:CPtr(GLint) -- ]
+		glDepthRangef [ +GL |- near:GLfloat far:GLfloat -- ]
+		glClearDepthf [ +GL |- depth:GLfloat -- ]
+		glGetProgramBinary [ +GL |- program:GLuint bufSize:GLsizei length:CPtr(GLsizei) binaryFormat:CPtr(GLenum) binary:Ptr -- ]
+		glProgramBinary [ +GL |- program:GLuint binaryFormat:GLenum binary:CPtr(CConst(CVoid)) length:GLsizei -- ]
+		glProgramParameteri [ +GL |- program:GLuint pname:GLenum value:GLint -- ]
+		glUseProgramStages [ +GL |- pipeline:GLuint stages:GLbitfield program:GLuint -- ]
+		glActiveShaderProgram [ +GL |- pipeline:GLuint program:GLuint -- ]
+		glCreateShaderProgramv [ +GL |- type:GLenum count:GLsizei strings:CPtr(CConst(CStr)) -- GLuint ]
+		glBindProgramPipeline [ +GL |- pipeline:GLuint -- ]
+		glDeleteProgramPipelines [ +GL |- n:GLsizei pipelines:CPtr(CConst(GLuint)) -- ]
+		glGenProgramPipelines [ +GL |- n:GLsizei pipelines:CPtr(GLuint) -- ]
+		glIsProgramPipeline [ +GL |- pipeline:GLuint -- GLboolean ]
+		glGetProgramPipelineiv [ +GL |- pipeline:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glProgramUniform1i  [ +GL |- program:GLuint location:GLint GLint -- ]
+		glProgramUniform2i  [ +GL |- program:GLuint location:GLint GLint GLint -- ]
+		glProgramUniform3i  [ +GL |- program:GLuint location:GLint GLint GLint GLint -- ]
+		glProgramUniform4i  [ +GL |- program:GLuint location:GLint GLint GLint GLint GLint -- ]
+		glProgramUniform1ui [ +GL |- program:GLuint location:GLint GLuint -- ]
+		glProgramUniform2ui [ +GL |- program:GLuint location:GLint GLuint GLuint -- ]
+		glProgramUniform3ui [ +GL |- program:GLuint location:GLint GLuint GLuint GLuint -- ]
+		glProgramUniform4ui [ +GL |- program:GLuint location:GLint GLuint GLuint GLuint GLuint -- ]
+		glProgramUniform1f  [ +GL |- program:GLuint location:GLint GLfloat -- ]
+		glProgramUniform2f  [ +GL |- program:GLuint location:GLint GLfloat GLfloat -- ]
+		glProgramUniform3f  [ +GL |- program:GLuint location:GLint GLfloat GLfloat GLfloat -- ]
+		glProgramUniform4f  [ +GL |- program:GLuint location:GLint GLfloat GLfloat GLfloat GLfloat -- ]
+		glProgramUniform1d  [ +GL |- program:GLuint location:GLint GLdouble -- ]
+		glProgramUniform2d  [ +GL |- program:GLuint location:GLint GLdouble GLdouble -- ]
+		glProgramUniform3d  [ +GL |- program:GLuint location:GLint GLdouble GLdouble GLdouble -- ]
+		glProgramUniform4d  [ +GL |- program:GLuint location:GLint GLdouble GLdouble GLdouble GLdouble -- ]
+		glProgramUniform1iv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glProgramUniform2iv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glProgramUniform3iv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glProgramUniform4iv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLint)) -- ]
+		glProgramUniform1uiv [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glProgramUniform2uiv [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glProgramUniform3uiv [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glProgramUniform4uiv [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLuint)) -- ]
+		glProgramUniform1fv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniform2fv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniform3fv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniform4fv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniform1dv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniform2dv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniform3dv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniform4dv  [ +GL |- program:GLuint location:GLint count:GLsizei value:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix2fv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix3fv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix4fv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix2x3fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix3x2fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix2x4fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix4x2fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix3x4fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix4x3fv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLfloat)) -- ]
+		glProgramUniformMatrix2dv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix3dv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix4dv   [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix2x3dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix3x2dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix2x4dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix4x2dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix3x4dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glProgramUniformMatrix4x3dv [ +GL |- program:GLuint location:GLint count:GLsizei transpose:GLboolean volue:CPtr(CConst(GLdouble)) -- ]
+		glValidateProgramPipeline [ +GL |- pipeline:GLuint -- ]
+		glGetProgramPipelineInfoLog [ +GL |- pipeline:GLuint bufSize:GLsizei length:CPtr(GLsizei) infoLog:CPtr(GLchar) -- ]
+		glVertexAttribL1d [ +GL |- index:GLuint GLdouble -- ]
+		glVertexAttribL2d [ +GL |- index:GLuint GLdouble GLdouble -- ]
+		glVertexAttribL3d [ +GL |- index:GLuint GLdouble GLdouble GLdouble -- ]
+		glVertexAttribL4d [ +GL |- index:GLuint GLdouble GLdouble GLdouble GLdouble -- ]
+		glVertexAttribL1dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttribL2dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttribL3dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttribL4dv [ +GL |- index:GLuint v:CPtr(CConst(GLdouble)) -- ]
+		glVertexAttribLPointer [ +GL |- index:GLuint size:GLint type:GLenum stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+		glGetVertexAttribLdv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLdouble) -- ]
+		glViewportArrayv [ +GL |- first:GLuint count:GLsizei v:CPtr(CConst(GLfloat)) -- ]
+		glViewportIndexedf [ +GL |- index:GLuint x:GLfloat y:GLfloat w:GLfloat h:GLfloat -- ]
+		glViewportIndexedfv [ +GL |- index:GLuint v:CPtr(CConst(GLfloat)) -- ]
+		glScissorArrayv [ +GL |- first:GLuint count:GLsizei v:CPtr(CConst(GLint)) -- ]
+		glScissorIndexed [ +GL |- index:GLuint left:GLint bottom:GLint widtH:GLsizei height:GLsizei -- ]
+		glScissorIndexedv [ +GL |- index:GLuint v:CPtr(CConst(GLint)) -- ]
+		glDepthRangeArrayv [ +GL |- first:GLuint count:GLsizei v:CPtr(CConst(GLdouble)) -- ]
+		glDepthRangeIndexed [ +GL |- index:GLuint n:GLdouble f:GLdouble -- ]
+		glGetFloati_v [ +GL |- target:GLenum index:GLuint data_:CPtr(CConst(GLfloat)) -- ]
+		glGetDoublei_v [ +GL |- target:GLenum index:GLuint data_:CPtr(CConst(GLdouble)) -- ]
+
+		# Core 4.2
+		glDrawArraysInstancedBaseInstance [ +GL |- mode:GLenum first:GLint count:GLsizei instancecount:GLsizei baseinstance:GLuint -- ]
+		glDrawElementsInstancedBaseInstance [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei baseinstance:GLuint -- ]
+		glDrawElementsInstancedBaseVertexBaseInstance [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei basevertex:GLint baseinstance:GLuint -- ]
+		glGetInternalformativ [ +GL |- target:GLenum internalformat:GLenum pname:GLenum count:GLsizei params:CPtr(GLint) -- ]
+		glGetActiveAtomicCounterBufferiv [ +GL |- program:GLuint bufferIndex:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glBindImageTexture [ +GL |- unit:GLuint texture:GLuint level:GLint layered:GLboolean layer:GLint access:GLenum format:GLenum -- ]
+		glMemoryBarrier [ +GL |- barriers:GLbitfield -- ]
+		glTexStorage1D [ +GL |- target:GLenum levels:GLsizei internalformat:GLenum width:GLsizei -- ]
+		glTexStorage2D [ +GL |- target:GLenum levels:GLsizei internalformat:GLenum width:GLsizei height:GLsizei -- ]
+		glTexStorage3D [ +GL |- target:GLenum levels:GLsizei internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei -- ]
+		glDrawTransformFeedbackInstanced [ +GL |- mode:GLenum id:GLuint instancecount:GLsizei -- ]
+		glDrawTransformFeedbackStreamInstanced [ +GL |- mode:GLenum id:GLuint stream:GLuint instancecount:GLsizei -- ]
+
+		# Core 4.3
+		glClearBufferData [ +GL |- target:GLenum internalformat:GLenum format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glClearBufferSubData [ +GL |- target:GLenum internalformat:GLenum offset:GLintptr size:GLsizeiptr format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glDispatchCompute [ +GL |- num_groups_x:GLuint num_groups_y:GLuint num_groups_z:GLuint -- ]
+		glDispatchComputeIndirect [ +GL |- indirect:GLintptr -- ]
+		glCopyImageSubData [ +GL |- srcName:GLuint srcTarget:GLenum srcLevel:GLint srcX:GLint srcY:GLint srcZ:GLint dstName:GLuint dstTarget:GLenum dstLevel:GLint dstX:GLint dstY:GLint dstZ:GLint srcWidth:GLsizei srcHeight:GLsizei srcDepth:GLsizei -- ]
+		glFramebufferParameteri [ +GL |- target:GLenum pname:GLenum param:GLint -- ]
+		glGetFramebufferParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetInternalformati64v [ +GL |- target:GLenum internalformat:GLenum pname:GLenum count:GLsizei params:CPtr(GLint64) -- ]
+		glInvalidateTexSubImage [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei -- ]
+		glInvalidateTexImage [ +GL |- texture:GLuint level:GLint -- ]
+		glInvalidateBufferSubData [ +GL |- buffer:GLuint offset:GLintptr length:GLsizeiptr -- ]
+		glInvalidateBufferData [ +GL |- buffer:GLuint -- ]
+		glInvalidateFramebuffer [ +GL |- target:GLenum numAttachments:GLsizei attachments:CPtr(CConst(GLenum)) -- ]
+		glInvalidateSubFramebuffer [ +GL |- target:GLenum numAttachments:GLsizei attachments:CPtr(CConst(GLenum)) x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glMultiDrawArraysIndirect [ +GL |- mode:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLsizei stride:GLsizei -- ]
+		glMultiDrawElementsIndirect [ +GL |- mode:GLenum type:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLsizei stride:GLsizei -- ]
+		glGetProgramInterfaceiv [ +GL |- program:GLuint programInterface:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glGetProgramResourceIndex [ +GL |- program:GLuint programInterface:GLenum name:CStr -- GLuint ]
+		glGetProgramResourceName [ +GL |- program:GLuint programInterface:GLenum index:GLuint bufSize:GLsizei length:CPtr(GLsizei) name:CPtr(GLchar) -- ]
+		glGetProgramResourceiv [ +GL |- program:GLuint programInterface:GLenum index:GLuint propCount:GLsizei props:CPtr(CConst(GLenum)) count:GLsizei length:CPtr(GLsizei) params:CPtr(GLint) -- ]
+		glGetProgramResourceLocation [ +GL |- program:GLuint programInterface:GLenum name:CStr -- GLint ]
+		glGetProgramResourceLocationIndex [ +GL |- program:GLuint programInterface:GLenum name:CStr -- GLint ]
+		glShaderStorageBlockBinding [ +GL |- program:GLuint storageBlockIndex:GLuint storageBlockBinding:GLuint -- ]
+		glTexBufferRange [ +GL |- target:GLenum internalformat:GLenum buffer:GLuint offset:GLintptr size:GLsizeiptr -- ]
+		glTexStorage2DMultisample [ +GL |- target:GLenum samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei fixedsamplelocations:GLboolean -- ]
+		glTexStorage3DMultisample [ +GL |- target:GLenum samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei fixedsamplelocations:GLboolean -- ]
+		glTextureView [ +GL |- texture:GLuint target:GLenum origtexture:GLuint internalformat:GLenum minlevel:GLuint numlevels:GLuint minlayer:GLuint numlayers:GLuint -- ]
+		glBindVertexBuffer [ +GL |- bindingindex:GLuint buffer:GLuint offset:GLintptr stride:GLsizei -- ]
+		glVertexAttribFormat [ +GL |- attribindex:GLuint size:GLint type:GLenum normalized:GLboolean relativeoffset:GLuint -- ]
+		glVertexAttribIFormat [ +GL |- attrbindex:GLuint size:GLint type:GLenum relativeoffset:GLuint -- ]
+		glVertexAttribLFormat [ +GL |- attribindex:GLuint size:GLint type:GLenum relativeoffset:GLuint -- ]
+		glVertexAttribBinding [ +GL |- attribindex:GLuint bindingindex:GLuint -- ]
+		glVertexBindingDivisor [ +GL |- bindingindex:GLuint divisor:GLuint -- ]
+		glDebugMessageControl [ +GL |- source:GLenum type:GLenum severity:GLenum count:GLsizei ids:CPtr(CConst(GLuint)) enabled:GLboolean -- ]
+		glDebugMessageInsert [ +GL |- source:GLenum type:GLenum id:GLuint severity:GLenum length:GLsizei buf:CPtr(CConst(GLchar)) -- ]
+		glDebugMessageCallback [ +GL |- callback:GLDEBUGPROC userParam:CPtr(CConst(CVoid)) -- ]
+		glGetDebugMessageLog [ +GL |- count:GLuint bufSize:GLsizei sources:CPtr(GLenum) types:CPtr(GLenum) ids:CPtr(GLuint) severities:CPtr(GLenum) lengths:CPtr(GLsizei) messageLog:CPtr(GLchar) -- GLuint ]
+	 	glPushDebugGroup [ +GL |- source:GLenum id:GLuint length:GLsizei message:CStr -- ]
+		glPopDebugGroup [ +GL |- -- ]
+		glObjectLabel [ +GL |- identifier:GLenum name:GLuint length:GLsizei label:CStr -- ]
+		glGetObjectLabel [ +GL |- identifier:GLenum name:GLuint bufSize:GLsizei lengeth:CPtr(GLsizei) label:CPtr(GLchar) -- ]
+		glObjectPtrLabel [ +GL |- ptr:CPtr(CConst(CVoid)) length:GLsizei label:CStr -- ]
+		glGetObjectPtrLabel [ +GL |- ptr:CPtr(CConst(CVoid)) bufSize:GLsizei length:CPtr(GLsizei) label:CPtr(GLchar) -- ]
+
+		# Core 4.4
+		glBufferStorage [ +GL |- target:GLenum size:GLsizeiptr data_:CPtr(CConst(CVoid)) flags:GLbitfield -- ]
+		glClearTexImage [ +GL |- texture:GLuint level:GLint format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glClearTexSubImage [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glBindBuffersBase [ +GL |- target:GLenum first:GLuint count:GLsizei buffers:CPtr(CConst(GLuint)) -- ]
+		glBindBuffersRange [ +GL |- target:GLenum first:GLuint count:GLsizei buffers:CPtr(CConst(GLuint)) offsets:CPtr(CConst(GLintptr)) sizes:CPtr(CConst(GLsizeiptr)) -- ]
+		glBindTextures [ +GL |- first:GLuint count:GLsizei textures:CPtr(CConst(GLuint)) -- ]
+		glBindSamplers [ +GL |- first:GLuint count:GLsizei samplers:CPtr(CConst(GLuint)) -- ]
+		glBindImageTextures [ +GL |- first:GLuint count:GLsizei textures:CPtr(CConst(GLuint)) -- ]
+		glBindVertexBuffers [ +GL |- first:GLuint count:GLsizei buffers:CPtr(CConst(GLuint)) offsets:CPtr(CConst(GLintptr)) strides:CPtr(CConst(GLsizei)) -- ]
+
+		# Core 4.5
+		glClipControl [ +GL |- origin:GLenum depth:GLenum -- ]
+		glCreateTransformFeedbacks [ +GL |- n:GLsizei ids:CPtr(GLuint) -- ]
+		glTransformFeedbackBufferBase [ +GL |- xfb:GLuint index:GLuint buffer:GLuint -- ]
+		glTransformFeedbackBufferRange [ +GL |- xfb:GLuint index:GLuint buffer:GLuint offset:GLintptr size:GLsizeiptr -- ]
+		glGetTransformFeedbackiv [ +GL |- xfb:GLuint pname:GLenum param:CPtr(GLint) -- ]
+		glGetTransformFeedbacki_v [ +GL |- xfb:GLuint pname:GLenum index:GLuint param:CPtr(GLint) -- ]
+		glGetTransformFeedbacki64_v [ +GL |- xfb:GLuint pname:GLenum index:GLuint param:CPtr(GLint64) -- ]
+		glCreateBuffers [ +GL |- n:GLsizei buffers:CPtr(GLuint) -- ]
+		glNamedBufferStorage [ +GL |- buffer:GLuint size:GLsizeiptr data_:CPtr(CConst(CVoid)) flags:GLbitfield -- ]
+		glNamedBufferData [ +GL |- buffer:GLuint size:GLsizeiptr data_:CPtr(CConst(CVoid)) usage:GLenum -- ]
+		glNamedBufferSubData [ +GL |- buffer:GLuint offset:GLintptr size:GLsizeiptr data_:CPtr(CConst(CVoid)) -- ]
+		glCopyNamedBufferSubData [ +GL |- readBuffer:GLuint writeBuffer:GLuint readOffset:GLintptr writeOffset:GLintptr size:GLsizeiptr -- ]
+		glClearNamedBufferData [ +GL |- buffer:GLuint internalformat:GLenum format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glClearNamedBufferSubData [ +GL |- buffer:GLuint internalformat:GLenum offset:GLintptr size:GLsizeiptr format:GLenum type:GLenum data_:CPtr(CConst(CVoid)) -- ]
+		glMapNamedBuffer [ +GL |- buffer:GLuint access:GLenum -- Ptr ]
+		glMapNamedBufferRange [ +GL |- buffer:GLuint offset:GLintptr length:GLsizeiptr access:GLbitfield -- Ptr ]
+		glUnmapNamedBuffer [ +GL |- buffer:GLuint -- GLboolean ]
+		glFlushMappedNamedBufferRange [ +GL |- buffer:GLuint offset:GLintptr length:GLsizeiptr -- ]
+		glGetNamedBufferParameteriv [ +GL |- buffer:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetNamedBufferParameteri64v [ +GL |- buffer:GLuint pname:GLenum params:CPtr(GLint64) -- ]
+		glGetNamedBufferPointerv [ +GL |- buffer:GLuint pname:GLenum params:CPtr(Ptr) -- ]
+		glGetNamedBufferSubData [ +GL |- buffer:GLuint offset:GLintptr size:GLsizeiptr data_:Ptr -- ]
+		glCreateFramebuffers [ +GL |- n:GLsizei framebuffers:CPtr(GLuint) -- ]
+		glNamedFramebufferRenderbuffer [ +GL |- framebuffer:GLuint attachment:GLenum renderbuffertarget:GLenum renderbuffer:GLuint -- ]
+		glNamedFramebufferParameteri [ +GL |- framebuffer:GLuint pname:GLenum param:GLint -- ]
+		glNamedFramebufferTexture [ +GL |- framebuffer:GLuint attachment:GLenum texture:GLuint level:GLint -- ]
+		glNamedFramebufferTextureLayer [ +GL |- framebuffer:GLuint attachement:GLenum texture:GLuint level:GLint layer:GLint -- ]
+		glNamedFramebufferDrawBuffer [ +GL |- framebuffer:GLuint buf:GLenum -- ]
+		glNamedFramebufferDrawBuffers [ +GL |- framebuffer:GLuint n:GLsizei bufs:CPtr(CConst(GLenum)) -- ]
+		glNamedFramebufferReadBuffer [ +GL |- framebuffer:GLuint src:GLenum -- ]
+		glInvalidateNamedFramebufferData [ +GL |- framebuffer:GLuint numAttachments:GLsizei attachments:CPtr(CConst(GLenum)) -- ]
+		glInvalidateNamedFramebufferSubData [ +GL |- framebuffer:GLuint numAttachments:GLsizei attachments:CPtr(CConst(GLenum)) x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glClearNamedFramebufferiv [ +GL |- framebuffer:GLuint buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLint)) -- ]
+		glClearNamedFramebufferuiv [ +GL |- framebuffer:GLuint buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLuint)) -- ]
+		glClearNamedFramebufferfv [ +GL |- framebuffer:GLuint buffer:GLenum drawbuffer:GLint value:CPtr(CConst(GLfloat)) -- ]
+		glClearNamedFramebufferfi [ +GL |- framebuffer:GLuint buffer:GLenum drawbuffer:GLint depth:GLfloat stencil:GLint -- ]
+		glBlitNamedFramebuffer [ +GL |- readFramebuffer:GLuint drawFramebuffer:GLuint srcX0:GLint srcY0:GLint srcX1:GLint srcY1:GLint dstX0:GLint dstY0:GLint dstX1:GLint dstY1:GLint mask:GLbitfield filter:GLenum -- ]
+		glCheckNamedFramebufferStatus [ +GL |- framebuffer:GLuint target:GLenum -- GLenum ]
+		glGetNamedFramebufferParameteriv [ +GL |- framebuffer:GLuint pname:GLenum param:CPtr(GLint) -- ]
+		glGetNamedFramebufferAttachmentParameteriv [ +GL |- framebuffer:GLuint attachment:GLenum pname:GLenum params:CPtr(GLint) -- ]
+		glCreateRenderbuffers [ +GL |- n:GLsizei renderbuffers:CPtr(GLuint) -- ]
+		glNamedRenderbufferStorage [ +GL |- renderbuffer:GLuint internalformat:GLenum width:GLsizei height:GLsizei -- ]
+		glNamedRenderbufferStorageMultisample [ +GL |- renderbuffer:GLuint samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei -- ]
+		glGetNamedRenderbufferParameteriv [ +GL |- renderbuffer:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glCreateTextures [ +GL |- target:GLenum n:GLsizei textures:CPtr(GLuint) -- ]
+		glTextureBuffer [ +GL |- texture:GLuint internalformat:GLenum buffer:GLuint -- ]
+		glTextureBufferRange [ +GL |- texture:GLuint internalformat:GLenum buffer:GLuint offset:GLintptr size:GLsizeiptr -- ]
+		glTextureStorage1D [ +GL |- texture:GLuint levels:GLsizei internalformat:GLenum width:GLsizei -- ]
+		glTextureStorage2D [ +GL |- texture:GLuint levels:GLsizei internalformat:GLenum width:GLsizei height:GLsizei -- ]
+		glTextureStorage3D [ +GL |- texture:GLuint levels:GLsizei internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei -- ]
+		glTextureStorage2DMultisample [ +GL |- texture:GLuint samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei fixedsamplelocations:GLboolean -- ]
+		glTextureStorage3DMultisample [ +GL |- texture:GLuint samples:GLsizei internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei fixedsamplelocations:GLboolean -- ]
+		glTextureSubImage1D [ +GL |- texture:GLuint level:GLint xoffset:GLint width:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glTextureSubImage2D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint width:GLsizei height:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glTextureSubImage3D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
+		glCompressedTextureSubImage1D [ +GL |- texture:GLuint level:GLint xoffset:GLint width:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTextureSubImage2D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint width:GLsizei height:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCompressedTextureSubImage3D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum imageSize:GLsizei data_:CPtr(CConst(CVoid)) -- ]
+		glCopyTextureSubImage1D [ +GL |- texture:GLuint level:GLint xoffset:GLint x:GLint y:GLint width:GLsizei -- ]
+		glCopyTextureSubImage2D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glCopyTextureSubImage3D [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint x:GLint y:GLint width:GLsizei height:GLsizei -- ]
+		glTextureParameterf [ +GL |- texture:GLuint pname:GLenum param:GLfloat -- ]
+		glTextureParameterfv [ +GL |- texture:GLuint pname:GLenum params:CPtr(CConst(GLfloat)) -- ]
+		glTextureParameteri [ +GL |- texture:GLuint pname:GLenum param:GLint -- ]
+		glTextureParameterIiv [ +GL |- texture:GLuint pname:GLenum params:CPtr(CConst(GLint)) -- ]
+		glTextureParameterIuiv [ +GL |- texture:GLuint pname:GLenum params:CPtr(CConst(GLuint)) -- ]
+		glTextureParameteriv [ +GL |- texture:GLuint pname:GLenum param:CPtr(CConst(GLint)) -- ]
+		glGenerateTextureMipmap [ +GL |- texture:GLuint -- ]
+		glBindTextureUnit [ +GL |- unit:GLuint texture:GLuint -- ]
+		glGetTextureImage [ +GL |- texture:GLuint level:GLint format:GLenum type:GLenum bufSize:GLsizei pixels:Ptr -- ]
+		glGetCompressedTextureImage [ +GL |- texture:GLuint level:GLint bufSize:GLsizei pixels:Ptr -- ]
+		glGetTextureLevelParameterfv [ +GL |- texture:GLuint level:GLint pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetTextureLevelParameteriv [ +GL |- texture:GLuint level:GLint pname:GLenum params:CPtr(GLint) -- ]
+		glGetTextureParameterfv [ +GL |- texture:GLuint pname:GLenum params:CPtr(GLfloat) -- ]
+		glGetTextureParameterIiv [ +GL |- texture:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glGetTextureParameterIuiv [ +GL |- texture:GLuint pname:GLenum params:CPtr(GLuint) -- ]
+		glGetTextureParameteriv [ +GL |- texture:GLuint pname:GLenum params:CPtr(GLint) -- ]
+		glCreateVertexArrays [ +GL |- n:GLsizei arrays:CPtr(GLuint) -- ]
+		glDisableVertexArrayAttrib [ +GL |- vaobj:GLuint index:GLuint -- ]
+		glEnableVertexArrayAttrib [ +GL |- vaobj:GLuint index:GLuint -- ]
+		glVertexArrayElementBuffer [ +GL |- vaobj:GLuint buffer:GLuint -- ]
+		glVertexArrayVertexBuffer [ +GL |- vaobj:GLuint bindingindex:GLuint buffer:GLuint offset:GLintptr stride:GLsizei -- ]
+		glVertexArrayVertexBuffers [ +GL |- vaobj:GLuint first:GLuint count:GLsizei buffers:CPtr(CConst(GLuint)) offsets:CPtr(CConst(GLintptr)) strides:CPtr(CConst(GLsizei)) -- ]
+		glVertexArrayAttribBinding [ +GL |- vaobj:GLuint attribindex:GLuint bindingindex:GLuint -- ]
+		glVertexArrayAttribFormat [ +GL |- vaobj:GLuint attribindex:GLuint size:GLint type:GLenum normalized:GLboolean relativeoffset:GLuint -- ]
+		glVertexArrayAttribIFormat [ +GL |- vaobj:GLuint attribindex:GLuint size:GLint type:GLenum relativeoffset:GLuint -- ]
+		glVertexArrayAttribLFormat [ +GL |- vaobj:GLuint attribindex:GLuint size:GLint type:GLenum relativeoffset:GLuint -- ]
+		glVertexArrayBindingDivisor [ +GL |- vaobj:GLuint bindingindex:GLuint divisor:GLuint -- ]
+		glGetVertexArrayiv [ +GL |- vaobj:GLuint pname:GLenum param:CPtr(GLint) -- ]
+		glGetVertexArrayIndexediv [ +GL |- vaobj:GLuint index:GLuint pname:GLenum param:CPtr(GLint) -- ]
+		glGetVertexArrayIndexed64iv [ +GL |- vaobj:GLuint index:GLuint pname:GLenum param:CPtr(GLint64) -- ]
+		glCreateSamplers [ +GL |- n:GLsizei samplers:CPtr(GLuint) -- ]
+		glCreateProgramPipelines [ +GL |- n:GLsizei pipelines:CPtr(GLuint) -- ]
+		glCreateQueries [ +GL |- target:GLenum n:GLsizei ids:CPtr(GLuint) -- ]
+		glGetQueryBufferObjecti64v  [ +GL |- id:GLuint buffer:GLuint pname:GLenum offset:GLintptr -- ]
+		glGetQueryBufferObjectiv    [ +GL |- id:GLuint buffer:GLuint pname:GLenum offset:GLintptr -- ]
+		glGetQueryBufferObjectui64v [ +GL |- id:GLuint buffer:GLuint pname:GLenum offset:GLintptr -- ]
+		glGetQueryBufferObjectuiv   [ +GL |- id:GLuint buffer:GLuint pname:GLenum offset:GLintptr -- ]
+		glMemoryBarrierByRegion [ +GL |- barriers:GLbitfield -- ]
+		glGetTextureSubImage [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum bufSize:GLsizei pixels:Ptr -- ]
+		glGetCompressedTextureSubImage [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei bufSize:GLsizei pixels:Ptr -- ]
+		glGetGraphicsResetStatus [ +GL |- -- GLenum ]
+		glGetnCompressedTexImage [ +GL |- tarcget:GLenum lod:GLint bufSize:GLsizei pixels:Ptr -- ]
+		glGetnTexImage [ +GL |- target:GLenum level:GLint format:GLenum type:GLenum bufSize:GLsizei pixels:Ptr -- ]
+		glGetnUniformdv [ +GL |- program:GLuint location:GLint bufSize:GLsizei params:CPtr(GLdouble) -- ]
+		glGetnUniformfv [ +GL |- program:GLuint location:GLint bufSize:GLsizei params:CPtr(GLfloat) -- ]
+		glGetnUniformiv [ +GL |- program:GLuint location:GLint bufSize:GLsizei params:CPtr(GLint) -- ]
+		glGetnUniformuiv [ +GL |- program:GLuint location:GLint bufSize:GLsizei params:CPtr(GLuint) -- ]
+		glReadnPixels [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei format:GLenum type:GLenum bufSize:GLsizei data_:Ptr -- ]
+		glTextureBarrier [ +GL |- ]
+
+		# Core 4.6
+		glSpecializeShader [ +GL |- shader:GLuint pEntryPoint:CStr numSpecializationConstants:GLuint pConstantIndex:CPtr(CConst(GLuint)) pConstantValue:CPtr(CConst(GLuint)) -- ]
+		glMultiDrawArraysIndirectCount [ +GL |- mode:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLintptr maxdrawcount:GLsizei stride:GLsizei -- ]
+		glMultiDrawElementsIndirectCount [ +GL |- mode:GLenum type:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLintptr maxdrawcount:GLsizei stride:GLsizei -- ]
+		glPolygonOffsetClamp [ +GL |- factor:GLfloat units:GLfloat clamp:GLfloat -- ]
+	}
+}

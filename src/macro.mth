@@ -71,23 +71,24 @@ def +Mirth.prim-type-macro! { MacroAction.Type  Macro.Prim Def.Macro register }
 def +Mirth.prim-word-macro! { MacroAction.Arrow Macro.Prim Def.Macro register }
 
 def +Mirth.init-macros! [ +Mirth |- ] {
-    "module"             -1 [ module-statement-error!  ] prim-decl-macro!
-    "import"             -1 [ import-statement-error!  ] prim-decl-macro!
-    "patch"              -1 [ elab-patch!              ] prim-decl-macro!
-    "alias"              -1 [ elab-alias!              ] prim-decl-macro!
-    "inline"             -1 [ elab-inline!             ] prim-decl-macro!
-    "def"                -1 [ elab-def!                ] prim-decl-macro!
-    "def-missing"        -1 [ elab-def-missing!        ] prim-decl-macro!
-    "def-type"           -1 [ elab-def-type!           ] prim-decl-macro!
-    "external"           -1 [ elab-external!           ] prim-decl-macro!
-    "buffer"             -1 [ elab-buffer!             ] prim-decl-macro!
-    "table"              -1 [ elab-table!              ] prim-decl-macro!
-    "field"              -1 [ elab-field!              ] prim-decl-macro!
-    "data"               -1 [ elab-data!               ] prim-decl-macro!
-    "struct"             -1 [ elab-struct!             ] prim-decl-macro!
-    "embed-str"          -1 [ elab-embed-str!          ] prim-decl-macro!
-    "max-mirth-revision" -1 [ elab-max-mirth-revision! ] prim-decl-macro!
-    "min-mirth-revision" -1 [ elab-min-mirth-revision! ] prim-decl-macro!
+    "module"               -1 [ module-statement-error!    ] prim-decl-macro!
+    "import"               -1 [ import-statement-error!    ] prim-decl-macro!
+    "patch"                -1 [ elab-patch!                ] prim-decl-macro!
+    "alias"                -1 [ elab-alias!                ] prim-decl-macro!
+    "inline"               -1 [ elab-inline!               ] prim-decl-macro!
+    "def"                  -1 [ elab-def!                  ] prim-decl-macro!
+    "def-missing"          -1 [ elab-def-missing!          ] prim-decl-macro!
+    "def-type"             -1 [ elab-def-type!             ] prim-decl-macro!
+    "external"             -1 [ elab-external!             ] prim-decl-macro!
+    "external-with-loader" -1 [ elab-external-with-loader! ] prim-decl-macro!
+    "buffer"               -1 [ elab-buffer!               ] prim-decl-macro!
+    "table"                -1 [ elab-table!                ] prim-decl-macro!
+    "field"                -1 [ elab-field!                ] prim-decl-macro!
+    "data"                 -1 [ elab-data!                 ] prim-decl-macro!
+    "struct"               -1 [ elab-struct!               ] prim-decl-macro!
+    "embed-str"            -1 [ elab-embed-str!            ] prim-decl-macro!
+    "max-mirth-revision"   -1 [ elab-max-mirth-revision!   ] prim-decl-macro!
+    "min-mirth-revision"   -1 [ elab-min-mirth-revision!   ] prim-decl-macro!
 
     "Self"  -1 [ elab-self-type!               ] prim-type-macro!
     "+Self" -1 [ elab-self-resource! dip:>Type ] prim-type-macro!

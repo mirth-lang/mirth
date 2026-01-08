@@ -7,6 +7,7 @@ DirName="$(basename "$PathName")"
 BaseName="$(basename "$1")"
 
 make
+echo "$DirName" "/" "$BaseName"
 case "$DirName" in
     test )
         case "$BaseName" in
@@ -29,13 +30,18 @@ case "$DirName" in
             *.mth )
                 ctarget="bin/${BaseName%.*}.c"
                 bintarget="bin/${BaseName%.*}"
-                makerules="$(cat Makefile | grep "$bintarget" | grep "$ctarget")"
+                makerules="$((cat Makefile | grep "$bintarget" | grep "$ctarget") || echo)"
                 if [ -n "$makerules" ] ; then
+                    echo "bin/mirth2 --debug \"$DirName/$BaseName\" -o \"$ctarget\""
                     bin/mirth2 --debug "$DirName/$BaseName" -o "$ctarget"
+                    echo "make \"$bintarget\""
                     make "$bintarget"
+                    echo $bintarget
                     "$bintarget"
                 else
+                    echo "bin/mirth2 -c \"$DirName/$BaseName\""
                     bin/mirth2 -c "$DirName/$BaseName"
+                    echo "No rule for \"$bintarget\""
                 fi
                 ;;
         esac

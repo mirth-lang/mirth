@@ -415,6 +415,68 @@ contexts:
         2: support.type.mirth
       pop: true
 
+  external_start:
+    - include: comments
+    - match: '\{'
+      scope: keyword.operator.mirth
+      set: external_body
+
+    - match: '((?:(?:\+?[A-Z]|[a-z])[^\s\"\.:\(\)\[\]\{\},]*\.)*)([^\s\"\.:\(\)\[\]\{\},]+)(?![^\s\":\(\)\[\]\{\},])'
+      captures:
+        1: support.constant.mirth
+        2: entity.name.function.mirth
+      set: external_after_name
+
+  external_body:
+    - include: comments
+    - include: strings
+
+    - match: '\}'
+      scope: keyword.operator.mirth
+      pop: true
+
+    - match: '((?:(?:\+?[A-Z]|[a-z])[^\s\"\.:\(\)\[\]\{\},]*\.)*)([^\s\"\.:\(\)\[\]\{\},]+)(?![^\s\":\(\)\[\]\{\},])'
+      captures:
+        1: support.constant.mirth
+        2: entity.name.function.mirth
+      push: external_after_name
+
+  external_after_name:
+    - match: '->(?![^\s\"\.:\(\)\[\]\{\},])'
+      set: external_after_arrow
+      scope: keyword.operator.mirth
+
+    - match: '\['
+      set: external_type
+      scope: keyword.operator.mirth
+
+  external_after_arrow:
+    - match: '([^\s\":\(\)\[\]\{\},]+)(?![^\s\":\(\)\[\]\{\},])'
+      scope: text.mirth
+      set: external_after_symbol
+
+  external_after_symbol:
+    - match: '\['
+      set: external_type
+      scope: keyword.operator.mirth
+
+  external_type:
+    - meta_scope: meta.function.mirth
+    - include: comments
+    - include: type_expr
+
+  external_with_loader_start:
+    - include: comments
+    - match: '[a-zA-Z_][a-zA-Z_0-9]*'
+      scope: text.mirth
+      set: external_with_loader_after_loader
+
+  external_with_loader_after_loader:
+    - include: comments
+    - match: '\{'
+      scope: keyword.operator.mirth
+      set: external_body
+
   decls:
     - match: 'inline(?![^\s\"\.:\(\)\[\]\{\},])'
       scope: keyword.control.inline.mirth
@@ -434,11 +496,17 @@ contexts:
       scope: keyword.control.table.mirth
       push: table_start
     - match: 'alias(?![^\s\"\.:\(\)\[\]\{\},])'
-      scope: keyword.control.struct.mirth
+      scope: keyword.control.alias.mirth
       push: alias_start
     - match: 'def-type(?![^\s\"\.:\(\)\[\]\{\},])'
-      scope: keyword.control.struct.mirth
+      scope: keyword.control.def-type.mirth
       push: deftype_start
+    - match: 'external(?![^\s\"\.:\(\)\[\]\{\},])'
+      scope: keyword.control.external.mirth
+      push: external_start
+    - match: 'external-with-loader(?![^\s\"\.:\(\)\[\]\{\},])'
+      scope: keyword.control.external.mirth
+      push: external_with_loader_start
 
   main_curly:
     - match: '\}'

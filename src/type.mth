@@ -361,7 +361,7 @@ data Type {
             { Prim -> ctype? }
             { Data -> ctype? }
             { Arrow -> drop "FNPTR" CType.FnPtr Some }
-            { App -> ctype? bind(over ctype1?) nip }
+            { App -> ctype? bind(over ctype1?) or?(dup ctype?) nip }
             { _ -> drop None }
         }
     }
