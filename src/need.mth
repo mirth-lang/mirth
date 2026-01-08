@@ -11,6 +11,7 @@ import mirth.word
 import mirth.label
 import mirth.data
 import mirth.match
+import mirth.external
 
 ########
 # NEED #
@@ -22,13 +23,15 @@ data Need {
     TagWord [ Tag ]
     TagPattern [ Tag ]
     Label [ Label ]
+    External [ External ]
     --
     def >Nat [ +Mirth |- Need -- Nat ] {
-        { Word       -> index 5u *      }
-        { Block      -> index 5u * 1u + }
-        { TagWord    -> index 5u * 2u + }
-        { TagPattern -> index 5u * 3u + }
-        { Label      -> index 5u * 4u + }
+        { Word       -> index 6u *      }
+        { Block      -> index 6u * 1u + }
+        { TagWord    -> index 6u * 2u + }
+        { TagPattern -> index 6u * 3u + }
+        { Label      -> index 6u * 4u + }
+        { External   -> index 6u * 5u + }
     }
 }
 
@@ -43,12 +46,13 @@ struct +Needs {
     def New [ +Needs ] { List.Nil >stack +Set.Empty >+set +Needs }
     def rdrop [ +Needs -- ] { /+Needs +set> rdrop stack> drop }
 
-    def Need.needed?     [ +Mirth +Needs |- Need  -- Bool ] { >Nat +set:member? }
-    def Word.needed?     [ +Mirth +Needs |- Word  -- Bool ] { Need.Word needed? }
-    def Block.needed?    [ +Mirth +Needs |- Block -- Bool ] { Need.Block needed? }
-    def Tag.word-needed? [ +Mirth +Needs |- Tag   -- Bool ] { Need.TagWord needed? }
-    def Tag.pat-needed?  [ +Mirth +Needs |- Tag   -- Bool ] { Need.TagPattern needed? }
-    def Label.needed?    [ +Mirth +Needs |- Label -- Bool ] { Need.Label needed? }
+    def Need.needed?     [ +Mirth +Needs |- Need     -- Bool ] { >Nat +set:member? }
+    def Word.needed?     [ +Mirth +Needs |- Word     -- Bool ] { Need.Word needed? }
+    def Block.needed?    [ +Mirth +Needs |- Block    -- Bool ] { Need.Block needed? }
+    def Tag.word-needed? [ +Mirth +Needs |- Tag      -- Bool ] { Need.TagWord needed? }
+    def Tag.pat-needed?  [ +Mirth +Needs |- Tag      -- Bool ] { Need.TagPattern needed? }
+    def Label.needed?    [ +Mirth +Needs |- Label    -- Bool ] { Need.Label needed? }
+    def External.needed? [ +Mirth +Needs |- External -- Bool ] { Need.External needed? }
 
     def need! [ +Mirth +Needs |- Need -- ] {
         dup needed? if(
@@ -56,11 +60,12 @@ struct +Needs {
             dup >Nat +set:insert! stack:List.Cons
         )
     }
-    def need-word!  [ +Mirth +Needs |- Word -- ] { Need.Word need! }
-    def need-block! [ +Mirth +Needs |- Block -- ] { Need.Block need! }
+    def need-word!     [ +Mirth +Needs |- Word -- ] { Need.Word need! }
+    def need-block!    [ +Mirth +Needs |- Block -- ] { Need.Block need! }
     def need-tag-word! [ +Mirth +Needs |- Tag -- ] { Need.TagWord need! }
     def need-tag-pat!  [ +Mirth +Needs |- Tag -- ] { Need.TagPattern need! }
     def need-label!    [ +Mirth +Needs |- Label -- ] { Need.Label need! }
+    def need-external! [ +Mirth +Needs |- External -- ] { Need.External need! }
 
     def determine-arrow-needs! [ +Mirth +Needs |- Arrow -- ] {
         run-arrow! determine-transitive-needs!
@@ -75,6 +80,7 @@ struct +Needs {
         { TagWord -> drop }
         { TagPattern -> drop }
         { Label -> drop }
+        { External -> drop }
     }
 
     def run-args!  [ +Mirth +Needs |- List(Arg) -- ] { for(run-arg!) }
@@ -87,7 +93,7 @@ struct +Needs {
     def run-op! [ +Mirth +Needs |- List(Arg) Op -- ] {
         { Push -> drop2 }
         { Word -> dup rdip:prefer-inline? if(run-word!, need-word!) push-args! }
-        { External -> drop push-args! }
+        { External -> need-external! push-args! }
         { Buffer -> drop push-args! }
         { Field -> drop push-args! }
         { Tag -> need-tag-word! push-args! }

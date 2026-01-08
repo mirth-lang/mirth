@@ -29,7 +29,7 @@ def main {
 	glViewport
 
 	until(
-		glfwWindowShouldClose GL_TRUE ==,
+		glfwWindowShouldClose GLFW_TRUE ==,
 
 		0.2 >F32 >red 0.8 >F32 >green 0.4 >F32 >blue 1.0 >F32 >alpha glClearColor
 		GL_COLOR_BUFFER_BIT >mask glClear

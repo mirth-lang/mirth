@@ -437,87 +437,86 @@ def c99-external-sig-params [ +Mirth |- External -- Str ] {
 }
 
 def c99-external-def! [ +Mirth +C99 |- External -- ] {
-    >ext
-    @ext ctype >cty
-    @ext c99-external-out-ctype? >outty
+    \ext
+    @ext +needs:needed? then(
+        @ext ctype \cty
+        @ext c99-external-out-ctype? \outty
 
-    @ext loader else(
-        # statically linked
-        "extern " put
-        @ext c99-external-sig-return put " " put
-        @ext symbol put
-        @ext c99-external-sig-params put ";" put line
-    )
+        @ext loader else(
+            # statically linked
+            "extern " put
+            @ext c99-external-sig-return put " " put
+            @ext symbol put
+            @ext c99-external-sig-params put ";" put line
+        )
 
-    @ext c99-api c99-smart-def! (
-        @ext loader then?(\loader
-            # dynamically linked
+        @ext c99-api c99-smart-def! (
+            @ext loader then?(\loader
+                # dynamically linked
+                c99-line(
+                    "static " put
+                    @ext c99-external-sig-return put " " put
+                    "(*" put @ext symbol put ")" put
+                    @ext c99-external-sig-params put ";" put
+                )
+                c99-line("if (!" put @ext symbol put ") {" put)
+                c99-nest(
+                    c99-line(
+                        @ext symbol put " = (" put
+                        @ext c99-external-sig-return put "(*)" put
+                        @ext c99-external-sig-params put ")(" put
+                        @loader put "(" put @ext symbol put-cstr "));" put
+                    )
+                    c99-line("EXPECT(" put @ext symbol put ", \"Failed to load symbol: \" "put @ext symbol put-cstr ");" put)
+                )
+                c99-line("}" put)
+            )
+
+
+            @cty dom parts
+            @ext type dom parts reverse \dom-parts
+            dup len \arg-index
+            reverse-for(
+                @dom-parts:uncons unwrap("external unexpected domain" fatal-error!)
+                pop-stack-part! dup ctype to-ctype-expr >expr
+                dup ctype phantom? if(
+                    expr> drop,
+                    c99-line(
+                        dup ctype cname put
+                        " " put
+                        dup c99-arg-name put
+                        " = (" put
+                        dup ctype cname put
+                        ")(" put
+                        expr> put
+                        ");" put
+                    )
+                )
+                drop
+                @arg-index:pred
+            )
+
             c99-line(
-                "static " put
-                @ext c99-external-sig-return put " " put
-                "(*" put @ext symbol put ")" put
-                @ext c99-external-sig-params put ";" put
-            )
-            c99-line("if (!" put @ext symbol put ") {" put)
-            c99-nest(
-                c99-line(
-                    @ext symbol put " = (" put
-                    @ext c99-external-sig-return put "(*)" put
-                    @ext c99-external-sig-params put ")(" put
-                    @loader put "(" put @ext symbol put-cstr "));" put
+                @outty for(ctype cname put " Y = " put)
+                @ext symbol put "(" put
+
+                1u !arg-index
+                @cty dom parts filter-some(
+                    dup ctype phantom? if(drop None, c99-arg-name Some)
+                    @arg-index:1+
                 )
-                c99-line("EXPECT(" put @ext symbol put ", \"Failed to load symbol: \" "put @ext symbol put-cstr ");" put)
+                for(put, ", " put)
+                ");" put
             )
-            c99-line("}" put)
-        )
 
-
-        @cty dom parts
-        @ext type dom parts reverse \dom-parts
-        dup len >arg-index
-        reverse-for(
-            @dom-parts:uncons unwrap("external unexpected domain" fatal-error!)
-            pop-stack-part! dup ctype to-ctype-expr >expr
-            dup ctype phantom? if(
-                expr> drop,
-                c99-line(
-                    dup ctype cname put
-                    " " put
-                    dup c99-arg-name put
-                    " = (" put
-                    dup ctype cname put
-                    ")(" put
-                    expr> put
-                    ");" put
-                )
+            @ext type cod parts \cod-parts
+            @cty cod parts for(
+                dup ctype phantom? if(drop "0", label? if?(name mangled, "Y"))
+                @cod-parts:uncons unwrap("external unexpected codomain" fatal-error!)
+                push-stack-part-name!
             )
-            drop
-            @arg-index:pred
-        )
-
-        c99-line(
-            @outty for(ctype cname put " Y = " put)
-            @ext symbol put "(" put
-
-            1u !arg-index
-            @cty dom parts filter-some(
-                dup ctype phantom? if(drop None, c99-arg-name Some)
-                @arg-index:1+
-            )
-            for(put, ", " put)
-            ");" put
-        )
-
-        @ext type cod parts \cod-parts
-        @cty cod parts for(
-            dup ctype phantom? if(drop "0", label? if?(name mangled, "Y"))
-            @cod-parts:uncons unwrap("external unexpected codomain" fatal-error!)
-            push-stack-part-name!
         )
     )
-
-    arg-index> drop
-    ext> cty> outty> drop3
 }
 
 def CTypeStackPart.c99-arg-name [ +Mirth +C99 |- arg-index:Nat CTypeStackPart -- arg-index:Nat Str ] {

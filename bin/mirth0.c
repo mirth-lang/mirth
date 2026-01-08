@@ -5130,6 +5130,7 @@ enum mirth_need_Need_tag {
 	mirth_need_Need_TagWord = 0x2,
 	mirth_need_Need_TagPattern = 0x3,
 	mirth_need_Need_Label = 0x4,
+	mirth_need_Need_External = 0x5,
 };
 union mirth_need_Need_ptr {
 	REFS* refs;
@@ -5139,6 +5140,7 @@ union mirth_need_Need_ptr {
 	struct mirth_need_Need_TagWord *TagWord;
 	struct mirth_need_Need_TagPattern *TagPattern;
 	struct mirth_need_Need_Label *Label;
+	struct mirth_need_Need_External *External;
 };
 struct mirth_need_Need {
 	enum mirth_need_Need_tag tag;
@@ -11214,6 +11216,10 @@ struct mirth_need_Need_Label {
 	REFS refs;
 	uint64_t mLabel;
 };
+struct mirth_need_Need_External {
+	REFS refs;
+	uint64_t mExternal;
+};
 gen_peek_poke(mirth_need_Need,MKU_mirth_need_Need,VU_mirth_need_Need,u64s)
 void mirth_need_Need_trace_ (VAL v, int fd) {
 	write(fd, "<Need>", 6);
@@ -11235,6 +11241,9 @@ void mirth_need_Need_free (VAL v) {
 		} break;
 		case mirth_need_Need_Label: {
 			free(self.ptr.Label);
+		} break;
+		case mirth_need_Need_External: {
+			free(self.ptr.External);
 		} break;
 	}
 }
@@ -16326,6 +16335,22 @@ static uint64_t mtp_mirth_need_Need_Label (struct mirth_need_Need in_Need_1) {
 	}
 	return v3.mLabel;
 }
+static struct mirth_need_Need mtw_mirth_need_Need_External (uint64_t in_External_1) {
+	struct mirth_need_Need_External* v3 = calloc(1, sizeof *v3);
+	ASSERT(v3);
+	v3->refs = 1;
+	v3->mExternal = in_External_1;
+	struct mirth_need_Need v4 = { .tag=mirth_need_Need_External, .ptr.External=v3 };
+	return v4;
+}
+static uint64_t mtp_mirth_need_Need_External (struct mirth_need_Need in_Need_1) {
+	struct mirth_need_Need_External v3 = *in_Need_1.ptr.External;
+	if (!--(in_Need_1.ptr.External->refs)) {
+		free(in_Need_1.ptr.External);
+	} else {
+	}
+	return v3.mExternal;
+}
 static void mtw_mirth_need_zaNeeds_zaNeeds (struct std_list_List_1 in_List_1, ARR* in_zaSet_2, struct mirth_need_zaNeeds* *out_zaNeeds_3) {
 	struct mirth_need_zaNeeds* v4 = calloc(1, sizeof *v4);
 	ASSERT(v4);
@@ -18386,12 +18411,14 @@ static bool mw_mirth_arrow_Block_neededzy (struct mirth_mirth_zaMirth* in_zaMirt
 static bool mw_mirth_data_Tag_wordzeneededzy (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Tag_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static bool mw_mirth_data_Tag_patzeneededzy (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Tag_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static bool mw_mirth_label_Label_neededzy (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Label_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
+static bool mw_mirth_external_External_neededzy (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_External_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, struct mirth_need_Need in_Need_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzewordzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Word_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzeblockzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Block_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzetagzewordzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Tag_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzetagzepatzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Tag_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_needzelabelzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Label_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
+static void mw_mirth_need_zaNeeds_needzeexternalzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_External_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_determinezearrowzeneedszx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, struct mirth_arrow_Arrow* in_Arrow_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
 static void mw_mirth_need_zaNeeds_determinezetransitivezeneedszx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, struct mirth_mirth_zaMirth* *out_zaMirth_3, struct mirth_need_zaNeeds* *out_zaNeeds_4);
 static void mw_mirth_need_zaNeeds_runzeneedzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, struct mirth_need_Need in_Need_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5);
@@ -82258,7 +82285,7 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 		case mirth_need_Need_Word: {
 			uint64_t v7 = mtp_mirth_need_Need_Word(in_Need_2);
 			uint64_t v8 = v7;
-			INT v9 = WRAP_I63(5LL);
+			INT v9 = WRAP_I63(6LL);
 			INT v10 = u64_to_int(v8);
 			INT v11 = v10;
 			INT v12 = v11;
@@ -82271,7 +82298,7 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 		case mirth_need_Need_Block: {
 			uint64_t v16 = mtp_mirth_need_Need_Block(in_Need_2);
 			uint64_t v17 = v16;
-			INT v18 = WRAP_I63(5LL);
+			INT v18 = WRAP_I63(6LL);
 			INT v19 = u64_to_int(v17);
 			INT v20 = v19;
 			INT v21 = v20;
@@ -82289,7 +82316,7 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 		case mirth_need_Need_TagWord: {
 			uint64_t v30 = mtp_mirth_need_Need_TagWord(in_Need_2);
 			uint64_t v31 = v30;
-			INT v32 = WRAP_I63(5LL);
+			INT v32 = WRAP_I63(6LL);
 			INT v33 = u64_to_int(v31);
 			INT v34 = v33;
 			INT v35 = v34;
@@ -82307,7 +82334,7 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 		case mirth_need_Need_TagPattern: {
 			uint64_t v44 = mtp_mirth_need_Need_TagPattern(in_Need_2);
 			uint64_t v45 = v44;
-			INT v46 = WRAP_I63(5LL);
+			INT v46 = WRAP_I63(6LL);
 			INT v47 = u64_to_int(v45);
 			INT v48 = v47;
 			INT v49 = v48;
@@ -82325,7 +82352,7 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 		case mirth_need_Need_Label: {
 			uint64_t v58 = mtp_mirth_need_Need_Label(in_Need_2);
 			uint64_t v59 = v58;
-			INT v60 = WRAP_I63(5LL);
+			INT v60 = WRAP_I63(6LL);
 			INT v61 = u64_to_int(v59);
 			INT v62 = v61;
 			INT v63 = v62;
@@ -82338,6 +82365,24 @@ static INT mw_mirth_need_Need_zgNat (struct mirth_mirth_zaMirth* in_zaMirth_1, s
 			INT v70 = int_add(v68, v69);
 			INT v71 = v70;
 			branch_Nat_6 = v71;
+			branch_zaMirth_5 = in_zaMirth_1;
+		} break;
+		case mirth_need_Need_External: {
+			uint64_t v72 = mtp_mirth_need_Need_External(in_Need_2);
+			uint64_t v73 = v72;
+			INT v74 = WRAP_I63(6LL);
+			INT v75 = u64_to_int(v73);
+			INT v76 = v75;
+			INT v77 = v76;
+			INT v78 = v74;
+			INT v79 = int_mul(v77, v78);
+			INT v80 = v79;
+			INT v81 = WRAP_I63(5LL);
+			INT v82 = v80;
+			INT v83 = v81;
+			INT v84 = int_add(v82, v83);
+			INT v85 = v84;
+			branch_Nat_6 = v85;
 			branch_zaMirth_5 = in_zaMirth_1;
 		} break;
 		default: {
@@ -82418,6 +82463,15 @@ static bool mw_mirth_label_Label_neededzy (struct mirth_mirth_zaMirth* in_zaMirt
 	*out_zaMirth_4 = v8;
 	return v10;
 }
+static bool mw_mirth_external_External_neededzy (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_External_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5) {
+	struct mirth_need_Need v7 = mtw_mirth_need_Need_External(in_External_3);
+	struct mirth_mirth_zaMirth* v8;
+	struct mirth_need_zaNeeds* v9;
+	bool v10 = mw_mirth_need_Need_neededzy(in_zaMirth_1, in_zaNeeds_2, v7, &v8, &v9);
+	*out_zaNeeds_5 = v9;
+	*out_zaMirth_4 = v8;
+	return v10;
+}
 static void mw_mirth_need_zaNeeds_needzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, struct mirth_need_Need in_Need_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5) {
 	incref(MK_mirth_need_Need(in_Need_3));
 	struct mirth_mirth_zaMirth* v6;
@@ -82483,6 +82537,14 @@ static void mw_mirth_need_zaNeeds_needzetagzepatzx (struct mirth_mirth_zaMirth* 
 }
 static void mw_mirth_need_zaNeeds_needzelabelzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_Label_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5) {
 	struct mirth_need_Need v6 = mtw_mirth_need_Need_Label(in_Label_3);
+	struct mirth_mirth_zaMirth* v7;
+	struct mirth_need_zaNeeds* v8;
+	mw_mirth_need_zaNeeds_needzx(in_zaMirth_1, in_zaNeeds_2, v6, &v7, &v8);
+	*out_zaNeeds_5 = v8;
+	*out_zaMirth_4 = v7;
+}
+static void mw_mirth_need_zaNeeds_needzeexternalzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_need_zaNeeds* in_zaNeeds_2, uint64_t in_External_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_need_zaNeeds* *out_zaNeeds_5) {
+	struct mirth_need_Need v6 = mtw_mirth_need_Need_External(in_External_3);
 	struct mirth_mirth_zaMirth* v7;
 	struct mirth_need_zaNeeds* v8;
 	mw_mirth_need_zaNeeds_needzx(in_zaMirth_1, in_zaNeeds_2, v6, &v7, &v8);
@@ -82580,6 +82642,11 @@ static void mw_mirth_need_zaNeeds_runzeneedzx (struct mirth_mirth_zaMirth* in_za
 		} break;
 		case mirth_need_Need_Label: {
 			uint64_t v16 = mtp_mirth_need_Need_Label(in_Need_3);
+			branch_zaNeeds_7 = in_zaNeeds_2;
+			branch_zaMirth_6 = in_zaMirth_1;
+		} break;
+		case mirth_need_Need_External: {
+			uint64_t v17 = mtp_mirth_need_Need_External(in_Need_3);
 			branch_zaNeeds_7 = in_zaNeeds_2;
 			branch_zaMirth_6 = in_zaMirth_1;
 		} break;
@@ -82777,165 +82844,168 @@ static void mw_mirth_need_zaNeeds_runzeopzx (struct mirth_mirth_zaMirth* in_zaMi
 			uint64_t v22 = mtp_mirth_arrow_Op_External(in_Op_4);
 			struct mirth_mirth_zaMirth* v23;
 			struct mirth_need_zaNeeds* v24;
-			mw_mirth_need_zaNeeds_pushzeargszx(in_zaMirth_1, in_zaNeeds_2, in_List_3, &v23, &v24);
-			branch_zaNeeds_8 = v24;
-			branch_zaMirth_7 = v23;
+			mw_mirth_need_zaNeeds_needzeexternalzx(in_zaMirth_1, in_zaNeeds_2, v22, &v23, &v24);
+			struct mirth_mirth_zaMirth* v25;
+			struct mirth_need_zaNeeds* v26;
+			mw_mirth_need_zaNeeds_pushzeargszx(v23, v24, in_List_3, &v25, &v26);
+			branch_zaNeeds_8 = v26;
+			branch_zaMirth_7 = v25;
 		} break;
 		case mirth_arrow_Op_Buffer: {
-			uint64_t v25 = mtp_mirth_arrow_Op_Buffer(in_Op_4);
-			struct mirth_mirth_zaMirth* v26;
-			struct mirth_need_zaNeeds* v27;
-			mw_mirth_need_zaNeeds_pushzeargszx(in_zaMirth_1, in_zaNeeds_2, in_List_3, &v26, &v27);
-			branch_zaNeeds_8 = v27;
-			branch_zaMirth_7 = v26;
+			uint64_t v27 = mtp_mirth_arrow_Op_Buffer(in_Op_4);
+			struct mirth_mirth_zaMirth* v28;
+			struct mirth_need_zaNeeds* v29;
+			mw_mirth_need_zaNeeds_pushzeargszx(in_zaMirth_1, in_zaNeeds_2, in_List_3, &v28, &v29);
+			branch_zaNeeds_8 = v29;
+			branch_zaMirth_7 = v28;
 		} break;
 		case mirth_arrow_Op_Field: {
-			uint64_t v28 = mtp_mirth_arrow_Op_Field(in_Op_4);
-			struct mirth_mirth_zaMirth* v29;
-			struct mirth_need_zaNeeds* v30;
-			mw_mirth_need_zaNeeds_pushzeargszx(in_zaMirth_1, in_zaNeeds_2, in_List_3, &v29, &v30);
-			branch_zaNeeds_8 = v30;
-			branch_zaMirth_7 = v29;
+			uint64_t v30 = mtp_mirth_arrow_Op_Field(in_Op_4);
+			struct mirth_mirth_zaMirth* v31;
+			struct mirth_need_zaNeeds* v32;
+			mw_mirth_need_zaNeeds_pushzeargszx(in_zaMirth_1, in_zaNeeds_2, in_List_3, &v31, &v32);
+			branch_zaNeeds_8 = v32;
+			branch_zaMirth_7 = v31;
 		} break;
 		case mirth_arrow_Op_Tag: {
-			uint64_t v31 = mtp_mirth_arrow_Op_Tag(in_Op_4);
-			struct mirth_mirth_zaMirth* v32;
-			struct mirth_need_zaNeeds* v33;
-			mw_mirth_need_zaNeeds_needzetagzewordzx(in_zaMirth_1, in_zaNeeds_2, v31, &v32, &v33);
+			uint64_t v33 = mtp_mirth_arrow_Op_Tag(in_Op_4);
 			struct mirth_mirth_zaMirth* v34;
 			struct mirth_need_zaNeeds* v35;
-			mw_mirth_need_zaNeeds_pushzeargszx(v32, v33, in_List_3, &v34, &v35);
-			branch_zaNeeds_8 = v35;
-			branch_zaMirth_7 = v34;
+			mw_mirth_need_zaNeeds_needzetagzewordzx(in_zaMirth_1, in_zaNeeds_2, v33, &v34, &v35);
+			struct mirth_mirth_zaMirth* v36;
+			struct mirth_need_zaNeeds* v37;
+			mw_mirth_need_zaNeeds_pushzeargszx(v34, v35, in_List_3, &v36, &v37);
+			branch_zaNeeds_8 = v37;
+			branch_zaMirth_7 = v36;
 		} break;
 		case mirth_arrow_Op_Prim: {
-			enum mirth_prim_Prim v36 = mtp_mirth_arrow_Op_Prim(in_Op_4);
-			struct mirth_mirth_zaMirth* v37;
-			struct mirth_need_zaNeeds* v38;
-			mw_mirth_need_zaNeeds_runzeprimzx(in_zaMirth_1, in_zaNeeds_2, in_List_3, v36, &v37, &v38);
-			branch_zaNeeds_8 = v38;
-			branch_zaMirth_7 = v37;
+			enum mirth_prim_Prim v38 = mtp_mirth_arrow_Op_Prim(in_Op_4);
+			struct mirth_mirth_zaMirth* v39;
+			struct mirth_need_zaNeeds* v40;
+			mw_mirth_need_zaNeeds_runzeprimzx(in_zaMirth_1, in_zaNeeds_2, in_List_3, v38, &v39, &v40);
+			branch_zaNeeds_8 = v40;
+			branch_zaMirth_7 = v39;
 		} break;
 		case mirth_arrow_Op_Match: {
-			struct mirth_match_Match* v39 = mtp_mirth_arrow_Op_Match(in_Op_4);
+			struct mirth_match_Match* v41 = mtp_mirth_arrow_Op_Match(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v40;
-			struct mirth_need_zaNeeds* v41;
-			mw_mirth_need_zaNeeds_runzematchzx(in_zaMirth_1, in_zaNeeds_2, v39, &v40, &v41);
-			branch_zaNeeds_8 = v41;
-			branch_zaMirth_7 = v40;
+			struct mirth_mirth_zaMirth* v42;
+			struct mirth_need_zaNeeds* v43;
+			mw_mirth_need_zaNeeds_runzematchzx(in_zaMirth_1, in_zaNeeds_2, v41, &v42, &v43);
+			branch_zaNeeds_8 = v43;
+			branch_zaMirth_7 = v42;
 		} break;
 		case mirth_arrow_Op_Lambda: {
-			struct mirth_arrow_Lambda* v42 = mtp_mirth_arrow_Op_Lambda(in_Op_4);
+			struct mirth_arrow_Lambda* v44 = mtp_mirth_arrow_Op_Lambda(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v43;
-			struct mirth_need_zaNeeds* v44;
-			mw_mirth_need_zaNeeds_runzelambdazx(in_zaMirth_1, in_zaNeeds_2, v42, &v43, &v44);
-			branch_zaNeeds_8 = v44;
-			branch_zaMirth_7 = v43;
+			struct mirth_mirth_zaMirth* v45;
+			struct mirth_need_zaNeeds* v46;
+			mw_mirth_need_zaNeeds_runzelambdazx(in_zaMirth_1, in_zaNeeds_2, v44, &v45, &v46);
+			branch_zaNeeds_8 = v46;
+			branch_zaMirth_7 = v45;
 		} break;
 		case mirth_arrow_Op_Var: {
-			uint64_t v45 = mtp_mirth_arrow_Op_Var(in_Op_4);
+			uint64_t v47 = mtp_mirth_arrow_Op_Var(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
 			branch_zaNeeds_8 = in_zaNeeds_2;
 			branch_zaMirth_7 = in_zaMirth_1;
 		} break;
 		case mirth_arrow_Op_BlockPush: {
-			uint64_t v46 = mtp_mirth_arrow_Op_BlockPush(in_Op_4);
+			uint64_t v48 = mtp_mirth_arrow_Op_BlockPush(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v47;
-			struct mirth_need_zaNeeds* v48;
-			mw_mirth_need_zaNeeds_pushzeblockzx(in_zaMirth_1, in_zaNeeds_2, v46, &v47, &v48);
-			branch_zaNeeds_8 = v48;
-			branch_zaMirth_7 = v47;
+			struct mirth_mirth_zaMirth* v49;
+			struct mirth_need_zaNeeds* v50;
+			mw_mirth_need_zaNeeds_pushzeblockzx(in_zaMirth_1, in_zaNeeds_2, v48, &v49, &v50);
+			branch_zaNeeds_8 = v50;
+			branch_zaMirth_7 = v49;
 		} break;
 		case mirth_arrow_Op_BlockRun: {
-			uint64_t v49 = mtp_mirth_arrow_Op_BlockRun(in_Op_4);
+			uint64_t v51 = mtp_mirth_arrow_Op_BlockRun(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v50;
-			struct mirth_need_zaNeeds* v51;
-			mw_mirth_need_zaNeeds_runzeblockzx(in_zaMirth_1, in_zaNeeds_2, v49, &v50, &v51);
-			branch_zaNeeds_8 = v51;
-			branch_zaMirth_7 = v50;
+			struct mirth_mirth_zaMirth* v52;
+			struct mirth_need_zaNeeds* v53;
+			mw_mirth_need_zaNeeds_runzeblockzx(in_zaMirth_1, in_zaNeeds_2, v51, &v52, &v53);
+			branch_zaNeeds_8 = v53;
+			branch_zaMirth_7 = v52;
 		} break;
 		case mirth_arrow_Op_LabelPush: {
-			uint64_t v52 = mtp_mirth_arrow_Op_LabelPush(in_Op_4);
+			uint64_t v54 = mtp_mirth_arrow_Op_LabelPush(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v53;
-			struct mirth_need_zaNeeds* v54;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v52, &v53, &v54);
-			branch_zaNeeds_8 = v54;
-			branch_zaMirth_7 = v53;
+			struct mirth_mirth_zaMirth* v55;
+			struct mirth_need_zaNeeds* v56;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v54, &v55, &v56);
+			branch_zaNeeds_8 = v56;
+			branch_zaMirth_7 = v55;
 		} break;
 		case mirth_arrow_Op_LabelPop: {
-			uint64_t v55 = mtp_mirth_arrow_Op_LabelPop(in_Op_4);
+			uint64_t v57 = mtp_mirth_arrow_Op_LabelPop(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v56;
-			struct mirth_need_zaNeeds* v57;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v55, &v56, &v57);
-			branch_zaNeeds_8 = v57;
-			branch_zaMirth_7 = v56;
+			struct mirth_mirth_zaMirth* v58;
+			struct mirth_need_zaNeeds* v59;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v57, &v58, &v59);
+			branch_zaNeeds_8 = v59;
+			branch_zaMirth_7 = v58;
 		} break;
 		case mirth_arrow_Op_LabelPushR: {
-			uint64_t v58 = mtp_mirth_arrow_Op_LabelPushR(in_Op_4);
+			uint64_t v60 = mtp_mirth_arrow_Op_LabelPushR(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v59;
-			struct mirth_need_zaNeeds* v60;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v58, &v59, &v60);
-			branch_zaNeeds_8 = v60;
-			branch_zaMirth_7 = v59;
+			struct mirth_mirth_zaMirth* v61;
+			struct mirth_need_zaNeeds* v62;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v60, &v61, &v62);
+			branch_zaNeeds_8 = v62;
+			branch_zaMirth_7 = v61;
 		} break;
 		case mirth_arrow_Op_LabelPopR: {
-			uint64_t v61 = mtp_mirth_arrow_Op_LabelPopR(in_Op_4);
+			uint64_t v63 = mtp_mirth_arrow_Op_LabelPopR(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			struct mirth_mirth_zaMirth* v62;
-			struct mirth_need_zaNeeds* v63;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v61, &v62, &v63);
-			branch_zaNeeds_8 = v63;
-			branch_zaMirth_7 = v62;
+			struct mirth_mirth_zaMirth* v64;
+			struct mirth_need_zaNeeds* v65;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v63, &v64, &v65);
+			branch_zaNeeds_8 = v65;
+			branch_zaMirth_7 = v64;
 		} break;
 		case mirth_arrow_Op_DataGetEnumValue: {
-			uint64_t v64 = mtp_mirth_arrow_Op_DataGetEnumValue(in_Op_4);
+			uint64_t v66 = mtp_mirth_arrow_Op_DataGetEnumValue(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
 			branch_zaNeeds_8 = in_zaNeeds_2;
 			branch_zaMirth_7 = in_zaMirth_1;
 		} break;
 		case mirth_arrow_Op_DataFromEnumValue: {
-			uint64_t v65 = mtp_mirth_arrow_Op_DataFromEnumValue(in_Op_4);
+			uint64_t v67 = mtp_mirth_arrow_Op_DataFromEnumValue(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
 			branch_zaNeeds_8 = in_zaNeeds_2;
 			branch_zaMirth_7 = in_zaMirth_1;
 		} break;
 		case mirth_arrow_Op_DataGetLabel: {
-			struct mirth_data_TagField* v66 = mtp_mirth_arrow_Op_DataGetLabel(in_Op_4);
+			struct mirth_data_TagField* v68 = mtp_mirth_arrow_Op_DataGetLabel(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			uint64_t v67 = v66->mlabel;
-			decref(MK_mirth_data_TagField(v66));
-			struct mirth_mirth_zaMirth* v68;
-			struct mirth_need_zaNeeds* v69;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v67, &v68, &v69);
-			branch_zaNeeds_8 = v69;
-			branch_zaMirth_7 = v68;
+			uint64_t v69 = v68->mlabel;
+			decref(MK_mirth_data_TagField(v68));
+			struct mirth_mirth_zaMirth* v70;
+			struct mirth_need_zaNeeds* v71;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v69, &v70, &v71);
+			branch_zaNeeds_8 = v71;
+			branch_zaMirth_7 = v70;
 		} break;
 		case mirth_arrow_Op_DataSetLabel: {
-			struct mirth_data_TagField* v70 = mtp_mirth_arrow_Op_DataSetLabel(in_Op_4);
+			struct mirth_data_TagField* v72 = mtp_mirth_arrow_Op_DataSetLabel(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
-			uint64_t v71 = v70->mlabel;
-			decref(MK_mirth_data_TagField(v70));
-			struct mirth_mirth_zaMirth* v72;
-			struct mirth_need_zaNeeds* v73;
-			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v71, &v72, &v73);
-			branch_zaNeeds_8 = v73;
-			branch_zaMirth_7 = v72;
+			uint64_t v73 = v72->mlabel;
+			decref(MK_mirth_data_TagField(v72));
+			struct mirth_mirth_zaMirth* v74;
+			struct mirth_need_zaNeeds* v75;
+			mw_mirth_need_zaNeeds_needzelabelzx(in_zaMirth_1, in_zaNeeds_2, v73, &v74, &v75);
+			branch_zaNeeds_8 = v75;
+			branch_zaMirth_7 = v74;
 		} break;
 		case mirth_arrow_Op_TableToIndex: {
-			uint64_t v74 = mtp_mirth_arrow_Op_TableToIndex(in_Op_4);
+			uint64_t v76 = mtp_mirth_arrow_Op_TableToIndex(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
 			branch_zaNeeds_8 = in_zaNeeds_2;
 			branch_zaMirth_7 = in_zaMirth_1;
 		} break;
 		case mirth_arrow_Op_TableFromIndex: {
-			uint64_t v75 = mtp_mirth_arrow_Op_TableFromIndex(in_Op_4);
+			uint64_t v77 = mtp_mirth_arrow_Op_TableFromIndex(in_Op_4);
 			decref(MK_std_list_List_1(in_List_3));
 			branch_zaNeeds_8 = in_zaNeeds_2;
 			branch_zaMirth_7 = in_zaMirth_1;
@@ -88611,917 +88681,934 @@ static STR* mw_mirth_c99_c99zeexternalzesigzeparams (struct mirth_mirth_zaMirth*
 	return v73;
 }
 static void mw_mirth_c99_c99zeexternalzedefzx (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_c99_zaC99* in_zaC99_2, uint64_t in_External_3, struct mirth_mirth_zaMirth* *out_zaMirth_4, struct mirth_c99_zaC99* *out_zaC99_5) {
-	struct mirth_mirth_zaMirth* v6;
-	struct mirth_type_CTypeArrow* v7 = mw_mirth_external_External_ctype(in_zaMirth_1, in_External_3, &v6);
-	struct mirth_mirth_zaMirth* v8;
-	struct std_maybe_Maybe_1 v9 = mw_mirth_c99_c99zeexternalzeoutzectypezy(v6, in_External_3, &v8);
-	struct mirth_mirth_zaMirth* v10;
-	struct std_maybe_Maybe_1 v11 = mw_mirth_external_External_loader(v8, in_External_3, &v10);
-	int64_t v12 = (v11).tag;
-	decref(MK_std_maybe_Maybe_1(v11));
-	INT v13 = WRAP_I63(0LL);
-	INT v14 = v13;
-	INT v15 = i64_to_int(v12);
-	bool v16 = int_eq(v15, v14);
-	bool v17 = !v16;
-	uint64_t branch_External_18;
-	struct mirth_c99_zaC99* branch_zaC99_19;
-	struct mirth_mirth_zaMirth* branch_zaMirth_20;
-	if (v17) {
-		branch_zaMirth_20 = v10;
-		branch_zaC99_19 = in_zaC99_2;
-		branch_External_18 = in_External_3;
-	} else {
-		STR* v21;
-		STRLIT(v21, "extern ", 7);
-		struct mirth_mirth_zaMirth* v22;
-		struct mirth_c99_zaC99* v23;
-		mw_mirth_c99_zaC99_put(v10, in_zaC99_2, v21, &v22, &v23);
-		struct mirth_mirth_zaMirth* v24;
-		STR* v25 = mw_mirth_c99_c99zeexternalzesigzereturn(v22, in_External_3, &v24);
-		struct mirth_mirth_zaMirth* v26;
-		struct mirth_c99_zaC99* v27;
-		mw_mirth_c99_zaC99_put(v24, v23, v25, &v26, &v27);
-		STR* v28;
-		STRLIT(v28, " ", 1);
-		struct mirth_mirth_zaMirth* v29;
-		struct mirth_c99_zaC99* v30;
-		mw_mirth_c99_zaC99_put(v26, v27, v28, &v29, &v30);
-		struct mirth_mirth_zaMirth* v31;
-		STR* v32 = mw_mirth_external_External_symbol(v29, in_External_3, &v31);
-		struct mirth_mirth_zaMirth* v33;
-		struct mirth_c99_zaC99* v34;
-		mw_mirth_c99_zaC99_put(v31, v30, v32, &v33, &v34);
-		struct mirth_mirth_zaMirth* v35;
-		STR* v36 = mw_mirth_c99_c99zeexternalzesigzeparams(v33, in_External_3, &v35);
-		struct mirth_mirth_zaMirth* v37;
-		struct mirth_c99_zaC99* v38;
-		mw_mirth_c99_zaC99_put(v35, v34, v36, &v37, &v38);
-		STR* v39;
-		STRLIT(v39, ";", 1);
-		struct mirth_mirth_zaMirth* v40;
-		struct mirth_c99_zaC99* v41;
-		mw_mirth_c99_zaC99_put(v37, v38, v39, &v40, &v41);
-		struct mirth_mirth_zaMirth* v42;
-		struct mirth_c99_zaC99* v43;
-		mw_mirth_c99_zaC99_line(v40, v41, &v42, &v43);
-		branch_zaMirth_20 = v42;
-		branch_zaC99_19 = v43;
-		branch_External_18 = in_External_3;
-	}
-	struct mirth_mirth_zaMirth* v44;
-	struct mirth_c99_zaC99* v45;
-	struct mirth_c99_C99API* v46 = mw_mirth_external_External_c99zeapi(branch_zaMirth_20, branch_zaC99_19, branch_External_18, &v44, &v45);
-	struct mirth_mirth_zaMirth* v47;
-	struct mirth_c99_zaC99* v48;
-	struct mirth_c99_C99API* v49 = mw_mirth_c99_zaC99_c99zeline_1_sp105(v46, v44, v45, &v47, &v48);
-	INT v50 = v48->mdepth;
-	incref(MKNAT(v50));
-	INT v51 = WRAP_I63(1LL);
-	INT v52 = v50;
-	INT v53 = v51;
-	INT v54 = int_add(v52, v53);
-	INT v55 = v54;
-	INT v56 = v48->mdepth;
-	decref(MKNAT(v56));
-	v48->mdepth = v55;
-	incref(MK_mirth_c99_C99API(v49));
-	struct mirth_mirth_zaMirth* v57;
-	struct mirth_c99_zaC99Branch* v58;
-	mw_mirth_c99_c99zeapizeenterzx(v47, v48, v49, &v57, &v58);
-	struct mirth_mirth_zaMirth* v59;
-	struct std_maybe_Maybe_1 v60 = mw_mirth_external_External_loader(v57, branch_External_18, &v59);
-	uint64_t branch_External_61;
-	struct mirth_c99_zaC99Branch* branch_zaC99Branch_62;
-	struct mirth_mirth_zaMirth* branch_zaMirth_63;
-	switch ((v60).tag) {
-		case std_maybe_Maybe_1_Some: {
-			VAL v64 = mtp_std_maybe_Maybe_1_Some(v60);
-			bool v65 = v58->mreachable;
-			struct mirth_c99_zaC99* r66 = v58->mzac99;
-			bool v67 = r66->mputzeenabled;
-			bool v68 = (v65 && v67);
-			r66->mputzeenabled = v68;
-			struct mirth_mirth_zaMirth* v69;
-			struct mirth_c99_zaC99* v70;
-			mw_mirth_c99_zaC99_indent(v59, r66, &v69, &v70);
-			STR* v71;
-			STRLIT(v71, "static ", 7);
-			struct mirth_mirth_zaMirth* v72;
-			struct mirth_c99_zaC99* v73;
-			mw_mirth_c99_zaC99_put(v69, v70, v71, &v72, &v73);
-			struct mirth_mirth_zaMirth* v74;
-			STR* v75 = mw_mirth_c99_c99zeexternalzesigzereturn(v72, branch_External_18, &v74);
-			struct mirth_mirth_zaMirth* v76;
-			struct mirth_c99_zaC99* v77;
-			mw_mirth_c99_zaC99_put(v74, v73, v75, &v76, &v77);
-			STR* v78;
-			STRLIT(v78, " ", 1);
-			struct mirth_mirth_zaMirth* v79;
-			struct mirth_c99_zaC99* v80;
-			mw_mirth_c99_zaC99_put(v76, v77, v78, &v79, &v80);
-			STR* v81;
-			STRLIT(v81, "(*", 2);
-			struct mirth_mirth_zaMirth* v82;
-			struct mirth_c99_zaC99* v83;
-			mw_mirth_c99_zaC99_put(v79, v80, v81, &v82, &v83);
-			struct mirth_mirth_zaMirth* v84;
-			STR* v85 = mw_mirth_external_External_symbol(v82, branch_External_18, &v84);
-			struct mirth_mirth_zaMirth* v86;
-			struct mirth_c99_zaC99* v87;
-			mw_mirth_c99_zaC99_put(v84, v83, v85, &v86, &v87);
-			STR* v88;
-			STRLIT(v88, ")", 1);
-			struct mirth_mirth_zaMirth* v89;
-			struct mirth_c99_zaC99* v90;
-			mw_mirth_c99_zaC99_put(v86, v87, v88, &v89, &v90);
-			struct mirth_mirth_zaMirth* v91;
-			STR* v92 = mw_mirth_c99_c99zeexternalzesigzeparams(v89, branch_External_18, &v91);
-			struct mirth_mirth_zaMirth* v93;
-			struct mirth_c99_zaC99* v94;
-			mw_mirth_c99_zaC99_put(v91, v90, v92, &v93, &v94);
-			STR* v95;
-			STRLIT(v95, ";", 1);
-			struct mirth_mirth_zaMirth* v96;
-			struct mirth_c99_zaC99* v97;
-			mw_mirth_c99_zaC99_put(v93, v94, v95, &v96, &v97);
-			struct mirth_mirth_zaMirth* v98;
-			struct mirth_c99_zaC99* v99;
-			mw_mirth_c99_zaC99_line(v96, v97, &v98, &v99);
-			v99->mputzeenabled = v67;
-			v58->mzac99 = v99;
-			bool v100 = v58->mreachable;
-			struct mirth_c99_zaC99* r101 = v58->mzac99;
-			bool v102 = r101->mputzeenabled;
-			bool v103 = (v100 && v102);
-			r101->mputzeenabled = v103;
-			struct mirth_mirth_zaMirth* v104;
-			struct mirth_c99_zaC99* v105;
-			mw_mirth_c99_zaC99_indent(v98, r101, &v104, &v105);
-			STR* v106;
-			STRLIT(v106, "if (!", 5);
-			struct mirth_mirth_zaMirth* v107;
-			struct mirth_c99_zaC99* v108;
-			mw_mirth_c99_zaC99_put(v104, v105, v106, &v107, &v108);
-			struct mirth_mirth_zaMirth* v109;
-			STR* v110 = mw_mirth_external_External_symbol(v107, branch_External_18, &v109);
-			struct mirth_mirth_zaMirth* v111;
-			struct mirth_c99_zaC99* v112;
-			mw_mirth_c99_zaC99_put(v109, v108, v110, &v111, &v112);
-			STR* v113;
-			STRLIT(v113, ") {", 3);
-			struct mirth_mirth_zaMirth* v114;
-			struct mirth_c99_zaC99* v115;
-			mw_mirth_c99_zaC99_put(v111, v112, v113, &v114, &v115);
-			struct mirth_mirth_zaMirth* v116;
-			struct mirth_c99_zaC99* v117;
-			mw_mirth_c99_zaC99_line(v114, v115, &v116, &v117);
-			v117->mputzeenabled = v102;
-			v58->mzac99 = v117;
-			struct mirth_c99_zaC99* r118 = v58->mzac99;
-			INT v119 = r118->mdepth;
-			incref(MKNAT(v119));
-			INT v120 = WRAP_I63(1LL);
-			INT v121 = v119;
-			INT v122 = v120;
-			INT v123 = int_add(v121, v122);
-			INT v124 = v123;
-			INT v125 = r118->mdepth;
-			decref(MKNAT(v125));
-			r118->mdepth = v124;
-			v58->mzac99 = r118;
-			bool v126 = v58->mreachable;
-			struct mirth_c99_zaC99* r127 = v58->mzac99;
-			bool v128 = r127->mputzeenabled;
-			bool v129 = (v126 && v128);
-			r127->mputzeenabled = v129;
-			struct mirth_mirth_zaMirth* v130;
-			struct mirth_c99_zaC99* v131;
-			mw_mirth_c99_zaC99_indent(v116, r127, &v130, &v131);
-			struct mirth_mirth_zaMirth* v132;
-			STR* v133 = mw_mirth_external_External_symbol(v130, branch_External_18, &v132);
-			struct mirth_mirth_zaMirth* v134;
-			struct mirth_c99_zaC99* v135;
-			mw_mirth_c99_zaC99_put(v132, v131, v133, &v134, &v135);
-			STR* v136;
-			STRLIT(v136, " = (", 4);
-			struct mirth_mirth_zaMirth* v137;
-			struct mirth_c99_zaC99* v138;
-			mw_mirth_c99_zaC99_put(v134, v135, v136, &v137, &v138);
-			struct mirth_mirth_zaMirth* v139;
-			STR* v140 = mw_mirth_c99_c99zeexternalzesigzereturn(v137, branch_External_18, &v139);
-			struct mirth_mirth_zaMirth* v141;
-			struct mirth_c99_zaC99* v142;
-			mw_mirth_c99_zaC99_put(v139, v138, v140, &v141, &v142);
-			STR* v143;
-			STRLIT(v143, "(*)", 3);
-			struct mirth_mirth_zaMirth* v144;
-			struct mirth_c99_zaC99* v145;
-			mw_mirth_c99_zaC99_put(v141, v142, v143, &v144, &v145);
-			struct mirth_mirth_zaMirth* v146;
-			STR* v147 = mw_mirth_c99_c99zeexternalzesigzeparams(v144, branch_External_18, &v146);
-			struct mirth_mirth_zaMirth* v148;
-			struct mirth_c99_zaC99* v149;
-			mw_mirth_c99_zaC99_put(v146, v145, v147, &v148, &v149);
-			STR* v150;
-			STRLIT(v150, ")(", 2);
-			struct mirth_mirth_zaMirth* v151;
-			struct mirth_c99_zaC99* v152;
-			mw_mirth_c99_zaC99_put(v148, v149, v150, &v151, &v152);
-			incref(v64);
-			struct mirth_mirth_zaMirth* v153;
-			struct mirth_c99_zaC99* v154;
-			mw_mirth_c99_zaC99_put(v151, v152, value_str(v64), &v153, &v154);
-			STR* v155;
-			STRLIT(v155, "(", 1);
-			struct mirth_mirth_zaMirth* v156;
-			struct mirth_c99_zaC99* v157;
-			mw_mirth_c99_zaC99_put(v153, v154, v155, &v156, &v157);
-			struct mirth_mirth_zaMirth* v158;
-			STR* v159 = mw_mirth_external_External_symbol(v156, branch_External_18, &v158);
-			struct mirth_mirth_zaMirth* v160;
-			struct mirth_c99_zaC99* v161;
-			mw_mirth_c99_zaC99_putzecstr(v158, v157, v159, &v160, &v161);
-			STR* v162;
-			STRLIT(v162, "));", 3);
-			struct mirth_mirth_zaMirth* v163;
-			struct mirth_c99_zaC99* v164;
-			mw_mirth_c99_zaC99_put(v160, v161, v162, &v163, &v164);
-			struct mirth_mirth_zaMirth* v165;
-			struct mirth_c99_zaC99* v166;
-			mw_mirth_c99_zaC99_line(v163, v164, &v165, &v166);
-			v166->mputzeenabled = v128;
-			v58->mzac99 = v166;
-			bool v167 = v58->mreachable;
-			struct mirth_c99_zaC99* r168 = v58->mzac99;
-			bool v169 = r168->mputzeenabled;
-			bool v170 = (v167 && v169);
-			r168->mputzeenabled = v170;
-			struct mirth_mirth_zaMirth* v171;
-			struct mirth_c99_zaC99* v172;
-			mw_mirth_c99_zaC99_indent(v165, r168, &v171, &v172);
-			STR* v173;
-			STRLIT(v173, "EXPECT(", 7);
-			struct mirth_mirth_zaMirth* v174;
-			struct mirth_c99_zaC99* v175;
-			mw_mirth_c99_zaC99_put(v171, v172, v173, &v174, &v175);
-			struct mirth_mirth_zaMirth* v176;
-			STR* v177 = mw_mirth_external_External_symbol(v174, branch_External_18, &v176);
-			struct mirth_mirth_zaMirth* v178;
-			struct mirth_c99_zaC99* v179;
-			mw_mirth_c99_zaC99_put(v176, v175, v177, &v178, &v179);
-			STR* v180;
-			STRLIT(v180, ", \"Failed to load symbol: \" ", 28);
-			struct mirth_mirth_zaMirth* v181;
-			struct mirth_c99_zaC99* v182;
-			mw_mirth_c99_zaC99_put(v178, v179, v180, &v181, &v182);
-			struct mirth_mirth_zaMirth* v183;
-			STR* v184 = mw_mirth_external_External_symbol(v181, branch_External_18, &v183);
-			struct mirth_mirth_zaMirth* v185;
-			struct mirth_c99_zaC99* v186;
-			mw_mirth_c99_zaC99_putzecstr(v183, v182, v184, &v185, &v186);
-			STR* v187;
-			STRLIT(v187, ");", 2);
-			struct mirth_mirth_zaMirth* v188;
-			struct mirth_c99_zaC99* v189;
-			mw_mirth_c99_zaC99_put(v185, v186, v187, &v188, &v189);
-			struct mirth_mirth_zaMirth* v190;
-			struct mirth_c99_zaC99* v191;
-			mw_mirth_c99_zaC99_line(v188, v189, &v190, &v191);
-			v191->mputzeenabled = v169;
-			v58->mzac99 = v191;
-			struct mirth_c99_zaC99* r192 = v58->mzac99;
-			INT v193 = r192->mdepth;
-			incref(MKNAT(v193));
-			INT v194 = WRAP_I63(1LL);
-			INT v195 = v193;
-			INT v196 = v194;
-			INT v197 = int_sub(v195, v196);
-			incref(MKINT(v197));
-			INT v198 = WRAP_I63(0LL);
-			INT v199 = v198;
-			bool v200 = int_le(v199, v197);
-			INT branch_Nat_201;
-			if (v200) {
-				INT v202 = v197;
-				branch_Nat_201 = v202;
-			} else {
-				decref(MKINT(v197));
-				INT v203 = WRAP_I63(0LL);
-				branch_Nat_201 = v203;
-			}
-			INT v204 = r192->mdepth;
-			decref(MKNAT(v204));
-			r192->mdepth = branch_Nat_201;
-			v58->mzac99 = r192;
-			struct mirth_mirth_zaMirth* v205;
-			struct mirth_c99_zaC99Branch* v206;
-			mw_mirth_c99_zaC99Branch_c99zeline_1_sp24(v190, v58, &v205, &v206);
-			decref(v64);
-			branch_zaMirth_63 = v205;
-			branch_zaC99Branch_62 = v206;
-			branch_External_61 = branch_External_18;
-		} break;
-		case std_maybe_Maybe_1_None: {
-			branch_zaMirth_63 = v59;
-			branch_zaC99Branch_62 = v58;
-			branch_External_61 = branch_External_18;
-		} break;
-		default: {
-			do_panic(str_make("unexpected fallthrough in match\n", 32));
+	struct mirth_need_zaNeeds* r6 = in_zaC99_2->mzaneeds;
+	struct mirth_mirth_zaMirth* v7;
+	struct mirth_need_zaNeeds* v8;
+	bool v9 = mw_mirth_external_External_neededzy(in_zaMirth_1, r6, in_External_3, &v7, &v8);
+	in_zaC99_2->mzaneeds = v8;
+	uint64_t branch_External_10;
+	struct mirth_mirth_zaMirth* branch_zaMirth_11;
+	struct mirth_c99_zaC99* branch_zaC99_12;
+	if (v9) {
+		struct mirth_mirth_zaMirth* v13;
+		struct mirth_type_CTypeArrow* v14 = mw_mirth_external_External_ctype(v7, in_External_3, &v13);
+		struct mirth_mirth_zaMirth* v15;
+		struct std_maybe_Maybe_1 v16 = mw_mirth_c99_c99zeexternalzeoutzectypezy(v13, in_External_3, &v15);
+		struct mirth_mirth_zaMirth* v17;
+		struct std_maybe_Maybe_1 v18 = mw_mirth_external_External_loader(v15, in_External_3, &v17);
+		int64_t v19 = (v18).tag;
+		decref(MK_std_maybe_Maybe_1(v18));
+		INT v20 = WRAP_I63(0LL);
+		INT v21 = v20;
+		INT v22 = i64_to_int(v19);
+		bool v23 = int_eq(v22, v21);
+		bool v24 = !v23;
+		uint64_t branch_External_25;
+		struct mirth_c99_zaC99* branch_zaC99_26;
+		struct mirth_mirth_zaMirth* branch_zaMirth_27;
+		if (v24) {
+			branch_zaMirth_27 = v17;
+			branch_zaC99_26 = in_zaC99_2;
+			branch_External_25 = in_External_3;
+		} else {
+			STR* v28;
+			STRLIT(v28, "extern ", 7);
+			struct mirth_mirth_zaMirth* v29;
+			struct mirth_c99_zaC99* v30;
+			mw_mirth_c99_zaC99_put(v17, in_zaC99_2, v28, &v29, &v30);
+			struct mirth_mirth_zaMirth* v31;
+			STR* v32 = mw_mirth_c99_c99zeexternalzesigzereturn(v29, in_External_3, &v31);
+			struct mirth_mirth_zaMirth* v33;
+			struct mirth_c99_zaC99* v34;
+			mw_mirth_c99_zaC99_put(v31, v30, v32, &v33, &v34);
+			STR* v35;
+			STRLIT(v35, " ", 1);
+			struct mirth_mirth_zaMirth* v36;
+			struct mirth_c99_zaC99* v37;
+			mw_mirth_c99_zaC99_put(v33, v34, v35, &v36, &v37);
+			struct mirth_mirth_zaMirth* v38;
+			STR* v39 = mw_mirth_external_External_symbol(v36, in_External_3, &v38);
+			struct mirth_mirth_zaMirth* v40;
+			struct mirth_c99_zaC99* v41;
+			mw_mirth_c99_zaC99_put(v38, v37, v39, &v40, &v41);
+			struct mirth_mirth_zaMirth* v42;
+			STR* v43 = mw_mirth_c99_c99zeexternalzesigzeparams(v40, in_External_3, &v42);
+			struct mirth_mirth_zaMirth* v44;
+			struct mirth_c99_zaC99* v45;
+			mw_mirth_c99_zaC99_put(v42, v41, v43, &v44, &v45);
+			STR* v46;
+			STRLIT(v46, ";", 1);
+			struct mirth_mirth_zaMirth* v47;
+			struct mirth_c99_zaC99* v48;
+			mw_mirth_c99_zaC99_put(v44, v45, v46, &v47, &v48);
+			struct mirth_mirth_zaMirth* v49;
+			struct mirth_c99_zaC99* v50;
+			mw_mirth_c99_zaC99_line(v47, v48, &v49, &v50);
+			branch_zaMirth_27 = v49;
+			branch_zaC99_26 = v50;
+			branch_External_25 = in_External_3;
 		}
-	}
-	incref(MK_mirth_type_CTypeArrow(v7));
-	struct mirth_type_CTypeStack* v207 = v7->mdom;
-	incref(MK_mirth_type_CTypeStack(v207));
-	decref(MK_mirth_type_CTypeArrow(v7));
-	struct std_list_List_1 v208 = v207->mparts;
-	incref(MK_std_list_List_1(v208));
-	decref(MK_mirth_type_CTypeStack(v207));
-	struct mirth_mirth_zaMirth* v209;
-	struct mirth_type_ArrowType* v210 = mw_mirth_external_External_type(branch_zaMirth_63, branch_External_61, &v209);
-	struct mirth_type_StackType v211 = v210->mdom;
-	incref(MK_mirth_type_StackType(v211));
-	decref(MK_mirth_type_ArrowType(v210));
-	struct mirth_mirth_zaMirth* v212;
-	struct std_list_List_1 v213 = mw_mirth_type_StackType_parts(v209, v211, &v212);
-	struct std_list_List_1 v214 = mw_std_list_List_1_reverse(v213);
-	incref(MK_std_list_List_1(v208));
-	INT v215 = mw_std_list_List_1_len(v208);
-	struct std_list_List_1 v216 = mw_std_list_List_1_reverse(v208);
-	bool v217 = true;
-	INT v218 = v215;
-	struct mirth_c99_zaC99Branch* r219 = branch_zaC99Branch_62;
-	struct mirth_mirth_zaMirth* r220 = v212;
-	struct std_list_List_1 v221 = v214;
-	struct std_list_List_1 v222 = v216;
-	bool v223 = v217;
-	bool v224 = v217;
-	while (v224) {
-		INT v225 = v218;
-		struct mirth_c99_zaC99Branch* r226 = r219;
-		struct mirth_mirth_zaMirth* r227 = r220;
+		struct mirth_mirth_zaMirth* v51;
+		struct mirth_c99_zaC99* v52;
+		struct mirth_c99_C99API* v53 = mw_mirth_external_External_c99zeapi(branch_zaMirth_27, branch_zaC99_26, branch_External_25, &v51, &v52);
+		struct mirth_mirth_zaMirth* v54;
+		struct mirth_c99_zaC99* v55;
+		struct mirth_c99_C99API* v56 = mw_mirth_c99_zaC99_c99zeline_1_sp105(v53, v51, v52, &v54, &v55);
+		INT v57 = v55->mdepth;
+		incref(MKNAT(v57));
+		INT v58 = WRAP_I63(1LL);
+		INT v59 = v57;
+		INT v60 = v58;
+		INT v61 = int_add(v59, v60);
+		INT v62 = v61;
+		INT v63 = v55->mdepth;
+		decref(MKNAT(v63));
+		v55->mdepth = v62;
+		incref(MK_mirth_c99_C99API(v56));
+		struct mirth_mirth_zaMirth* v64;
+		struct mirth_c99_zaC99Branch* v65;
+		mw_mirth_c99_c99zeapizeenterzx(v54, v55, v56, &v64, &v65);
+		struct mirth_mirth_zaMirth* v66;
+		struct std_maybe_Maybe_1 v67 = mw_mirth_external_External_loader(v64, branch_External_25, &v66);
+		uint64_t branch_External_68;
+		struct mirth_c99_zaC99Branch* branch_zaC99Branch_69;
+		struct mirth_mirth_zaMirth* branch_zaMirth_70;
+		switch ((v67).tag) {
+			case std_maybe_Maybe_1_Some: {
+				VAL v71 = mtp_std_maybe_Maybe_1_Some(v67);
+				bool v72 = v65->mreachable;
+				struct mirth_c99_zaC99* r73 = v65->mzac99;
+				bool v74 = r73->mputzeenabled;
+				bool v75 = (v72 && v74);
+				r73->mputzeenabled = v75;
+				struct mirth_mirth_zaMirth* v76;
+				struct mirth_c99_zaC99* v77;
+				mw_mirth_c99_zaC99_indent(v66, r73, &v76, &v77);
+				STR* v78;
+				STRLIT(v78, "static ", 7);
+				struct mirth_mirth_zaMirth* v79;
+				struct mirth_c99_zaC99* v80;
+				mw_mirth_c99_zaC99_put(v76, v77, v78, &v79, &v80);
+				struct mirth_mirth_zaMirth* v81;
+				STR* v82 = mw_mirth_c99_c99zeexternalzesigzereturn(v79, branch_External_25, &v81);
+				struct mirth_mirth_zaMirth* v83;
+				struct mirth_c99_zaC99* v84;
+				mw_mirth_c99_zaC99_put(v81, v80, v82, &v83, &v84);
+				STR* v85;
+				STRLIT(v85, " ", 1);
+				struct mirth_mirth_zaMirth* v86;
+				struct mirth_c99_zaC99* v87;
+				mw_mirth_c99_zaC99_put(v83, v84, v85, &v86, &v87);
+				STR* v88;
+				STRLIT(v88, "(*", 2);
+				struct mirth_mirth_zaMirth* v89;
+				struct mirth_c99_zaC99* v90;
+				mw_mirth_c99_zaC99_put(v86, v87, v88, &v89, &v90);
+				struct mirth_mirth_zaMirth* v91;
+				STR* v92 = mw_mirth_external_External_symbol(v89, branch_External_25, &v91);
+				struct mirth_mirth_zaMirth* v93;
+				struct mirth_c99_zaC99* v94;
+				mw_mirth_c99_zaC99_put(v91, v90, v92, &v93, &v94);
+				STR* v95;
+				STRLIT(v95, ")", 1);
+				struct mirth_mirth_zaMirth* v96;
+				struct mirth_c99_zaC99* v97;
+				mw_mirth_c99_zaC99_put(v93, v94, v95, &v96, &v97);
+				struct mirth_mirth_zaMirth* v98;
+				STR* v99 = mw_mirth_c99_c99zeexternalzesigzeparams(v96, branch_External_25, &v98);
+				struct mirth_mirth_zaMirth* v100;
+				struct mirth_c99_zaC99* v101;
+				mw_mirth_c99_zaC99_put(v98, v97, v99, &v100, &v101);
+				STR* v102;
+				STRLIT(v102, ";", 1);
+				struct mirth_mirth_zaMirth* v103;
+				struct mirth_c99_zaC99* v104;
+				mw_mirth_c99_zaC99_put(v100, v101, v102, &v103, &v104);
+				struct mirth_mirth_zaMirth* v105;
+				struct mirth_c99_zaC99* v106;
+				mw_mirth_c99_zaC99_line(v103, v104, &v105, &v106);
+				v106->mputzeenabled = v74;
+				v65->mzac99 = v106;
+				bool v107 = v65->mreachable;
+				struct mirth_c99_zaC99* r108 = v65->mzac99;
+				bool v109 = r108->mputzeenabled;
+				bool v110 = (v107 && v109);
+				r108->mputzeenabled = v110;
+				struct mirth_mirth_zaMirth* v111;
+				struct mirth_c99_zaC99* v112;
+				mw_mirth_c99_zaC99_indent(v105, r108, &v111, &v112);
+				STR* v113;
+				STRLIT(v113, "if (!", 5);
+				struct mirth_mirth_zaMirth* v114;
+				struct mirth_c99_zaC99* v115;
+				mw_mirth_c99_zaC99_put(v111, v112, v113, &v114, &v115);
+				struct mirth_mirth_zaMirth* v116;
+				STR* v117 = mw_mirth_external_External_symbol(v114, branch_External_25, &v116);
+				struct mirth_mirth_zaMirth* v118;
+				struct mirth_c99_zaC99* v119;
+				mw_mirth_c99_zaC99_put(v116, v115, v117, &v118, &v119);
+				STR* v120;
+				STRLIT(v120, ") {", 3);
+				struct mirth_mirth_zaMirth* v121;
+				struct mirth_c99_zaC99* v122;
+				mw_mirth_c99_zaC99_put(v118, v119, v120, &v121, &v122);
+				struct mirth_mirth_zaMirth* v123;
+				struct mirth_c99_zaC99* v124;
+				mw_mirth_c99_zaC99_line(v121, v122, &v123, &v124);
+				v124->mputzeenabled = v109;
+				v65->mzac99 = v124;
+				struct mirth_c99_zaC99* r125 = v65->mzac99;
+				INT v126 = r125->mdepth;
+				incref(MKNAT(v126));
+				INT v127 = WRAP_I63(1LL);
+				INT v128 = v126;
+				INT v129 = v127;
+				INT v130 = int_add(v128, v129);
+				INT v131 = v130;
+				INT v132 = r125->mdepth;
+				decref(MKNAT(v132));
+				r125->mdepth = v131;
+				v65->mzac99 = r125;
+				bool v133 = v65->mreachable;
+				struct mirth_c99_zaC99* r134 = v65->mzac99;
+				bool v135 = r134->mputzeenabled;
+				bool v136 = (v133 && v135);
+				r134->mputzeenabled = v136;
+				struct mirth_mirth_zaMirth* v137;
+				struct mirth_c99_zaC99* v138;
+				mw_mirth_c99_zaC99_indent(v123, r134, &v137, &v138);
+				struct mirth_mirth_zaMirth* v139;
+				STR* v140 = mw_mirth_external_External_symbol(v137, branch_External_25, &v139);
+				struct mirth_mirth_zaMirth* v141;
+				struct mirth_c99_zaC99* v142;
+				mw_mirth_c99_zaC99_put(v139, v138, v140, &v141, &v142);
+				STR* v143;
+				STRLIT(v143, " = (", 4);
+				struct mirth_mirth_zaMirth* v144;
+				struct mirth_c99_zaC99* v145;
+				mw_mirth_c99_zaC99_put(v141, v142, v143, &v144, &v145);
+				struct mirth_mirth_zaMirth* v146;
+				STR* v147 = mw_mirth_c99_c99zeexternalzesigzereturn(v144, branch_External_25, &v146);
+				struct mirth_mirth_zaMirth* v148;
+				struct mirth_c99_zaC99* v149;
+				mw_mirth_c99_zaC99_put(v146, v145, v147, &v148, &v149);
+				STR* v150;
+				STRLIT(v150, "(*)", 3);
+				struct mirth_mirth_zaMirth* v151;
+				struct mirth_c99_zaC99* v152;
+				mw_mirth_c99_zaC99_put(v148, v149, v150, &v151, &v152);
+				struct mirth_mirth_zaMirth* v153;
+				STR* v154 = mw_mirth_c99_c99zeexternalzesigzeparams(v151, branch_External_25, &v153);
+				struct mirth_mirth_zaMirth* v155;
+				struct mirth_c99_zaC99* v156;
+				mw_mirth_c99_zaC99_put(v153, v152, v154, &v155, &v156);
+				STR* v157;
+				STRLIT(v157, ")(", 2);
+				struct mirth_mirth_zaMirth* v158;
+				struct mirth_c99_zaC99* v159;
+				mw_mirth_c99_zaC99_put(v155, v156, v157, &v158, &v159);
+				incref(v71);
+				struct mirth_mirth_zaMirth* v160;
+				struct mirth_c99_zaC99* v161;
+				mw_mirth_c99_zaC99_put(v158, v159, value_str(v71), &v160, &v161);
+				STR* v162;
+				STRLIT(v162, "(", 1);
+				struct mirth_mirth_zaMirth* v163;
+				struct mirth_c99_zaC99* v164;
+				mw_mirth_c99_zaC99_put(v160, v161, v162, &v163, &v164);
+				struct mirth_mirth_zaMirth* v165;
+				STR* v166 = mw_mirth_external_External_symbol(v163, branch_External_25, &v165);
+				struct mirth_mirth_zaMirth* v167;
+				struct mirth_c99_zaC99* v168;
+				mw_mirth_c99_zaC99_putzecstr(v165, v164, v166, &v167, &v168);
+				STR* v169;
+				STRLIT(v169, "));", 3);
+				struct mirth_mirth_zaMirth* v170;
+				struct mirth_c99_zaC99* v171;
+				mw_mirth_c99_zaC99_put(v167, v168, v169, &v170, &v171);
+				struct mirth_mirth_zaMirth* v172;
+				struct mirth_c99_zaC99* v173;
+				mw_mirth_c99_zaC99_line(v170, v171, &v172, &v173);
+				v173->mputzeenabled = v135;
+				v65->mzac99 = v173;
+				bool v174 = v65->mreachable;
+				struct mirth_c99_zaC99* r175 = v65->mzac99;
+				bool v176 = r175->mputzeenabled;
+				bool v177 = (v174 && v176);
+				r175->mputzeenabled = v177;
+				struct mirth_mirth_zaMirth* v178;
+				struct mirth_c99_zaC99* v179;
+				mw_mirth_c99_zaC99_indent(v172, r175, &v178, &v179);
+				STR* v180;
+				STRLIT(v180, "EXPECT(", 7);
+				struct mirth_mirth_zaMirth* v181;
+				struct mirth_c99_zaC99* v182;
+				mw_mirth_c99_zaC99_put(v178, v179, v180, &v181, &v182);
+				struct mirth_mirth_zaMirth* v183;
+				STR* v184 = mw_mirth_external_External_symbol(v181, branch_External_25, &v183);
+				struct mirth_mirth_zaMirth* v185;
+				struct mirth_c99_zaC99* v186;
+				mw_mirth_c99_zaC99_put(v183, v182, v184, &v185, &v186);
+				STR* v187;
+				STRLIT(v187, ", \"Failed to load symbol: \" ", 28);
+				struct mirth_mirth_zaMirth* v188;
+				struct mirth_c99_zaC99* v189;
+				mw_mirth_c99_zaC99_put(v185, v186, v187, &v188, &v189);
+				struct mirth_mirth_zaMirth* v190;
+				STR* v191 = mw_mirth_external_External_symbol(v188, branch_External_25, &v190);
+				struct mirth_mirth_zaMirth* v192;
+				struct mirth_c99_zaC99* v193;
+				mw_mirth_c99_zaC99_putzecstr(v190, v189, v191, &v192, &v193);
+				STR* v194;
+				STRLIT(v194, ");", 2);
+				struct mirth_mirth_zaMirth* v195;
+				struct mirth_c99_zaC99* v196;
+				mw_mirth_c99_zaC99_put(v192, v193, v194, &v195, &v196);
+				struct mirth_mirth_zaMirth* v197;
+				struct mirth_c99_zaC99* v198;
+				mw_mirth_c99_zaC99_line(v195, v196, &v197, &v198);
+				v198->mputzeenabled = v176;
+				v65->mzac99 = v198;
+				struct mirth_c99_zaC99* r199 = v65->mzac99;
+				INT v200 = r199->mdepth;
+				incref(MKNAT(v200));
+				INT v201 = WRAP_I63(1LL);
+				INT v202 = v200;
+				INT v203 = v201;
+				INT v204 = int_sub(v202, v203);
+				incref(MKINT(v204));
+				INT v205 = WRAP_I63(0LL);
+				INT v206 = v205;
+				bool v207 = int_le(v206, v204);
+				INT branch_Nat_208;
+				if (v207) {
+					INT v209 = v204;
+					branch_Nat_208 = v209;
+				} else {
+					decref(MKINT(v204));
+					INT v210 = WRAP_I63(0LL);
+					branch_Nat_208 = v210;
+				}
+				INT v211 = r199->mdepth;
+				decref(MKNAT(v211));
+				r199->mdepth = branch_Nat_208;
+				v65->mzac99 = r199;
+				struct mirth_mirth_zaMirth* v212;
+				struct mirth_c99_zaC99Branch* v213;
+				mw_mirth_c99_zaC99Branch_c99zeline_1_sp24(v197, v65, &v212, &v213);
+				decref(v71);
+				branch_zaMirth_70 = v212;
+				branch_zaC99Branch_69 = v213;
+				branch_External_68 = branch_External_25;
+			} break;
+			case std_maybe_Maybe_1_None: {
+				branch_zaMirth_70 = v66;
+				branch_zaC99Branch_69 = v65;
+				branch_External_68 = branch_External_25;
+			} break;
+			default: {
+				do_panic(str_make("unexpected fallthrough in match\n", 32));
+			}
+		}
+		incref(MK_mirth_type_CTypeArrow(v14));
+		struct mirth_type_CTypeStack* v214 = v14->mdom;
+		incref(MK_mirth_type_CTypeStack(v214));
+		decref(MK_mirth_type_CTypeArrow(v14));
+		struct std_list_List_1 v215 = v214->mparts;
+		incref(MK_std_list_List_1(v215));
+		decref(MK_mirth_type_CTypeStack(v214));
+		struct mirth_mirth_zaMirth* v216;
+		struct mirth_type_ArrowType* v217 = mw_mirth_external_External_type(branch_zaMirth_70, branch_External_68, &v216);
+		struct mirth_type_StackType v218 = v217->mdom;
+		incref(MK_mirth_type_StackType(v218));
+		decref(MK_mirth_type_ArrowType(v217));
+		struct mirth_mirth_zaMirth* v219;
+		struct std_list_List_1 v220 = mw_mirth_type_StackType_parts(v216, v218, &v219);
+		struct std_list_List_1 v221 = mw_std_list_List_1_reverse(v220);
+		incref(MK_std_list_List_1(v215));
+		INT v222 = mw_std_list_List_1_len(v215);
+		struct std_list_List_1 v223 = mw_std_list_List_1_reverse(v215);
+		bool v224 = true;
+		INT v225 = v222;
+		struct mirth_c99_zaC99Branch* r226 = branch_zaC99Branch_69;
+		struct mirth_mirth_zaMirth* r227 = v219;
 		struct std_list_List_1 v228 = v221;
-		struct std_list_List_1 v229 = v222;
-		bool v230 = v223;
-		struct std_list_List_1 branch_List_231;
-		struct mirth_c99_zaC99Branch* branch_zaC99Branch_232;
-		struct mirth_mirth_zaMirth* branch_zaMirth_233;
-		INT branch_Nat_234;
-		struct std_list_List_1 branch_List_235;
-		bool branch_Bool_236;
-		switch ((v229).tag) {
-			case std_list_List_1_Cons: {
-				struct std_list_List_1 v237;
-				VAL v238 = mtp_std_list_List_1_Cons(v229, &v237);
-				struct std_list_List_1 v239;
-				struct std_maybe_Maybe_1 v240 = mw_std_list_List_1_uncons(v228, &v239);
-				struct mirth_mirth_zaMirth* branch_zaMirth_241;
-				VAL branch_zux1_242;
-				switch ((v240).tag) {
-					case std_maybe_Maybe_1_Some: {
-						VAL v243 = mtp_std_maybe_Maybe_1_Some(v240);
-						branch_zux1_242 = v243;
-						branch_zaMirth_241 = r227;
-					} break;
-					case std_maybe_Maybe_1_None: {
-						STR* v244;
-						STRLIT(v244, "external unexpected domain", 26);
-						mw_mirth_mirth_zaMirth_fatalzeerrorzx(r227, v244);
-					} break;
-					default: {
-						do_panic(str_make("unexpected fallthrough in match\n", 32));
-					}
-				}
-				struct mirth_mirth_zaMirth* v247;
-				struct mirth_c99_zaC99Branch* v248;
-				struct std_either_zaEither_2 v249;
-				mw_mirth_c99_popzestackzepartzx(branch_zaMirth_241, r226, V_mirth_type_StackTypePart(branch_zux1_242), &v247, &v248, &v249);
-				incref(v238);
-				struct mirth_type_CType v250 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v238));
-				struct mirth_mirth_zaMirth* v251;
-				STR* v252 = mw_mirth_c99_tozectypezeexpr(v247, v249, v250, &v251);
-				incref(v238);
-				struct mirth_type_CType v253 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v238));
-				bool v254 = mw_mirth_type_CType_phantomzy(v253);
-				INT branch_Nat_255;
-				struct std_list_List_1 branch_List_256;
-				struct mirth_c99_zaC99Branch* branch_zaC99Branch_257;
-				struct mirth_mirth_zaMirth* branch_zaMirth_258;
-				struct mirth_type_CTypeStackPart branch_CTypeStackPart_259;
-				if (v254) {
-					decref(MKSTR(v252));
-					branch_CTypeStackPart_259 = V_mirth_type_CTypeStackPart(v238);
-					branch_zaMirth_258 = v251;
-					branch_zaC99Branch_257 = v248;
-					branch_List_256 = v239;
-					branch_Nat_255 = v225;
-				} else {
-					bool v260 = v248->mreachable;
-					struct mirth_c99_zaC99* r261 = v248->mzac99;
-					bool v262 = r261->mputzeenabled;
-					bool v263 = (v260 && v262);
-					r261->mputzeenabled = v263;
-					struct mirth_mirth_zaMirth* v264;
-					struct mirth_c99_zaC99* v265;
-					mw_mirth_c99_zaC99_indent(v251, r261, &v264, &v265);
-					incref(v238);
-					struct mirth_type_CType v266 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v238));
-					STR* v267 = mw_mirth_type_CType_cname(v266);
-					struct mirth_mirth_zaMirth* v268;
-					struct mirth_c99_zaC99* v269;
-					mw_mirth_c99_zaC99_put(v264, v265, v267, &v268, &v269);
-					STR* v270;
-					STRLIT(v270, " ", 1);
-					struct mirth_mirth_zaMirth* v271;
-					struct mirth_c99_zaC99* v272;
-					mw_mirth_c99_zaC99_put(v268, v269, v270, &v271, &v272);
-					incref(v238);
-					struct mirth_mirth_zaMirth* v273;
-					struct mirth_c99_zaC99* v274;
-					INT v275;
-					STR* v276 = mw_mirth_type_CTypeStackPart_c99zeargzename(v271, v272, v225, V_mirth_type_CTypeStackPart(v238), &v273, &v274, &v275);
-					struct mirth_mirth_zaMirth* v277;
-					struct mirth_c99_zaC99* v278;
-					mw_mirth_c99_zaC99_put(v273, v274, v276, &v277, &v278);
-					STR* v279;
-					STRLIT(v279, " = (", 4);
-					struct mirth_mirth_zaMirth* v280;
-					struct mirth_c99_zaC99* v281;
-					mw_mirth_c99_zaC99_put(v277, v278, v279, &v280, &v281);
-					incref(v238);
-					struct mirth_type_CType v282 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v238));
-					STR* v283 = mw_mirth_type_CType_cname(v282);
-					struct mirth_mirth_zaMirth* v284;
-					struct mirth_c99_zaC99* v285;
-					mw_mirth_c99_zaC99_put(v280, v281, v283, &v284, &v285);
-					STR* v286;
-					STRLIT(v286, ")(", 2);
-					struct mirth_mirth_zaMirth* v287;
-					struct mirth_c99_zaC99* v288;
-					mw_mirth_c99_zaC99_put(v284, v285, v286, &v287, &v288);
-					struct mirth_mirth_zaMirth* v289;
-					struct mirth_c99_zaC99* v290;
-					mw_mirth_c99_zaC99_put(v287, v288, v252, &v289, &v290);
-					STR* v291;
-					STRLIT(v291, ");", 2);
-					struct mirth_mirth_zaMirth* v292;
-					struct mirth_c99_zaC99* v293;
-					mw_mirth_c99_zaC99_put(v289, v290, v291, &v292, &v293);
-					struct mirth_mirth_zaMirth* v294;
-					struct mirth_c99_zaC99* v295;
-					mw_mirth_c99_zaC99_line(v292, v293, &v294, &v295);
-					v295->mputzeenabled = v262;
-					v248->mzac99 = v295;
-					branch_CTypeStackPart_259 = V_mirth_type_CTypeStackPart(v238);
-					branch_zaMirth_258 = v294;
-					branch_zaC99Branch_257 = v248;
-					branch_List_256 = v239;
-					branch_Nat_255 = v275;
-				}
-				decref(MK_mirth_type_CTypeStackPart(branch_CTypeStackPart_259));
-				INT v296 = WRAP_I63(1LL);
-				INT v297 = branch_Nat_255;
-				INT v298 = v296;
-				INT v299 = int_sub(v297, v298);
-				incref(MKINT(v299));
-				INT v300 = WRAP_I63(0LL);
-				INT v301 = v300;
-				bool v302 = int_le(v301, v299);
-				INT branch_Nat_303;
-				if (v302) {
-					INT v304 = v299;
-					branch_Nat_303 = v304;
-				} else {
-					decref(MKINT(v299));
-					INT v305 = WRAP_I63(0LL);
-					branch_Nat_303 = v305;
-				}
-				bool v306 = true;
-				branch_Bool_236 = v306;
-				branch_List_235 = v237;
-				branch_Nat_234 = branch_Nat_303;
-				branch_zaMirth_233 = branch_zaMirth_258;
-				branch_zaC99Branch_232 = branch_zaC99Branch_257;
-				branch_List_231 = branch_List_256;
-			} break;
-			case std_list_List_1_Nil: {
-				struct std_list_List_1 v307 = { .tag=std_list_List_1_Nil };
-				bool v308 = false;
-				branch_Bool_236 = v308;
-				branch_List_235 = v307;
-				branch_Nat_234 = v225;
-				branch_zaMirth_233 = r227;
-				branch_zaC99Branch_232 = r226;
-				branch_List_231 = v228;
-			} break;
-			default: {
-				do_panic(str_make("unexpected fallthrough in match\n", 32));
-			}
-		}
-		v224 = branch_Bool_236;
-		v223 = branch_Bool_236;
-		v222 = branch_List_235;
-		v221 = branch_List_231;
-		r220 = branch_zaMirth_233;
-		r219 = branch_zaC99Branch_232;
-		v218 = branch_Nat_234;
-	}
-	decref(MK_std_list_List_1(v222));
-	bool v309 = r219->mreachable;
-	struct mirth_c99_zaC99* r310 = r219->mzac99;
-	bool v311 = r310->mputzeenabled;
-	bool v312 = (v309 && v311);
-	r310->mputzeenabled = v312;
-	struct mirth_mirth_zaMirth* v313;
-	struct mirth_c99_zaC99* v314;
-	mw_mirth_c99_zaC99_indent(r220, r310, &v313, &v314);
-	incref(MK_std_maybe_Maybe_1(v9));
-	struct mirth_mirth_zaMirth* branch_zaMirth_315;
-	struct mirth_c99_zaC99* branch_zaC99_316;
-	switch ((v9).tag) {
-		case std_maybe_Maybe_1_Some: {
-			VAL v317 = mtp_std_maybe_Maybe_1_Some(v9);
-			struct mirth_type_CType v318 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v317));
-			STR* v319 = mw_mirth_type_CType_cname(v318);
-			struct mirth_mirth_zaMirth* v320;
-			struct mirth_c99_zaC99* v321;
-			mw_mirth_c99_zaC99_put(v313, v314, v319, &v320, &v321);
-			STR* v322;
-			STRLIT(v322, " Y = ", 5);
-			struct mirth_mirth_zaMirth* v323;
-			struct mirth_c99_zaC99* v324;
-			mw_mirth_c99_zaC99_put(v320, v321, v322, &v323, &v324);
-			branch_zaC99_316 = v324;
-			branch_zaMirth_315 = v323;
-		} break;
-		case std_maybe_Maybe_1_None: {
-			branch_zaC99_316 = v314;
-			branch_zaMirth_315 = v313;
-		} break;
-		default: {
-			do_panic(str_make("unexpected fallthrough in match\n", 32));
-		}
-	}
-	struct mirth_mirth_zaMirth* v325;
-	STR* v326 = mw_mirth_external_External_symbol(branch_zaMirth_315, branch_External_61, &v325);
-	struct mirth_mirth_zaMirth* v327;
-	struct mirth_c99_zaC99* v328;
-	mw_mirth_c99_zaC99_put(v325, branch_zaC99_316, v326, &v327, &v328);
-	STR* v329;
-	STRLIT(v329, "(", 1);
-	struct mirth_mirth_zaMirth* v330;
-	struct mirth_c99_zaC99* v331;
-	mw_mirth_c99_zaC99_put(v327, v328, v329, &v330, &v331);
-	INT v332 = WRAP_I63(1LL);
-	decref(MKNAT(v218));
-	incref(MK_mirth_type_CTypeArrow(v7));
-	struct mirth_type_CTypeStack* v333 = v7->mdom;
-	incref(MK_mirth_type_CTypeStack(v333));
-	decref(MK_mirth_type_CTypeArrow(v7));
-	struct std_list_List_1 v334 = v333->mparts;
-	incref(MK_std_list_List_1(v334));
-	decref(MK_mirth_type_CTypeStack(v333));
-	struct std_list_List_1 v335 = { .tag=std_list_List_1_Nil };
-	struct std_list_List_1 v336;
-	mw_std_list_List_1_buildzx(v335, &v336);
-	bool v337 = true;
-	struct mirth_mirth_zaMirth* r338 = v330;
-	struct mirth_c99_zaC99* r339 = v331;
-	INT v340 = v332;
-	struct std_list_List_1 r341 = v336;
-	struct std_list_List_1 v342 = v334;
-	bool v343 = v337;
-	bool v344 = v337;
-	while (v344) {
-		struct mirth_mirth_zaMirth* r345 = r338;
-		struct mirth_c99_zaC99* r346 = r339;
-		INT v347 = v340;
-		struct std_list_List_1 r348 = r341;
-		struct std_list_List_1 v349 = v342;
-		bool v350 = v343;
-		struct mirth_mirth_zaMirth* branch_zaMirth_351;
-		struct mirth_c99_zaC99* branch_zaC99_352;
-		INT branch_Nat_353;
-		struct std_list_List_1 branch_zaLister_354;
-		struct std_list_List_1 branch_List_355;
-		bool branch_Bool_356;
-		switch ((v349).tag) {
-			case std_list_List_1_Cons: {
-				struct std_list_List_1 v357;
-				VAL v358 = mtp_std_list_List_1_Cons(v349, &v357);
-				incref(v358);
-				struct mirth_type_CType v359 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v358));
-				bool v360 = mw_mirth_type_CType_phantomzy(v359);
-				struct mirth_mirth_zaMirth* branch_zaMirth_361;
-				struct mirth_c99_zaC99* branch_zaC99_362;
-				INT branch_Nat_363;
-				struct std_maybe_Maybe_1 branch_Maybe_364;
-				if (v360) {
-					decref(v358);
-					struct std_maybe_Maybe_1 v365 = { .tag=std_maybe_Maybe_1_None };
-					branch_Maybe_364 = v365;
-					branch_Nat_363 = v347;
-					branch_zaC99_362 = r346;
-					branch_zaMirth_361 = r345;
-				} else {
-					struct mirth_mirth_zaMirth* v366;
-					struct mirth_c99_zaC99* v367;
-					INT v368;
-					STR* v369 = mw_mirth_type_CTypeStackPart_c99zeargzename(r345, r346, v347, V_mirth_type_CTypeStackPart(v358), &v366, &v367, &v368);
-					struct std_maybe_Maybe_1 v370 = mtw_std_maybe_Maybe_1_Some(MKSTR(v369));
-					branch_Maybe_364 = v370;
-					branch_Nat_363 = v368;
-					branch_zaC99_362 = v367;
-					branch_zaMirth_361 = v366;
-				}
-				INT v371 = WRAP_I63(1LL);
-				INT v372 = branch_Nat_363;
-				INT v373 = v371;
-				INT v374 = int_add(v372, v373);
-				INT v375 = v374;
-				struct std_list_List_1 v376;
-				mw_std_maybe_Maybe_1_for_1_sp3(r348, branch_Maybe_364, &v376);
-				bool v377 = true;
-				branch_Bool_356 = v377;
-				branch_List_355 = v357;
-				branch_zaLister_354 = v376;
-				branch_Nat_353 = v375;
-				branch_zaC99_352 = branch_zaC99_362;
-				branch_zaMirth_351 = branch_zaMirth_361;
-			} break;
-			case std_list_List_1_Nil: {
-				struct std_list_List_1 v378 = { .tag=std_list_List_1_Nil };
-				bool v379 = false;
-				branch_Bool_356 = v379;
-				branch_List_355 = v378;
-				branch_zaLister_354 = r348;
-				branch_Nat_353 = v347;
-				branch_zaC99_352 = r346;
-				branch_zaMirth_351 = r345;
-			} break;
-			default: {
-				do_panic(str_make("unexpected fallthrough in match\n", 32));
-			}
-		}
-		v344 = branch_Bool_356;
-		v343 = branch_Bool_356;
-		v342 = branch_List_355;
-		r341 = branch_zaLister_354;
-		v340 = branch_Nat_353;
-		r339 = branch_zaC99_352;
-		r338 = branch_zaMirth_351;
-	}
-	decref(MK_std_list_List_1(v342));
-	struct std_list_List_1 v380 = mw_std_list_zaLister_1_donezx(r341);
-	struct std_list_List_1 v381;
-	struct std_maybe_Maybe_1 v382 = mw_std_list_List_1_uncons(v380, &v381);
-	struct mirth_mirth_zaMirth* branch_zaMirth_383;
-	struct mirth_c99_zaC99* branch_zaC99_384;
-	switch ((v382).tag) {
-		case std_maybe_Maybe_1_Some: {
-			VAL v385 = mtp_std_maybe_Maybe_1_Some(v382);
-			struct mirth_mirth_zaMirth* v386;
-			struct mirth_c99_zaC99* v387;
-			mw_mirth_c99_zaC99_put(r338, r339, value_str(v385), &v386, &v387);
-			branch_zaC99_384 = v387;
-			branch_zaMirth_383 = v386;
-		} break;
-		case std_maybe_Maybe_1_None: {
-			branch_zaC99_384 = r339;
-			branch_zaMirth_383 = r338;
-		} break;
-		default: {
-			do_panic(str_make("unexpected fallthrough in match\n", 32));
-		}
-	}
-	bool v388 = true;
-	struct mirth_mirth_zaMirth* r389 = branch_zaMirth_383;
-	struct mirth_c99_zaC99* r390 = branch_zaC99_384;
-	struct std_list_List_1 v391 = v381;
-	bool v392 = v388;
-	bool v393 = v388;
-	while (v393) {
-		struct mirth_mirth_zaMirth* r394 = r389;
-		struct mirth_c99_zaC99* r395 = r390;
-		struct std_list_List_1 v396 = v391;
-		bool v397 = v392;
-		struct mirth_mirth_zaMirth* branch_zaMirth_398;
-		struct mirth_c99_zaC99* branch_zaC99_399;
-		struct std_list_List_1 branch_List_400;
-		bool branch_Bool_401;
-		switch ((v396).tag) {
-			case std_list_List_1_Cons: {
-				struct std_list_List_1 v402;
-				VAL v403 = mtp_std_list_List_1_Cons(v396, &v402);
-				STR* v404;
-				STRLIT(v404, ", ", 2);
-				struct mirth_mirth_zaMirth* v405;
-				struct mirth_c99_zaC99* v406;
-				mw_mirth_c99_zaC99_put(r394, r395, v404, &v405, &v406);
-				struct mirth_mirth_zaMirth* v407;
-				struct mirth_c99_zaC99* v408;
-				mw_mirth_c99_zaC99_put(v405, v406, value_str(v403), &v407, &v408);
-				bool v409 = true;
-				branch_Bool_401 = v409;
-				branch_List_400 = v402;
-				branch_zaC99_399 = v408;
-				branch_zaMirth_398 = v407;
-			} break;
-			case std_list_List_1_Nil: {
-				struct std_list_List_1 v410 = { .tag=std_list_List_1_Nil };
-				bool v411 = false;
-				branch_Bool_401 = v411;
-				branch_List_400 = v410;
-				branch_zaC99_399 = r395;
-				branch_zaMirth_398 = r394;
-			} break;
-			default: {
-				do_panic(str_make("unexpected fallthrough in match\n", 32));
-			}
-		}
-		v393 = branch_Bool_401;
-		v392 = branch_Bool_401;
-		v391 = branch_List_400;
-		r390 = branch_zaC99_399;
-		r389 = branch_zaMirth_398;
-	}
-	decref(MK_std_list_List_1(v391));
-	STR* v412;
-	STRLIT(v412, ");", 2);
-	struct mirth_mirth_zaMirth* v413;
-	struct mirth_c99_zaC99* v414;
-	mw_mirth_c99_zaC99_put(r389, r390, v412, &v413, &v414);
-	struct mirth_mirth_zaMirth* v415;
-	struct mirth_c99_zaC99* v416;
-	mw_mirth_c99_zaC99_line(v413, v414, &v415, &v416);
-	v416->mputzeenabled = v311;
-	r219->mzac99 = v416;
-	struct mirth_mirth_zaMirth* v417;
-	struct mirth_type_ArrowType* v418 = mw_mirth_external_External_type(v415, branch_External_61, &v417);
-	struct mirth_type_StackType v419 = v418->mcod;
-	incref(MK_mirth_type_StackType(v419));
-	decref(MK_mirth_type_ArrowType(v418));
-	struct mirth_mirth_zaMirth* v420;
-	struct std_list_List_1 v421 = mw_mirth_type_StackType_parts(v417, v419, &v420);
-	incref(MK_mirth_type_CTypeArrow(v7));
-	struct mirth_type_CTypeStack* v422 = v7->mcod;
-	incref(MK_mirth_type_CTypeStack(v422));
-	decref(MK_mirth_type_CTypeArrow(v7));
-	struct std_list_List_1 v423 = v422->mparts;
-	incref(MK_std_list_List_1(v423));
-	decref(MK_mirth_type_CTypeStack(v422));
-	bool v424 = true;
-	struct mirth_c99_zaC99Branch* r425 = r219;
-	struct std_list_List_1 v426 = v421;
-	struct mirth_mirth_zaMirth* r427 = v420;
-	struct std_list_List_1 v428 = v423;
-	bool v429 = v424;
-	bool v430 = v424;
-	while (v430) {
-		struct mirth_c99_zaC99Branch* r431 = r425;
-		struct std_list_List_1 v432 = v426;
-		struct mirth_mirth_zaMirth* r433 = r427;
-		struct std_list_List_1 v434 = v428;
-		bool v435 = v429;
-		struct std_list_List_1 branch_List_436;
-		struct mirth_c99_zaC99Branch* branch_zaC99Branch_437;
-		struct mirth_mirth_zaMirth* branch_zaMirth_438;
-		struct std_list_List_1 branch_List_439;
-		bool branch_Bool_440;
-		switch ((v434).tag) {
-			case std_list_List_1_Cons: {
-				struct std_list_List_1 v441;
-				VAL v442 = mtp_std_list_List_1_Cons(v434, &v441);
-				incref(v442);
-				struct mirth_type_CType v443 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v442));
-				bool v444 = mw_mirth_type_CType_phantomzy(v443);
-				struct mirth_c99_zaC99Branch* branch_zaC99Branch_445;
-				struct std_list_List_1 branch_List_446;
-				struct mirth_mirth_zaMirth* branch_zaMirth_447;
-				VAL branch__448;
-				if (v444) {
-					decref(v442);
-					STR* v449;
-					STRLIT(v449, "0", 1);
-					branch__448 = MKSTR(v449);
-					branch_zaMirth_447 = r433;
-					branch_List_446 = v432;
-					branch_zaC99Branch_445 = r431;
-				} else {
-					struct std_maybe_Maybe_1 v450 = mw_mirth_type_CTypeStackPart_labelzy(V_mirth_type_CTypeStackPart(v442));
-					struct mirth_mirth_zaMirth* branch_zaMirth_451;
-					STR* branch_Str_452;
-					switch ((v450).tag) {
+		struct std_list_List_1 v229 = v223;
+		bool v230 = v224;
+		bool v231 = v224;
+		while (v231) {
+			INT v232 = v225;
+			struct mirth_c99_zaC99Branch* r233 = r226;
+			struct mirth_mirth_zaMirth* r234 = r227;
+			struct std_list_List_1 v235 = v228;
+			struct std_list_List_1 v236 = v229;
+			bool v237 = v230;
+			struct std_list_List_1 branch_List_238;
+			struct mirth_c99_zaC99Branch* branch_zaC99Branch_239;
+			struct mirth_mirth_zaMirth* branch_zaMirth_240;
+			INT branch_Nat_241;
+			struct std_list_List_1 branch_List_242;
+			bool branch_Bool_243;
+			switch ((v236).tag) {
+				case std_list_List_1_Cons: {
+					struct std_list_List_1 v244;
+					VAL v245 = mtp_std_list_List_1_Cons(v236, &v244);
+					struct std_list_List_1 v246;
+					struct std_maybe_Maybe_1 v247 = mw_std_list_List_1_uncons(v235, &v246);
+					struct mirth_mirth_zaMirth* branch_zaMirth_248;
+					VAL branch_zux1_249;
+					switch ((v247).tag) {
 						case std_maybe_Maybe_1_Some: {
-							VAL v453 = mtp_std_maybe_Maybe_1_Some(v450);
-							struct mirth_mirth_zaMirth* v454;
-							uint64_t v455 = mw_mirth_label_Label_name(r433, V_mirth_label_Label(v453), &v454);
-							struct mirth_mirth_zaMirth* v456;
-							STR* v457 = mw_mirth_name_Name_mangled(v454, v455, &v456);
-							branch_Str_452 = v457;
-							branch_zaMirth_451 = v456;
+							VAL v250 = mtp_std_maybe_Maybe_1_Some(v247);
+							branch_zux1_249 = v250;
+							branch_zaMirth_248 = r234;
 						} break;
 						case std_maybe_Maybe_1_None: {
-							STR* v458;
-							STRLIT(v458, "Y", 1);
-							branch_Str_452 = v458;
-							branch_zaMirth_451 = r433;
+							STR* v251;
+							STRLIT(v251, "external unexpected domain", 26);
+							mw_mirth_mirth_zaMirth_fatalzeerrorzx(r234, v251);
 						} break;
 						default: {
 							do_panic(str_make("unexpected fallthrough in match\n", 32));
 						}
 					}
-					branch__448 = MKSTR(branch_Str_452);
-					branch_zaMirth_447 = branch_zaMirth_451;
-					branch_List_446 = v432;
-					branch_zaC99Branch_445 = r431;
-				}
-				struct std_list_List_1 v459;
-				struct std_maybe_Maybe_1 v460 = mw_std_list_List_1_uncons(branch_List_446, &v459);
-				struct mirth_mirth_zaMirth* branch_zaMirth_461;
-				VAL branch_zux1_462;
-				switch ((v460).tag) {
-					case std_maybe_Maybe_1_Some: {
-						VAL v463 = mtp_std_maybe_Maybe_1_Some(v460);
-						branch_zux1_462 = v463;
-						branch_zaMirth_461 = branch_zaMirth_447;
-					} break;
-					case std_maybe_Maybe_1_None: {
-						STR* v464;
-						STRLIT(v464, "external unexpected codomain", 28);
-						mw_mirth_mirth_zaMirth_fatalzeerrorzx(branch_zaMirth_447, v464);
-					} break;
-					default: {
-						do_panic(str_make("unexpected fallthrough in match\n", 32));
+					struct mirth_mirth_zaMirth* v254;
+					struct mirth_c99_zaC99Branch* v255;
+					struct std_either_zaEither_2 v256;
+					mw_mirth_c99_popzestackzepartzx(branch_zaMirth_248, r233, V_mirth_type_StackTypePart(branch_zux1_249), &v254, &v255, &v256);
+					incref(v245);
+					struct mirth_type_CType v257 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v245));
+					struct mirth_mirth_zaMirth* v258;
+					STR* v259 = mw_mirth_c99_tozectypezeexpr(v254, v256, v257, &v258);
+					incref(v245);
+					struct mirth_type_CType v260 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v245));
+					bool v261 = mw_mirth_type_CType_phantomzy(v260);
+					INT branch_Nat_262;
+					struct std_list_List_1 branch_List_263;
+					struct mirth_c99_zaC99Branch* branch_zaC99Branch_264;
+					struct mirth_mirth_zaMirth* branch_zaMirth_265;
+					struct mirth_type_CTypeStackPart branch_CTypeStackPart_266;
+					if (v261) {
+						decref(MKSTR(v259));
+						branch_CTypeStackPart_266 = V_mirth_type_CTypeStackPart(v245);
+						branch_zaMirth_265 = v258;
+						branch_zaC99Branch_264 = v255;
+						branch_List_263 = v246;
+						branch_Nat_262 = v232;
+					} else {
+						bool v267 = v255->mreachable;
+						struct mirth_c99_zaC99* r268 = v255->mzac99;
+						bool v269 = r268->mputzeenabled;
+						bool v270 = (v267 && v269);
+						r268->mputzeenabled = v270;
+						struct mirth_mirth_zaMirth* v271;
+						struct mirth_c99_zaC99* v272;
+						mw_mirth_c99_zaC99_indent(v258, r268, &v271, &v272);
+						incref(v245);
+						struct mirth_type_CType v273 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v245));
+						STR* v274 = mw_mirth_type_CType_cname(v273);
+						struct mirth_mirth_zaMirth* v275;
+						struct mirth_c99_zaC99* v276;
+						mw_mirth_c99_zaC99_put(v271, v272, v274, &v275, &v276);
+						STR* v277;
+						STRLIT(v277, " ", 1);
+						struct mirth_mirth_zaMirth* v278;
+						struct mirth_c99_zaC99* v279;
+						mw_mirth_c99_zaC99_put(v275, v276, v277, &v278, &v279);
+						incref(v245);
+						struct mirth_mirth_zaMirth* v280;
+						struct mirth_c99_zaC99* v281;
+						INT v282;
+						STR* v283 = mw_mirth_type_CTypeStackPart_c99zeargzename(v278, v279, v232, V_mirth_type_CTypeStackPart(v245), &v280, &v281, &v282);
+						struct mirth_mirth_zaMirth* v284;
+						struct mirth_c99_zaC99* v285;
+						mw_mirth_c99_zaC99_put(v280, v281, v283, &v284, &v285);
+						STR* v286;
+						STRLIT(v286, " = (", 4);
+						struct mirth_mirth_zaMirth* v287;
+						struct mirth_c99_zaC99* v288;
+						mw_mirth_c99_zaC99_put(v284, v285, v286, &v287, &v288);
+						incref(v245);
+						struct mirth_type_CType v289 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v245));
+						STR* v290 = mw_mirth_type_CType_cname(v289);
+						struct mirth_mirth_zaMirth* v291;
+						struct mirth_c99_zaC99* v292;
+						mw_mirth_c99_zaC99_put(v287, v288, v290, &v291, &v292);
+						STR* v293;
+						STRLIT(v293, ")(", 2);
+						struct mirth_mirth_zaMirth* v294;
+						struct mirth_c99_zaC99* v295;
+						mw_mirth_c99_zaC99_put(v291, v292, v293, &v294, &v295);
+						struct mirth_mirth_zaMirth* v296;
+						struct mirth_c99_zaC99* v297;
+						mw_mirth_c99_zaC99_put(v294, v295, v259, &v296, &v297);
+						STR* v298;
+						STRLIT(v298, ");", 2);
+						struct mirth_mirth_zaMirth* v299;
+						struct mirth_c99_zaC99* v300;
+						mw_mirth_c99_zaC99_put(v296, v297, v298, &v299, &v300);
+						struct mirth_mirth_zaMirth* v301;
+						struct mirth_c99_zaC99* v302;
+						mw_mirth_c99_zaC99_line(v299, v300, &v301, &v302);
+						v302->mputzeenabled = v269;
+						v255->mzac99 = v302;
+						branch_CTypeStackPart_266 = V_mirth_type_CTypeStackPart(v245);
+						branch_zaMirth_265 = v301;
+						branch_zaC99Branch_264 = v255;
+						branch_List_263 = v246;
+						branch_Nat_262 = v282;
 					}
+					decref(MK_mirth_type_CTypeStackPart(branch_CTypeStackPart_266));
+					INT v303 = WRAP_I63(1LL);
+					INT v304 = branch_Nat_262;
+					INT v305 = v303;
+					INT v306 = int_sub(v304, v305);
+					incref(MKINT(v306));
+					INT v307 = WRAP_I63(0LL);
+					INT v308 = v307;
+					bool v309 = int_le(v308, v306);
+					INT branch_Nat_310;
+					if (v309) {
+						INT v311 = v306;
+						branch_Nat_310 = v311;
+					} else {
+						decref(MKINT(v306));
+						INT v312 = WRAP_I63(0LL);
+						branch_Nat_310 = v312;
+					}
+					bool v313 = true;
+					branch_Bool_243 = v313;
+					branch_List_242 = v244;
+					branch_Nat_241 = branch_Nat_310;
+					branch_zaMirth_240 = branch_zaMirth_265;
+					branch_zaC99Branch_239 = branch_zaC99Branch_264;
+					branch_List_238 = branch_List_263;
+				} break;
+				case std_list_List_1_Nil: {
+					struct std_list_List_1 v314 = { .tag=std_list_List_1_Nil };
+					bool v315 = false;
+					branch_Bool_243 = v315;
+					branch_List_242 = v314;
+					branch_Nat_241 = v232;
+					branch_zaMirth_240 = r234;
+					branch_zaC99Branch_239 = r233;
+					branch_List_238 = v235;
+				} break;
+				default: {
+					do_panic(str_make("unexpected fallthrough in match\n", 32));
 				}
-				struct mirth_mirth_zaMirth* v467;
-				struct mirth_c99_zaC99Branch* v468;
-				mw_mirth_c99_pushzestackzepartzenamezx(branch_zaMirth_461, branch_zaC99Branch_445, value_str(branch__448), V_mirth_type_StackTypePart(branch_zux1_462), &v467, &v468);
-				bool v469 = true;
-				branch_Bool_440 = v469;
-				branch_List_439 = v441;
-				branch_zaMirth_438 = v467;
-				branch_zaC99Branch_437 = v468;
-				branch_List_436 = v459;
+			}
+			v231 = branch_Bool_243;
+			v230 = branch_Bool_243;
+			v229 = branch_List_242;
+			v228 = branch_List_238;
+			r227 = branch_zaMirth_240;
+			r226 = branch_zaC99Branch_239;
+			v225 = branch_Nat_241;
+		}
+		decref(MK_std_list_List_1(v229));
+		bool v316 = r226->mreachable;
+		struct mirth_c99_zaC99* r317 = r226->mzac99;
+		bool v318 = r317->mputzeenabled;
+		bool v319 = (v316 && v318);
+		r317->mputzeenabled = v319;
+		struct mirth_mirth_zaMirth* v320;
+		struct mirth_c99_zaC99* v321;
+		mw_mirth_c99_zaC99_indent(r227, r317, &v320, &v321);
+		incref(MK_std_maybe_Maybe_1(v16));
+		struct mirth_mirth_zaMirth* branch_zaMirth_322;
+		struct mirth_c99_zaC99* branch_zaC99_323;
+		switch ((v16).tag) {
+			case std_maybe_Maybe_1_Some: {
+				VAL v324 = mtp_std_maybe_Maybe_1_Some(v16);
+				struct mirth_type_CType v325 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v324));
+				STR* v326 = mw_mirth_type_CType_cname(v325);
+				struct mirth_mirth_zaMirth* v327;
+				struct mirth_c99_zaC99* v328;
+				mw_mirth_c99_zaC99_put(v320, v321, v326, &v327, &v328);
+				STR* v329;
+				STRLIT(v329, " Y = ", 5);
+				struct mirth_mirth_zaMirth* v330;
+				struct mirth_c99_zaC99* v331;
+				mw_mirth_c99_zaC99_put(v327, v328, v329, &v330, &v331);
+				branch_zaC99_323 = v331;
+				branch_zaMirth_322 = v330;
 			} break;
-			case std_list_List_1_Nil: {
-				struct std_list_List_1 v470 = { .tag=std_list_List_1_Nil };
-				bool v471 = false;
-				branch_Bool_440 = v471;
-				branch_List_439 = v470;
-				branch_zaMirth_438 = r433;
-				branch_zaC99Branch_437 = r431;
-				branch_List_436 = v432;
+			case std_maybe_Maybe_1_None: {
+				branch_zaC99_323 = v321;
+				branch_zaMirth_322 = v320;
 			} break;
 			default: {
 				do_panic(str_make("unexpected fallthrough in match\n", 32));
 			}
 		}
-		v430 = branch_Bool_440;
-		v429 = branch_Bool_440;
-		v428 = branch_List_439;
-		r427 = branch_zaMirth_438;
-		v426 = branch_List_436;
-		r425 = branch_zaC99Branch_437;
-	}
-	decref(MK_std_list_List_1(v428));
-	decref(MK_std_list_List_1(v426));
-	decref(MK_std_list_List_1(v221));
-	struct mirth_mirth_zaMirth* v472;
-	struct mirth_c99_zaC99* v473;
-	mw_mirth_c99_c99zeapizeexitzx(r427, r425, v49, &v472, &v473);
-	INT v474 = v473->mdepth;
-	incref(MKNAT(v474));
-	INT v475 = WRAP_I63(1LL);
-	INT v476 = v474;
-	INT v477 = v475;
-	INT v478 = int_sub(v476, v477);
-	incref(MKINT(v478));
-	INT v479 = WRAP_I63(0LL);
-	INT v480 = v479;
-	bool v481 = int_le(v480, v478);
-	INT branch_Nat_482;
-	if (v481) {
-		INT v483 = v478;
-		branch_Nat_482 = v483;
+		struct mirth_mirth_zaMirth* v332;
+		STR* v333 = mw_mirth_external_External_symbol(branch_zaMirth_322, branch_External_68, &v332);
+		struct mirth_mirth_zaMirth* v334;
+		struct mirth_c99_zaC99* v335;
+		mw_mirth_c99_zaC99_put(v332, branch_zaC99_323, v333, &v334, &v335);
+		STR* v336;
+		STRLIT(v336, "(", 1);
+		struct mirth_mirth_zaMirth* v337;
+		struct mirth_c99_zaC99* v338;
+		mw_mirth_c99_zaC99_put(v334, v335, v336, &v337, &v338);
+		INT v339 = WRAP_I63(1LL);
+		decref(MKNAT(v225));
+		incref(MK_mirth_type_CTypeArrow(v14));
+		struct mirth_type_CTypeStack* v340 = v14->mdom;
+		incref(MK_mirth_type_CTypeStack(v340));
+		decref(MK_mirth_type_CTypeArrow(v14));
+		struct std_list_List_1 v341 = v340->mparts;
+		incref(MK_std_list_List_1(v341));
+		decref(MK_mirth_type_CTypeStack(v340));
+		struct std_list_List_1 v342 = { .tag=std_list_List_1_Nil };
+		struct std_list_List_1 v343;
+		mw_std_list_List_1_buildzx(v342, &v343);
+		bool v344 = true;
+		struct mirth_mirth_zaMirth* r345 = v337;
+		struct mirth_c99_zaC99* r346 = v338;
+		INT v347 = v339;
+		struct std_list_List_1 r348 = v343;
+		struct std_list_List_1 v349 = v341;
+		bool v350 = v344;
+		bool v351 = v344;
+		while (v351) {
+			struct mirth_mirth_zaMirth* r352 = r345;
+			struct mirth_c99_zaC99* r353 = r346;
+			INT v354 = v347;
+			struct std_list_List_1 r355 = r348;
+			struct std_list_List_1 v356 = v349;
+			bool v357 = v350;
+			struct mirth_mirth_zaMirth* branch_zaMirth_358;
+			struct mirth_c99_zaC99* branch_zaC99_359;
+			INT branch_Nat_360;
+			struct std_list_List_1 branch_zaLister_361;
+			struct std_list_List_1 branch_List_362;
+			bool branch_Bool_363;
+			switch ((v356).tag) {
+				case std_list_List_1_Cons: {
+					struct std_list_List_1 v364;
+					VAL v365 = mtp_std_list_List_1_Cons(v356, &v364);
+					incref(v365);
+					struct mirth_type_CType v366 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v365));
+					bool v367 = mw_mirth_type_CType_phantomzy(v366);
+					struct mirth_mirth_zaMirth* branch_zaMirth_368;
+					struct mirth_c99_zaC99* branch_zaC99_369;
+					INT branch_Nat_370;
+					struct std_maybe_Maybe_1 branch_Maybe_371;
+					if (v367) {
+						decref(v365);
+						struct std_maybe_Maybe_1 v372 = { .tag=std_maybe_Maybe_1_None };
+						branch_Maybe_371 = v372;
+						branch_Nat_370 = v354;
+						branch_zaC99_369 = r353;
+						branch_zaMirth_368 = r352;
+					} else {
+						struct mirth_mirth_zaMirth* v373;
+						struct mirth_c99_zaC99* v374;
+						INT v375;
+						STR* v376 = mw_mirth_type_CTypeStackPart_c99zeargzename(r352, r353, v354, V_mirth_type_CTypeStackPart(v365), &v373, &v374, &v375);
+						struct std_maybe_Maybe_1 v377 = mtw_std_maybe_Maybe_1_Some(MKSTR(v376));
+						branch_Maybe_371 = v377;
+						branch_Nat_370 = v375;
+						branch_zaC99_369 = v374;
+						branch_zaMirth_368 = v373;
+					}
+					INT v378 = WRAP_I63(1LL);
+					INT v379 = branch_Nat_370;
+					INT v380 = v378;
+					INT v381 = int_add(v379, v380);
+					INT v382 = v381;
+					struct std_list_List_1 v383;
+					mw_std_maybe_Maybe_1_for_1_sp3(r355, branch_Maybe_371, &v383);
+					bool v384 = true;
+					branch_Bool_363 = v384;
+					branch_List_362 = v364;
+					branch_zaLister_361 = v383;
+					branch_Nat_360 = v382;
+					branch_zaC99_359 = branch_zaC99_369;
+					branch_zaMirth_358 = branch_zaMirth_368;
+				} break;
+				case std_list_List_1_Nil: {
+					struct std_list_List_1 v385 = { .tag=std_list_List_1_Nil };
+					bool v386 = false;
+					branch_Bool_363 = v386;
+					branch_List_362 = v385;
+					branch_zaLister_361 = r355;
+					branch_Nat_360 = v354;
+					branch_zaC99_359 = r353;
+					branch_zaMirth_358 = r352;
+				} break;
+				default: {
+					do_panic(str_make("unexpected fallthrough in match\n", 32));
+				}
+			}
+			v351 = branch_Bool_363;
+			v350 = branch_Bool_363;
+			v349 = branch_List_362;
+			r348 = branch_zaLister_361;
+			v347 = branch_Nat_360;
+			r346 = branch_zaC99_359;
+			r345 = branch_zaMirth_358;
+		}
+		decref(MK_std_list_List_1(v349));
+		struct std_list_List_1 v387 = mw_std_list_zaLister_1_donezx(r348);
+		struct std_list_List_1 v388;
+		struct std_maybe_Maybe_1 v389 = mw_std_list_List_1_uncons(v387, &v388);
+		struct mirth_mirth_zaMirth* branch_zaMirth_390;
+		struct mirth_c99_zaC99* branch_zaC99_391;
+		switch ((v389).tag) {
+			case std_maybe_Maybe_1_Some: {
+				VAL v392 = mtp_std_maybe_Maybe_1_Some(v389);
+				struct mirth_mirth_zaMirth* v393;
+				struct mirth_c99_zaC99* v394;
+				mw_mirth_c99_zaC99_put(r345, r346, value_str(v392), &v393, &v394);
+				branch_zaC99_391 = v394;
+				branch_zaMirth_390 = v393;
+			} break;
+			case std_maybe_Maybe_1_None: {
+				branch_zaC99_391 = r346;
+				branch_zaMirth_390 = r345;
+			} break;
+			default: {
+				do_panic(str_make("unexpected fallthrough in match\n", 32));
+			}
+		}
+		bool v395 = true;
+		struct mirth_mirth_zaMirth* r396 = branch_zaMirth_390;
+		struct mirth_c99_zaC99* r397 = branch_zaC99_391;
+		struct std_list_List_1 v398 = v388;
+		bool v399 = v395;
+		bool v400 = v395;
+		while (v400) {
+			struct mirth_mirth_zaMirth* r401 = r396;
+			struct mirth_c99_zaC99* r402 = r397;
+			struct std_list_List_1 v403 = v398;
+			bool v404 = v399;
+			struct mirth_mirth_zaMirth* branch_zaMirth_405;
+			struct mirth_c99_zaC99* branch_zaC99_406;
+			struct std_list_List_1 branch_List_407;
+			bool branch_Bool_408;
+			switch ((v403).tag) {
+				case std_list_List_1_Cons: {
+					struct std_list_List_1 v409;
+					VAL v410 = mtp_std_list_List_1_Cons(v403, &v409);
+					STR* v411;
+					STRLIT(v411, ", ", 2);
+					struct mirth_mirth_zaMirth* v412;
+					struct mirth_c99_zaC99* v413;
+					mw_mirth_c99_zaC99_put(r401, r402, v411, &v412, &v413);
+					struct mirth_mirth_zaMirth* v414;
+					struct mirth_c99_zaC99* v415;
+					mw_mirth_c99_zaC99_put(v412, v413, value_str(v410), &v414, &v415);
+					bool v416 = true;
+					branch_Bool_408 = v416;
+					branch_List_407 = v409;
+					branch_zaC99_406 = v415;
+					branch_zaMirth_405 = v414;
+				} break;
+				case std_list_List_1_Nil: {
+					struct std_list_List_1 v417 = { .tag=std_list_List_1_Nil };
+					bool v418 = false;
+					branch_Bool_408 = v418;
+					branch_List_407 = v417;
+					branch_zaC99_406 = r402;
+					branch_zaMirth_405 = r401;
+				} break;
+				default: {
+					do_panic(str_make("unexpected fallthrough in match\n", 32));
+				}
+			}
+			v400 = branch_Bool_408;
+			v399 = branch_Bool_408;
+			v398 = branch_List_407;
+			r397 = branch_zaC99_406;
+			r396 = branch_zaMirth_405;
+		}
+		decref(MK_std_list_List_1(v398));
+		STR* v419;
+		STRLIT(v419, ");", 2);
+		struct mirth_mirth_zaMirth* v420;
+		struct mirth_c99_zaC99* v421;
+		mw_mirth_c99_zaC99_put(r396, r397, v419, &v420, &v421);
+		struct mirth_mirth_zaMirth* v422;
+		struct mirth_c99_zaC99* v423;
+		mw_mirth_c99_zaC99_line(v420, v421, &v422, &v423);
+		v423->mputzeenabled = v318;
+		r226->mzac99 = v423;
+		struct mirth_mirth_zaMirth* v424;
+		struct mirth_type_ArrowType* v425 = mw_mirth_external_External_type(v422, branch_External_68, &v424);
+		struct mirth_type_StackType v426 = v425->mcod;
+		incref(MK_mirth_type_StackType(v426));
+		decref(MK_mirth_type_ArrowType(v425));
+		struct mirth_mirth_zaMirth* v427;
+		struct std_list_List_1 v428 = mw_mirth_type_StackType_parts(v424, v426, &v427);
+		incref(MK_mirth_type_CTypeArrow(v14));
+		struct mirth_type_CTypeStack* v429 = v14->mcod;
+		incref(MK_mirth_type_CTypeStack(v429));
+		decref(MK_mirth_type_CTypeArrow(v14));
+		struct std_list_List_1 v430 = v429->mparts;
+		incref(MK_std_list_List_1(v430));
+		decref(MK_mirth_type_CTypeStack(v429));
+		bool v431 = true;
+		struct mirth_c99_zaC99Branch* r432 = r226;
+		struct std_list_List_1 v433 = v428;
+		struct mirth_mirth_zaMirth* r434 = v427;
+		struct std_list_List_1 v435 = v430;
+		bool v436 = v431;
+		bool v437 = v431;
+		while (v437) {
+			struct mirth_c99_zaC99Branch* r438 = r432;
+			struct std_list_List_1 v439 = v433;
+			struct mirth_mirth_zaMirth* r440 = r434;
+			struct std_list_List_1 v441 = v435;
+			bool v442 = v436;
+			struct std_list_List_1 branch_List_443;
+			struct mirth_c99_zaC99Branch* branch_zaC99Branch_444;
+			struct mirth_mirth_zaMirth* branch_zaMirth_445;
+			struct std_list_List_1 branch_List_446;
+			bool branch_Bool_447;
+			switch ((v441).tag) {
+				case std_list_List_1_Cons: {
+					struct std_list_List_1 v448;
+					VAL v449 = mtp_std_list_List_1_Cons(v441, &v448);
+					incref(v449);
+					struct mirth_type_CType v450 = mw_mirth_type_CTypeStackPart_ctype(V_mirth_type_CTypeStackPart(v449));
+					bool v451 = mw_mirth_type_CType_phantomzy(v450);
+					struct mirth_c99_zaC99Branch* branch_zaC99Branch_452;
+					struct std_list_List_1 branch_List_453;
+					struct mirth_mirth_zaMirth* branch_zaMirth_454;
+					VAL branch__455;
+					if (v451) {
+						decref(v449);
+						STR* v456;
+						STRLIT(v456, "0", 1);
+						branch__455 = MKSTR(v456);
+						branch_zaMirth_454 = r440;
+						branch_List_453 = v439;
+						branch_zaC99Branch_452 = r438;
+					} else {
+						struct std_maybe_Maybe_1 v457 = mw_mirth_type_CTypeStackPart_labelzy(V_mirth_type_CTypeStackPart(v449));
+						struct mirth_mirth_zaMirth* branch_zaMirth_458;
+						STR* branch_Str_459;
+						switch ((v457).tag) {
+							case std_maybe_Maybe_1_Some: {
+								VAL v460 = mtp_std_maybe_Maybe_1_Some(v457);
+								struct mirth_mirth_zaMirth* v461;
+								uint64_t v462 = mw_mirth_label_Label_name(r440, V_mirth_label_Label(v460), &v461);
+								struct mirth_mirth_zaMirth* v463;
+								STR* v464 = mw_mirth_name_Name_mangled(v461, v462, &v463);
+								branch_Str_459 = v464;
+								branch_zaMirth_458 = v463;
+							} break;
+							case std_maybe_Maybe_1_None: {
+								STR* v465;
+								STRLIT(v465, "Y", 1);
+								branch_Str_459 = v465;
+								branch_zaMirth_458 = r440;
+							} break;
+							default: {
+								do_panic(str_make("unexpected fallthrough in match\n", 32));
+							}
+						}
+						branch__455 = MKSTR(branch_Str_459);
+						branch_zaMirth_454 = branch_zaMirth_458;
+						branch_List_453 = v439;
+						branch_zaC99Branch_452 = r438;
+					}
+					struct std_list_List_1 v466;
+					struct std_maybe_Maybe_1 v467 = mw_std_list_List_1_uncons(branch_List_453, &v466);
+					struct mirth_mirth_zaMirth* branch_zaMirth_468;
+					VAL branch_zux1_469;
+					switch ((v467).tag) {
+						case std_maybe_Maybe_1_Some: {
+							VAL v470 = mtp_std_maybe_Maybe_1_Some(v467);
+							branch_zux1_469 = v470;
+							branch_zaMirth_468 = branch_zaMirth_454;
+						} break;
+						case std_maybe_Maybe_1_None: {
+							STR* v471;
+							STRLIT(v471, "external unexpected codomain", 28);
+							mw_mirth_mirth_zaMirth_fatalzeerrorzx(branch_zaMirth_454, v471);
+						} break;
+						default: {
+							do_panic(str_make("unexpected fallthrough in match\n", 32));
+						}
+					}
+					struct mirth_mirth_zaMirth* v474;
+					struct mirth_c99_zaC99Branch* v475;
+					mw_mirth_c99_pushzestackzepartzenamezx(branch_zaMirth_468, branch_zaC99Branch_452, value_str(branch__455), V_mirth_type_StackTypePart(branch_zux1_469), &v474, &v475);
+					bool v476 = true;
+					branch_Bool_447 = v476;
+					branch_List_446 = v448;
+					branch_zaMirth_445 = v474;
+					branch_zaC99Branch_444 = v475;
+					branch_List_443 = v466;
+				} break;
+				case std_list_List_1_Nil: {
+					struct std_list_List_1 v477 = { .tag=std_list_List_1_Nil };
+					bool v478 = false;
+					branch_Bool_447 = v478;
+					branch_List_446 = v477;
+					branch_zaMirth_445 = r440;
+					branch_zaC99Branch_444 = r438;
+					branch_List_443 = v439;
+				} break;
+				default: {
+					do_panic(str_make("unexpected fallthrough in match\n", 32));
+				}
+			}
+			v437 = branch_Bool_447;
+			v436 = branch_Bool_447;
+			v435 = branch_List_446;
+			r434 = branch_zaMirth_445;
+			v433 = branch_List_443;
+			r432 = branch_zaC99Branch_444;
+		}
+		decref(MK_std_list_List_1(v435));
+		decref(MK_std_list_List_1(v433));
+		decref(MKNAT(v347));
+		decref(MK_std_list_List_1(v228));
+		struct mirth_mirth_zaMirth* v479;
+		struct mirth_c99_zaC99* v480;
+		mw_mirth_c99_c99zeapizeexitzx(r434, r432, v56, &v479, &v480);
+		INT v481 = v480->mdepth;
+		incref(MKNAT(v481));
+		INT v482 = WRAP_I63(1LL);
+		INT v483 = v481;
+		INT v484 = v482;
+		INT v485 = int_sub(v483, v484);
+		incref(MKINT(v485));
+		INT v486 = WRAP_I63(0LL);
+		INT v487 = v486;
+		bool v488 = int_le(v487, v485);
+		INT branch_Nat_489;
+		if (v488) {
+			INT v490 = v485;
+			branch_Nat_489 = v490;
+		} else {
+			decref(MKINT(v485));
+			INT v491 = WRAP_I63(0LL);
+			branch_Nat_489 = v491;
+		}
+		INT v492 = v480->mdepth;
+		decref(MKNAT(v492));
+		v480->mdepth = branch_Nat_489;
+		struct mirth_mirth_zaMirth* v493;
+		struct mirth_c99_zaC99* v494;
+		mw_mirth_c99_zaC99_c99zeline_1_sp2(v479, v480, &v493, &v494);
+		decref(MK_std_maybe_Maybe_1(v16));
+		decref(MK_mirth_type_CTypeArrow(v14));
+		branch_zaC99_12 = v494;
+		branch_zaMirth_11 = v493;
+		branch_External_10 = branch_External_68;
 	} else {
-		decref(MKINT(v478));
-		INT v484 = WRAP_I63(0LL);
-		branch_Nat_482 = v484;
+		branch_zaC99_12 = in_zaC99_2;
+		branch_zaMirth_11 = v7;
+		branch_External_10 = in_External_3;
 	}
-	INT v485 = v473->mdepth;
-	decref(MKNAT(v485));
-	v473->mdepth = branch_Nat_482;
-	struct mirth_mirth_zaMirth* v486;
-	struct mirth_c99_zaC99* v487;
-	mw_mirth_c99_zaC99_c99zeline_1_sp2(v472, v473, &v486, &v487);
-	decref(MKNAT(v340));
-	decref(MK_std_maybe_Maybe_1(v9));
-	decref(MK_mirth_type_CTypeArrow(v7));
-	*out_zaC99_5 = v487;
-	*out_zaMirth_4 = v486;
+	*out_zaC99_5 = branch_zaC99_12;
+	*out_zaMirth_4 = branch_zaMirth_11;
 }
 static STR* mw_mirth_type_CTypeStackPart_c99zeargzename (struct mirth_mirth_zaMirth* in_zaMirth_1, struct mirth_c99_zaC99* in_zaC99_2, INT in_Nat_3, struct mirth_type_CTypeStackPart in_CTypeStackPart_4, struct mirth_mirth_zaMirth* *out_zaMirth_5, struct mirth_c99_zaC99* *out_zaC99_6, INT *out_Nat_7) {
 	struct std_maybe_Maybe_1 v9 = mw_mirth_type_CTypeStackPart_labelzy(in_CTypeStackPart_4);
