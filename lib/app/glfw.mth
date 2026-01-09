@@ -32,16 +32,89 @@ struct GLFWmonitor {
 	}
 }
 
-# ||| Function pointer type for window position callbacks.
-# def-type GLFWwindowposfun(*c) [ *c +GLFW(*c) |- GLFWwindow CInt CInt -- ]
-def-type GLFWwindowposfun(*c) [ *c |- ]
+# ||| The function pointer type for window position callbacks.
+# def-type GLFWwindowposfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- xpos:CInt ypos:CInt -- ]
 
+# ||| The function pointer type for window size callbacks.
+# def-type GLFWwindowsizefun(*c) [ *c +GLFW(*c) window:GLFWwindow |- width:CInt height:CInt -- ]
+
+# ||| The function pointer type for window close callbacks.
+# def-type GLFWwindowclosefun(*c) [ *c +GLFW(*c) window:GLFWwindow |- ]
+
+# ||| The function pointer type for window content refresh callbacks.
+# def-type GLFWwindowrefreshfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- ]
+
+# ||| The function pointer type for window focus callbacks.
+# def-type GLFWwindowfocusfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- focused:CInt -- ]
+
+# ||| The function pointer type for window iconify callbacks.
+# def-type GLFWwindowiconifyfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- iconified:CInt -- ]
+
+# ||| The function pointer type for window maximize callbacks.
+# def-type GLFWwindowmaximizefun(*c) [ *c +GLFW(*c) window:GLFWwindow |- maximized:CInt -- ]
+
+# ||| The function pointer type for framebuffer size callbacks.
+# def-type GLFWframebuffersizefun(*c) [ *c +GLFW(*c) window:GLFWwindow |- width:CInt height:CInt -- ]
+
+# ||| The function pointer type for window content scale callbacks.
+# def-type GLFWwindowcontentscalefun(*c) [ *c +GLFW(*c) window:GLFWwindow |- xscale:F32 yscale:F32 -- ]
+
+||| The function pointer type for mouse button callbacks.
+def-type GLFWmousebuttonfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- button:CInt action:CInt mods:CInt -- ]
+
+||| The function pointer type for cursor position callbacks.
+def-type GLFWcursorposfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- xpos:F64 ypos:F64 -- ]
+
+||| The function pointer type for cursor enter/leave callbacks.
+def-type GLFWcursorenterfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- entered:CInt -- ]
+
+||| The function pointer type for scroll callbacks.
+def-type GLFWscrollfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- xoffset:F64 yoffset:F64 -- ]
+
+||| The function pointer type for keyboard key callbacks.
+def-type GLFWkeyfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- key:CInt scancode:CInt action:CInt mods:CInt -- ]
+
+||| The function pointer type for Unicode character callbacks.
+def-type GLFWcharfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- codepoint:CUInt -- ]
+
+||| The function pointer type for Unicode character with modifiers callbacks.
+def-type GLFWcharmodsfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- codepoint:CUInt mods:CInt -- ]
+
+||| The function pointer type for path drop callbacks.
+def-type GLFWdropfun(*c) [ *c +GLFW(*c) window:GLFWwindow |- path_count:CInt paths:CPtr(CStr) -- ]
+
+||| The function pointer type for joystick configuration callbacks.
+def-type GLFWjoystickfun(*c) [ *c +GLFW(*c) jid:CInt |- event:CInt -- ]
 
 # ||| Image data
 # struct GLFWimage {
 #	width: CInt
 #	height: CInt
 #	pixels: CPtr(CUChar)
+# }
+
+# ||| Gamepad input state
+# struct GLFWgamepadstate {
+#   buttons: [CUChar,15]
+# 	axes: [F32,6]
+# }
+
+# ||| Video mode type
+# struct GLFWvidmode {
+# 	width: CInt
+#	height: CInt
+#	redBits: CInt
+#	greenBits: CInt
+#	blueBits: CInt
+#	refreshRate: CInt
+# }
+
+# ||| Gamma ramp
+# struct GLFWgammaramp {
+# 	red: CPtr(CUShort)
+#	green: CPtr(CUShort)
+#	blue: CPtr(CUShort)
+#	size: CUInt
 # }
 
 # Functions that are callable before glfwInit.
@@ -204,7 +277,30 @@ struct +GLFW(*c) {
 
 		# ||| Sets the position callback for the specified window.
 		# glfwSetWindowPosCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowposfun(*c) -- GLFWwindowposfun(*c) ]
-		glfwSetWindowPosCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowposfun(*c) -- ]
+
+		# ||| Sets the size callback for the specified window.
+		# glfwSetWindowSizeCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowsizefun(*c) -- GLFWwindowsizefun(*c) ]
+
+		# ||| Sets the close callback for the specified window.
+		# glfwSetWindowCloseCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowclosefun(*c) -- GLFWwindowclosefun(*c) ]
+
+		# ||| Sets the refresh callback for the specified window.
+		# glfwSetWindowRefreshCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowrefreshfun(*c) -- GLFWwindowrefreshfun(*c) ]
+
+		# ||| Sets the focus callback for the specified window.
+		# glfwSetWindowFocusCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowfocusfun(*c) -- GLFWwindowfocusfun(*c) ]
+
+		# ||| Sets the iconify callback for the specified window.
+		# glfwSetWindowIconifyCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowiconifyfun(*c) -- GLFWwindowiconifyfun(*c) ]
+
+		# ||| Sets the maximize callback for the specified window.
+		# glfwSetWindowMaximizeCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowmaximizefun(*c) -- GLFWwindowmaximizefun(*c) ]
+
+		# ||| Sets the framebuffer resize callback for the specified window.
+		# glfwSetFramebufferSizeCallback [ +GLFW(*c) window:GLFWwindow |- GLFWframebuffersizefun(*c) -- GLFWframebuffersizefun(*c) ]
+
+		# ||| Sets the window content scale callback for the specified window.
+		# glfwSetWindowContentScaleCallback [ +GLFW(*c) window:GLFWwindow |- GLFWwindowcontentscalefun(*c) -- GLFWwindowcontentscalefun(*c) ]
 
 		||| Processes all pending events.
 		glfwPollEvents [ *c +GLFW(*c) |- ]
@@ -220,6 +316,171 @@ struct +GLFW(*c) {
 
 		||| Swaps the front and back buffers of the specified window.
 		glfwSwapBuffers [ +GLFW(*c) window:GLFWwindow |- ]
+
+		||| Returns the value of an input option for the specified window.
+		glfwGetInputMode [ +GLFW(*c) window:GLFWwindow |- mode:CInt -- CInt ]
+
+		||| Sets an input option for the specified window.
+		glfwSetInputMode [ +GLFW(*c) window:GLFWwindow |- mode:CInt value:CInt -- ]
+
+ 		||| Returns whether raw mouse motion is supported.
+ 		glfwRawMouseMotionSupported [ +GLFW(*c) |- CInt ]
+
+ 		||| Returns the layout-specific name of the specified printable key.
+ 		glfwGetKeyName [ +GLFW(*c) |- key:CInt scancode:CInt -- CStr ]
+
+ 		||| Returns the platform-specific scancode of the specified key.
+ 		glfwGetKeyScancode [ +GLFW(*c) |- key:CInt -- CInt ]
+
+	 	||| Returns the last reported state of a keyboard key for the specified window.
+	 	glfwGetKey [ +GLFW(*c) window:GLFWwindow |- key:CInt -- CInt ]
+
+		||| Returns the last reported state of a mouse button for the specified window.
+		glfwGetMouseButton [ +GLFW(*c) window:GLFWwindow |- button:CInt -- CInt ]
+
+		||| Retrieves the position of the cursor relative to the content area of the window.
+		glfwGetCursorPos [ +GLFW(*c) window:GLFWwindow |- xpos:CPtr(F64) ypos:CPtr(F64) -- ]
+
+		||| Sets the position of the cursor, relative to the content area of the window.
+		glfwSetCursorPos [ +GLFW(*c) window:GLFWwindow |- xpos:F64 ypos:F64 -- ]
+
+		# ||| Creates a custom cursor.
+		# glfwCreateCursor [ +GLFW(*c) |- image:CPtr(CConst(GLFWimage)) xhot:CInt yhot:CInt -- GLFWCursor ]
+
+		||| Creates a cursor with a standard shape.
+		glfwCreateStandardCursor [ +GLFW(*c) |- shape:CInt -- GLFWcursor ]
+
+		||| Destroys a cursor.
+		glfwDestroyCursor [ +GLFW(*c) |- GLFWcursor -- ]
+
+		||| Sets the cursor for the window.
+		glfwSetCursor [ +GLFW(*c) window:GLFWwindow cursor:GLFWcursor |- ]
+
+		||| Sets the key callback.
+		glfwSetKeyCallback [ +GLFW(*c) window:GLFWwindow |- GLFWkeyfun(*c) -- GLFWkeyfun(*c) ]
+
+		||| Sets the Unicode character callback.
+		glfwSetCharCallback [ +GLFW(*c) window:GLFWwindow |- GLFWcharfun(*c) -- GLFWcharfun(*c) ]
+
+		||| Sets the Unicode character with modifiers callback.
+		glfwSetCharModsCallback [ +GLFW(*c) window:GLFWwindow |- GLFWcharmodsfun(*c) -- GLFWcharmodsfun(*c) ]
+
+		||| Sets the mouse button callback.
+		glfwSetMouseButtonCallback [ +GLFW(*c) window:GLFWwindow |- GLFWmousebuttonfun(*c) -- GLFWmousebuttonfun(*c) ]
+
+		||| Sets the cursor position callback.
+		glfwSetCursorPosCallback [ +GLFW(*c) window:GLFWwindow |- GLFWcursorposfun(*c) -- GLFWcursorposfun(*c) ]
+
+		||| Sets the cursor enter/leave callback.
+		glfwSetCursorEnterCallback [ +GLFW(*c) window:GLFWwindow |- GLFWcursorenterfun(*c) -- GLFWcursorenterfun(*c) ]
+
+		||| Sets the scroll callback.
+		glfwSetScrollCallback [ +GLFW(*c) window:GLFWwindow |- GLFWscrollfun(*c) -- GLFWscrollfun(*c) ]
+
+		||| Sets the path drop callback.
+		glfwSetDropCallback [ +GLFW(*c) window:GLFWwindow |- GLFWdropfun(*c) -- GLFWdropfun(*c) ]
+
+		||| Returns whether the specified joystick is present.
+		glfwJoystickPresent [ +GLFW(*c) jid:CInt |- CInt ]
+
+		||| Returns the values of all axes of the specified joystick.
+		glfwGetJoystickAxes [ +GLFW(*c) jid:CInt |- count:CPtr(CInt) -- CPtr(CConst(F32)) ]
+
+		||| Returns the state of all buttons of the specified joystick.
+		glfwGetJoystickButtons [ +GLFW(*c) jid:CInt |- count:CPtr(CInt) -- CPtr(CConst(CUChar)) ]
+
+		||| Returns the state of all hats of the specified joystick.
+		glfwGetJoystickHats [ +GLFW(*c) jid:CInt |- count:CPtr(CInt) -- CPtr(CConst(CUChar)) ]
+
+		||| Returns the name of the specified joystick.
+		glfwGetJoystickName [ +GLFW(*c) jid:CInt |- CStr ]
+
+		||| Returns the SDL compatible GUID of the specified joystick.
+		glfwGetJoystickGUID [ +GLFW(*c) jid:CInt |- CStr ]
+
+		||| Sets the user pointer of the specified joystick.
+		glfwSetJoystickUserPointer [ +GLFW(*c) jid:CInt |- Ptr -- ]
+
+		||| Returns the user pointer of the specified joystick.
+		glfwGetJoystickUserPointer [ +GLFW(*c) jid:CInt |- Ptr ]
+
+		||| Returns whether the specified joystick has a gamepad mapping.
+		glfwJoystickIsGamepad [ +GLFW(*c) jid:CInt |- CInt ]
+
+		||| Sets the joystick configuration callback.
+		glfwSetJoystickCallback [ +GLFW(*c) jid:CInt |- GLFWjoystickfun(*c) -- GLFWjoystickfun(*c) ]
+
+		||| Adds the specified SDL_GameControllerDB gamepad mappings.
+		glfwUpdateGamepadMappings [ +GLFW(*c) |- CStr -- CInt ]
+
+		||| Returns the human-readable gamepad name for the specified joystick.
+		glfwGetGamepadName [ +GLFW(*c) jid:CInt |- CStr ]
+
+		# ||| Retrieves the state of the specified joystick remapped as a gamepad.
+		# glfwGetGamepadState [ +GLFW(*c) jid:CInt |- CPtr(GLFWgamepadstate) -- CInt ]
+
+		||| Sets the clipboard to the specified string.
+		glfwSetClipboardString [ +GLFW(*c) window:GLFWwindow |- CStr -- ]
+
+		||| Returns the contents of the clipboard as a string.
+		glfwGetClipboardString [ +GLFW(*c) window:GLFWwindow |- CStr ]
+
+		||| Returns the GLFW time.
+		glfwGetTime [ +GLFW(*c) |- F64 ]
+
+		||| Sets the GLFW time.
+		glfwSetTime [ +GLFW(*c) |- F64 -- ]
+
+		||| Returns the current value of the raw timer.
+		glfwGetTimerValue [ +GLFW(*c) |- U64 ]
+
+		||| Returns the frequence, in Hz, of the raw timer.
+		glfwGetTimerFrequency [ +GLFW(*c) |- U64 ]
+
+		||| Returns the currently connected monitors.
+		glfwGetMonitors [ +GLFW(*c) |- count:CPtr(CInt) -- CPtr(GLFWmonitor) ]
+
+		||| Returns the primary monitor.
+		glfwGetPrimaryMonitor [ +GLFW(*c) |- GLFWmonitor ]
+
+		||| Returns the position of the monitor's viewport on the virtual screen.
+		glfwGetMonitorPos [ +GLFW(*c) monitor:GLFWmonitor |- xpos:CPtr(CInt) ypos:CPtr(CInt) -- ]
+
+		||| Retrieves the work area of the monitor.
+		glfwGetMonitorWorkarea [ +GLFW(*c) monitor:GLFWmonitor |- xpos:CPtr(CInt) ypos:CPtr(CInt) width:CPtr(CInt) height:CPtr(CInt) -- ]
+
+		||| Returns the physical size of the monitor.
+		glfwGetMonitorPhysicalSize [ +GLFW(*c) monitor:GLFWmonitor |- widthMM:CPtr(CInt) heightMM:CPtr(CInt) -- ]
+
+		||| Retrieves the content scale for the specified monitor.
+		glfwGetMonitorContentScale [ +GLFW(*c) monitor:GLFWmonitor |- xscale:CPtr(F32) yscale:CPtr(F32) -- ]
+
+		||| Returns the name of the specified monitor.
+		glfwGetMonitorName [ +GLFW(*c) monitor:GLFWmonitor |- CStr ]
+
+		||| Sets the user pointer of the specified monitor.
+		glfwSetMonitorUserPointer [ +GLFW(*c) monitor:GLFWmonitor |- Ptr -- ]
+
+		||| Returns the user pointer of the specified monitor.
+		glfwGetMonitorUserPointer [ +GLFW(*c) monitor:GLFWmonitor |- Ptr ]
+
+		# ||| Sets the monitor configuration callback.
+		# glfwSetMonitorCallback [ +GLFW(*c) |- GLFWmonitorfun(*c) -- GLFWmonitorfun(*c) ]
+
+		# ||| Returns the available video modes for the specified monitor.
+		# glfwGetVideoModes [ +GLFW(*c) monitor:GLFWmonitor |- count:CPtr(CInt) -- CPtr(CConst(GLFWvidmode)) ]
+
+		# ||| Returns the current mode of the specified monitor.
+		# glfwGetVideoMode [ +GLFW(*c) monitor:GLFWmonitor |- CPtr(CConst(GLFWvidmode)) ]
+
+		||| Generates a gamma ramp and sets it for the specified monitor.
+		glfwSetGamma [ +GLFW(*c) monitor:GLFWmonitor |- F32 -- ]
+
+		# ||| Returns the current gamma ramp for the specified monitor.
+		# glfwGetGammaRamp [ +GLFW(*c) monitor:GLFWmonitor |- CPtr(CConst(GLFWgammaramp)) ]
+
+		# ||| Sets the current gamma ramp for the specified monitor.
+		# glfwSetGammaRamp [ +GLFW(*c) monitor:GLFWmonitor |- CPtr(CConst(GLFWgammaramp)) --- ]
 	}
 }
 
@@ -239,7 +500,7 @@ inline def GLFW_HAT_RIGHT_DOWN [ CInt ] { GLFW_HAT_RIGHT GLFW_HAT_DOWN or }
 inline def GLFW_HAT_LEFT_UP [ CInt ] { GLFW_HAT_LEFT GLFW_HAT_UP or }
 inline def GLFW_HAT_LEFT_DOWN [ CInt ] { GLFW_HAT_LEFT GLFW_HAT_DOWN or }
 
-inline def GLFW_KEY_UNKNOWN  [ CInt ] { 1 >CInt }
+inline def GLFW_KEY_UNKNOWN  [ CInt ] { -1 >CInt }
 inline def GLFW_KEY_SPACE [ CInt ] { 32 >CInt }
 inline def GLFW_KEY_APOSTROPHE [ CInt ] { 39 >CInt } # '
 inline def GLFW_KEY_COMMA [ CInt ] { 44 >CInt } # ,
