@@ -187,3 +187,7 @@ bin/hello: bin/hello.c
 
 bin/opengl-window: bin/opengl-window.c
 	$(CC) -o bin/opengl-window bin/opengl-window.c `pkg-config --libs glfw3`
+
+bin/opengl-triangle: bin/opengl-triangle.c
+	$(CC) -o bin/opengl-triangle bin/opengl-triangle.c `pkg-config --libs glfw3`
+

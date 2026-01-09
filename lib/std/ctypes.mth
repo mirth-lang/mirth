@@ -25,6 +25,13 @@ inline patch CChar {
     def  U8.>CChar [ U8  -- CChar ] { >U64 >CChar }
 
     def repr; [ CChar +Str -- +Str ] { CChar -> repr; " CChar"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CChar) -- *y ) *x CChar -- *y CChar ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CChar)) -- *y ) *x CChar -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CIChar {
@@ -41,6 +48,13 @@ inline patch CIChar {
     def  I8.>CIChar [ I8  -- CIChar ] { >I64 >CIChar }
 
     def repr; [ CIChar +Str -- +Str ] { CIChar -> repr; " CIChar"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CIChar) -- *y ) *x CIChar -- *y CIChar ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CIChar)) -- *y ) *x CIChar -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CUChar {
@@ -59,6 +73,13 @@ inline patch CUChar {
     def  U8.>CUChar [  U8 -- CUChar ] { >U64 CUChar }
 
     def repr; [ CUChar +Str -- +Str ] { CUChar -> repr; " CUChar"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CUChar) -- *y ) *x CUChar -- *y CUChar ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUChar)) -- *y ) *x CUChar -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CShort {
@@ -73,6 +94,13 @@ inline patch CShort {
     def I16.>CShort [ I16 -- CShort ] { >I64 CShort }
 
     def repr; [ CShort +Str -- +Str ] { CShort -> repr; " CShort"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CShort) -- *y ) *x CShort -- *y CShort ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CShort)) -- *y ) *x CShort -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CUShort {
@@ -90,6 +118,13 @@ inline patch CUShort {
     def U16.>CUShort [ U16 -- CUShort ] { >U64 CUShort }
 
     def repr; [ CUShort +Str -- +Str ] { CUShort -> repr; " CUShort"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CUShort) -- *y ) *x CUShort -- *y CUShort ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUShort)) -- *y ) *x CUShort -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CInt {
@@ -170,6 +205,13 @@ inline patch CInt {
     def hex;  [ CInt +Str -- +Str ] { >Int hex; }
     def oct;  [ CInt +Str -- +Str ] { >Int oct; }
     def bin;  [ CInt +Str -- +Str ] { >Int bin; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CInt) -- *y ) *x CInt -- *y CInt ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CInt)) -- *y ) *x CInt -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CUInt {
@@ -242,6 +284,13 @@ inline patch CUInt {
     def hex;  [ CUInt +Str -- +Str ] { >Nat hex; }
     def oct;  [ CUInt +Str -- +Str ] { >Nat oct; }
     def bin;  [ CUInt +Str -- +Str ] { >Nat bin; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CUInt) -- *y ) *x CUInt -- *y CUInt ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUInt)) -- *y ) *x CUInt -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CLong {
@@ -252,6 +301,13 @@ inline patch CLong {
     def I64.>CLong [ I64 -- CLong ] { CLong }
 
     def repr; [ CLong +Str -- +Str ] { CLong -> repr; " CLong"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CLong) -- *y ) *x CLong -- *y CLong ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CLong)) -- *y ) *x CLong -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CULong {
@@ -264,6 +320,13 @@ inline patch CULong {
     def U64.>CULong [ U64 -- CULong ] { CULong }
 
     def repr; [ CULong +Str -- +Str ] { CULong -> repr; " CULong"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CULong) -- *y ) *x CULong -- *y CULong ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CULong)) -- *y ) *x CULong -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CLongLong {
@@ -274,6 +337,13 @@ inline patch CLongLong {
     def I64.>CLongLong [ I64 -- CLongLong ] { CLongLong }
 
     def repr; [ CLongLong +Str -- +Str ] { CLongLong -> repr; " CLongLong"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CLongLong) -- *y ) *x CLongLong -- *y CLongLong ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CLongLong)) -- *y ) *x CLongLong -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CULongLong {
@@ -286,6 +356,13 @@ inline patch CULongLong {
     def U64.>CULongLong [ U64 -- CULongLong ] { CULongLong }
 
     def repr; [ CULongLong +Str -- +Str ] { CULongLong -> repr; " CULongLong"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CULongLong) -- *y ) *x CULongLong -- *y CULongLong ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CULongLong)) -- *y ) *x CULongLong -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CISize {
@@ -300,6 +377,13 @@ inline patch CISize {
     def Offset.>CISize [ Offset -- CISize ] { >Int >I64-unsafe CISize }
 
     def repr; [ CISize +Str -- +Str ] { CISize -> repr; " CISize"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CISize) -- *y ) *x CISize -- *y CISize ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CISize)) -- *y ) *x CISize -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CUSize {
@@ -316,6 +400,13 @@ inline patch CUSize {
     def Offset.>CUSize [ Offset -- CUSize ] { >Int >CUSize }
 
     def repr; [ CUSize +Str -- +Str ] { CUSize -> repr; " CUSize"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CUSize) -- *y ) *x CUSize -- *y CUSize ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUSize)) -- *y ) *x CUSize -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CIntPtr {
@@ -326,6 +417,19 @@ inline patch CIntPtr {
     def I64.>CIntPtr [ I64 -- CIntPtr ] { CIntPtr }
 
     def repr; [ CIntPtr +Str -- +Str ] { CIntPtr -> repr; " CIntPtr"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CIntPtr) -- *y ) *x CIntPtr -- *y CIntPtr ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CIntPtr)) -- *y ) *x CIntPtr -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
+
+    def >Ptr [ +Unsafe |- CIntPtr -- Ptr ] { as-const-ref(>Ptr @Ptr) }
+    def Ptr.>CIntPtr [ +Unsafe |- Ptr -- CIntPtr ] { 0i64 CIntPtr as-ref(>Ptr !Ptr) }
+
+    def >CPtr [ +Unsafe |- CIntPtr -- CPtr(t) ] { >Ptr >CPtr }
+    def CPtr.>CIntPtr [ +Unsafe |- CPtr(t) -- CIntPtr ] { >Ptr >CIntPtr }
 }
 
 inline patch CUIntPtr {
@@ -338,6 +442,19 @@ inline patch CUIntPtr {
     def U64.>CUIntPtr [ U64 -- CUIntPtr ] { CUIntPtr }
 
     def repr; [ CUIntPtr +Str -- +Str ] { CUIntPtr -> repr; " CUIntPtr"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CUIntPtr) -- *y ) *x CUIntPtr -- *y CUIntPtr ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUIntPtr)) -- *y ) *x CUIntPtr -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
+
+    def >Ptr [ +Unsafe |- CUIntPtr -- Ptr ] { as-const-ref(>Ptr @Ptr) }
+    def Ptr.>CUIntPtr [ +Unsafe |- Ptr -- CUIntPtr ] { 0u64 CUIntPtr as-ref(>Ptr !Ptr) }
+
+    def >CPtr [ +Unsafe |- CUIntPtr -- CPtr(t) ] { >Ptr >CPtr }
+    def CPtr.>CUIntPtr [ +Unsafe |- CPtr(t) -- CIntPtr ] { >Ptr >CIntPtr }
 }
 
 inline patch CPtr {
@@ -346,7 +463,16 @@ inline patch CPtr {
     def cast [ CPtr(a) -- CPtr(b) ] { CPtr -> CPtr }
     def Ptr.>CPtr [ Ptr -- CPtr(t) ] { CPtr }
 
+    def Null [ CPtr(t) ] { prim-ptr-nil >CPtr }
+
     def repr; [ CPtr(t) +Str -- +Str ] { drop "<Ptr> CPtr"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CPtr(t)) -- *y ) *x CPtr(t) -- *y CPtr(t) ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CPtr(t))) -- *y ) *x CPtr(t) -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }
 
 inline patch CConst {
@@ -374,6 +500,8 @@ inline struct CStr {
     def >Ptr [ CStr -- Ptr ] { /CStr /CPtr }
     def >Str [ CStr +Unsafe -- Str +Unsafe ] { Str.CloneCStr }
 
+    def Null [ CStr ] { prim-ptr-nil >CStr }
+
     def Ptr.>CStr [ Ptr -- CStr ] { CPtr CStr }
     def CPtr.>CStr [ CPtr(CConst(CChar)) -- CStr ] { CStr }
 
@@ -381,4 +509,11 @@ inline struct CStr {
 
     external num-bytes-raw -> strlen [ CStr +Unsafe -- CUSize +Unsafe ]
     def num-bytes [ CStr +Unsafe -- Size +Unsafe ] { num-bytes-raw >Size }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CStr) -- *y ) *x CStr -- *y CStr ] {
+        Array(;) with-base(>CPtr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CStr)) -- *y ) *x CStr -- *y ] {
+        Array(;) with-base(>CPtr f) drop
+    }
 }

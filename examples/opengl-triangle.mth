@@ -1,0 +1,135 @@
+||| Triangle using raw GLFW and OpenGL bindings.
+||| Based on learnopengl.com
+||| Make sure to link this with glfw3.
+module examples.opengl-triangle
+
+import std.prelude
+import std.world
+import app.opengl
+import app.glfw
+
+def main {
+	glfwInit
+
+	GLFW_CONTEXT_VERSION_MAJOR >hint 3 >CInt >value glfwWindowHint
+	GLFW_CONTEXT_VERSION_MINOR >hint 3 >CInt >value glfwWindowHint
+	GLFW_OPENGL_PROFILE >hint GLFW_OPENGL_CORE_PROFILE >value glfwWindowHint
+
+	500 >CInt >width
+	500 >CInt >height
+	GLFWmonitor.Null >monitor
+	GLFWwindow.Null >share
+	"OpenGL Triangle in Mirth" with-cstr(
+		>title glfwCreateWindow
+	) >window
+
+	glfwMakeContextCurrent
+
+	# 0 >CInt >x 0 >CInt >y
+	# 500 >CInt >width 500 >CInt >height
+	# glViewport
+
+	GL_VERTEX_SHADER >type glCreateShader \vert-shader
+	Str(
+		"#version 330 core\n" ;
+		"layout (location = 0) in vec3 in_pos;\n" ;
+		"layout (location = 1) in vec3 in_color;\n" ;
+		"out vec3 mid_color;\n" ;
+		"void main() {\n" ;
+		"  gl_Position = vec4(in_pos, 1.0);\n" ;
+		"  mid_color = in_color;\n" ;
+		"}\n" ;
+	) unsafe:with-cstr:as-const-ref ( >string
+		CPtr.Null >length
+		@vert-shader >shader
+		1 >CInt >count
+		glShaderSource
+	)
+	@vert-shader >shader glCompileShader
+
+	GL_FRAGMENT_SHADER >type glCreateShader \frag-shader
+	Str(
+		"#version 330 core\n" ;
+		"in vec3 mid_color;\n" ;
+		"out vec4 FragColor;\n" ;
+		"void main() {\n" ;
+		"  FragColor = vec4(mid_color, 1.0);\n" ;
+		"}\n" ;
+	) unsafe:with-cstr:as-const-ref ( >string
+		CPtr.Null >length
+		@frag-shader >shader
+		1 >CInt >count
+		glShaderSource
+	)
+	@frag-shader >shader glCompileShader
+
+	glCreateProgram
+	dup >program @vert-shader >shader glAttachShader
+	dup >program @frag-shader >shader glAttachShader
+	dup >program glLinkProgram
+	\shader-program
+
+
+	0 >CUInt unsafe:as-ref( >buffers 1 >CInt >n glGenBuffers) \vbo
+	0 >CUInt unsafe:as-ref( >arrays 1 >CInt >n glGenVertexArrays) \vao
+	@vao >array glBindVertexArray
+
+	GL_ARRAY_BUFFER >target @vbo >buffer glBindBuffer
+	Array(
+		#### positions ####  #### colors #####
+		-0.5 ; -0.5 ; 0.0 ;  1.0 ; 0.0 ; 0.0 ;
+		 0.5 ; -0.5 ; 0.0 ;  0.0 ; 1.0 ; 0.0 ;
+		 0.0 ;  0.5 ; 0.0 ;  0.0 ; 0.0 ; 1.0 ;
+	) map:>F32 unsafe:with-base (
+		>CPtr >data
+		6 4 * 3 * >CISize >size
+		GL_ARRAY_BUFFER >target
+		GL_STATIC_DRAW >usage
+		glBufferData
+	) drop
+
+	0 >CUInt >index
+	3 >CInt >size
+	GL_FLOAT >type
+	0 >CUChar >normalized
+	24 >CInt >stride
+	CPtr.Null >pointer
+	glVertexAttribPointer
+
+	0 >CUInt >index
+	glEnableVertexAttribArray
+
+	1 >CUInt >index
+	3 >CInt >size
+	GL_FLOAT >type
+	0 >CUChar >normalized
+	24 >CInt >stride
+	12 >CIntPtr unsafe:>CPtr >pointer
+	glVertexAttribPointer
+	# index:GLuint size:GLint type:GLenum normalized:GLboolean stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+
+	1 >CUInt >index
+	glEnableVertexAttribArray
+
+	until(
+		glfwWindowShouldClose GLFW_TRUE ==,
+
+		0.2 >F32 >red 0.8 >F32 >green 0.4 >F32 >blue 1.0 >F32 >alpha glClearColor
+		GL_COLOR_BUFFER_BIT >mask glClear
+
+		@shader-program >program glUseProgram
+		@vao >array glBindVertexArray
+		GL_TRIANGLES >mode
+		0 >CInt >first
+		3 >CInt >count
+		glDrawArrays
+
+		glfwSwapBuffers
+
+		0.01 glfwWaitEventsTimeout
+	)
+
+	glfwDestroyWindow
+	glfwTerminate
+}
+
