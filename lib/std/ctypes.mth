@@ -501,6 +501,7 @@ inline struct CStr {
     def >Str [ CStr +Unsafe -- Str +Unsafe ] { Str.CloneCStr }
 
     def Null [ CStr ] { prim-ptr-nil >CStr }
+    def null? [ CStr -- Bool ] { >Ptr prim-ptr-nil = }
 
     def Ptr.>CStr [ Ptr -- CStr ] { CPtr CStr }
     def CPtr.>CStr [ CPtr(CConst(CChar)) -- CStr ] { CStr }
@@ -517,3 +518,54 @@ inline struct CStr {
         Array(;) with-base(>CPtr f) drop
     }
 }
+
+inline patch U8 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U8 ) -- *y) *x U8 -- *y U8 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U8)) -- *y) *x U8 -- *y    ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch U16 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U16 ) -- *y) *x U16 -- *y U16 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U16)) -- *y) *x U16 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch U32 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U32 ) -- *y) *x U32 -- *y U32 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U32)) -- *y) *x U32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch U64 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U64 ) -- *y) *x U64 -- *y U64 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U64)) -- *y) *x U64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch I8 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I8 ) -- *y) *x I8 -- *y I8 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I8)) -- *y) *x I8 -- *y    ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch I16 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I16 ) -- *y) *x I16 -- *y I16 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I16)) -- *y) *x I16 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch I32 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I32 ) -- *y) *x I32 -- *y I32 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I32)) -- *y) *x I32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch I64 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I64 ) -- *y) *x I64 -- *y I64 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I64)) -- *y) *x I64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch F32 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F32 ) -- *y) *x F32 -- *y F32 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F32)) -- *y) *x F32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+
+inline patch F64 {
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F64 ) -- *y) *x F64 -- *y F64 ] { Array(;) with-base(>CPtr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F64)) -- *y) *x F64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+}
+

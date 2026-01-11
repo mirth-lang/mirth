@@ -1,0 +1,34 @@
+||| App that demonstrates on-key-event
+module examples.app-keys
+
+import std.prelude
+import std.world
+import app.platform
+
+def main {
+	500 >width
+	500 >height
+	"examples/app-window.mth" >title
+	+Platform.Init
+
+	platform-loop (
+		on-key-event(
+			@key escape? then:send-quit!
+			print(
+				"action=" ; @action match {
+					{ Press   -> "press "   ; }
+					{ Release -> "release " ; }
+					{ Repeat  -> "repeat "  ; }
+				}
+				"key=" ; @key enum-value int; " ";
+				"scancode=" ; @scancode int; " ";
+				"layout=" ;
+				@key layout-name unwrap("<unprintable>") ;
+			)
+		)
+		0.3 0.1 0.9 rgb clear!
+	)
+
+	quit!
+}
+

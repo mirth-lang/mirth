@@ -1872,7 +1872,7 @@ struct +GL {
 
 	    # Core 4.1
 	    glReleaseShaderCompiler [ +GL |- ]
-		glShaderBinary [ +GL |- count:GLsizei shaders:CPtr(CConst(GLuint)) binaryFormat:GLenum binare:CPtr(CConst(CVoid)) length:GLsizei -- ]
+		glShaderBinary [ +GL |- count:GLsizei shaders:CPtr(CConst(GLuint)) binaryFormat:GLenum binary:CPtr(CConst(CVoid)) length:GLsizei -- ]
 		glGetShaderPrecisionFormat [ +GL |- shadertype:GLenum precisiontype:GLenum range:CPtr(GLint) precision:CPtr(GLint) -- ]
 		glDepthRangef [ +GL |- near:GLfloat far:GLfloat -- ]
 		glClearDepthf [ +GL |- depth:GLfloat -- ]

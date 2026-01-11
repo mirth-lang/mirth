@@ -191,3 +191,9 @@ bin/opengl-window: bin/opengl-window.c
 bin/opengl-triangle: bin/opengl-triangle.c
 	$(CC) -o bin/opengl-triangle bin/opengl-triangle.c `pkg-config --libs glfw3`
 
+bin/app-window: bin/app-window.c
+	$(CC) -o bin/app-window bin/app-window.c `pkg-config --libs glfw3`
+bin/app-keys: bin/app-keys.c
+	$(CC) -o bin/app-keys bin/app-keys.c `pkg-config --libs glfw3`
+
+
