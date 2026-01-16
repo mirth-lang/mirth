@@ -93,7 +93,7 @@ def main {
 	GL_FLOAT >type
 	0 >CUChar >normalized
 	24 >CInt >stride
-	CPtr.Null >pointer
+	0 >CUIntPtr >pointer
 	glVertexAttribPointer
 
 	0 >CUInt >index
@@ -104,7 +104,7 @@ def main {
 	GL_FLOAT >type
 	0 >CUChar >normalized
 	24 >CInt >stride
-	12 >CIntPtr unsafe:>CPtr >pointer
+	12 >CUIntPtr >pointer
 	glVertexAttribPointer
 	# index:GLuint size:GLint type:GLenum normalized:GLboolean stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
 

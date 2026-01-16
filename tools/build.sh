@@ -32,8 +32,9 @@ case "$DirName" in
                 bintarget="bin/${BaseName%.*}"
                 makerules="$((cat Makefile | grep "$bintarget" | grep "$ctarget") || echo)"
                 if [ -n "$makerules" ] ; then
-                    echo "bin/mirth2 --debug \"$DirName/$BaseName\" -o \"$ctarget\""
-                    bin/mirth2 --debug "$DirName/$BaseName" -o "$ctarget"
+                    touch bin/docs
+                    echo "bin/mirth2 --docs bin/docs --debug \"$DirName/$BaseName\" -o \"$ctarget\""
+                    bin/mirth2 --docs bin/docs --debug "$DirName/$BaseName" -o "$ctarget"
                     echo "make \"$bintarget\""
                     make "$bintarget"
                     echo $bintarget

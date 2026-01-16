@@ -195,5 +195,6 @@ bin/app-window: bin/app-window.c
 	$(CC) -o bin/app-window bin/app-window.c `pkg-config --libs glfw3`
 bin/app-keys: bin/app-keys.c
 	$(CC) -o bin/app-keys bin/app-keys.c `pkg-config --libs glfw3`
-
+bin/app-triangle: bin/app-triangle.c
+	$(CC) -o bin/app-triangle bin/app-triangle.c `pkg-config --libs glfw3`
 

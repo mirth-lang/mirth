@@ -4,12 +4,14 @@ module examples.app-keys
 import std.prelude
 import std.world
 import app.platform
+import app.graphics
 
 def main {
 	500 >width
 	500 >height
 	"examples/app-window.mth" >title
 	+Platform.Init
+	+Renderer.Init
 
 	platform-loop (
 		on-key-event(
@@ -22,13 +24,18 @@ def main {
 				}
 				"key=" ; @key enum-value int; " ";
 				"scancode=" ; @scancode int; " ";
-				"layout=" ;
-				@key layout-name unwrap("<unprintable>") ;
+				"layout=" ; @key layout-name unwrap("<unprintable>") ;
 			)
 		)
+
 		0.3 0.1 0.9 rgb clear!
+
+		# 1.0 >x 1.0 >y 1.0 >w 1.0 >h
+		# rgb >color
+		# fill-rect!
 	)
 
+	destroy-renderer!
 	quit!
 }
 

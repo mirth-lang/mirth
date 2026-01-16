@@ -4,7 +4,7 @@ module app.opengl
 import std.prelude
 import std.ctypes
 
-# Core 1.0
+||| Core 1.0
 def-type GLvoid CVoid
 def-type GLenum CUInt
 def-type GLfloat F32
@@ -16,32 +16,32 @@ def-type GLuint CUInt
 def-type GLboolean CUChar
 def-type GLubyte U8
 
-# Core 1.1
+||| Core 1.1
 def-type GLclampf F32
 def-type GLclampd F64
 
-# Core 1.5
+||| Core 1.5
 def-type GLsizeiptr CISize
 def-type GLintptr CIntPtr
 
-# Core 2.0
+||| Core 2.0
 def-type GLchar CChar
 def-type GLshort I16
 def-type GLbyte I8
 def-type GLushort U16
 
-# Core 3.0
+||| Core 3.0
 def-type GLhalf U16
 
-# Core 3.2
+||| Core 3.2
 def-type GLsync Ptr
 def-type GLuint64 U64
 def-type GLint64 I64
 
-# Core 4.3
+||| Core 4.3
 def-type GLDEBUGPROC [ +GL |- source:GLenum type:GLenum id:GLuint severity:GLenum length:GLsizei message:CPtr(CConst(GLchar)) userParam:CPtr(CConst(CVoid)) -- ]
 
-# Core 1.0
+||| Core 1.0
 inline def GL_DEPTH_BUFFER_BIT        [ GLenum ] { 0x00000100u >CUInt }
 inline def GL_STENCIL_BUFFER_BIT      [ GLenum ] { 0x00000400u >CUInt }
 inline def GL_COLOR_BUFFER_BIT        [ GLenum ] { 0x00004000u >CUInt }
@@ -216,7 +216,7 @@ inline def GL_TEXTURE_WRAP_S          [ GLenum ] { 0x2802u >CUInt }
 inline def GL_TEXTURE_WRAP_T          [ GLenum ] { 0x2803u >CUInt }
 inline def GL_REPEAT                  [ GLenum ] { 0x2901u >CUInt }
 
-# Core 1.1
+||| Core 1.1
 inline def GL_COLOR_LOGIC_OP          [ GLenum ] { 0x0BF2u >CUInt }
 inline def GL_POLYGON_OFFSET_UNITS    [ GLenum ] { 0x2A00u >CUInt }
 inline def GL_POLYGON_OFFSET_POINT    [ GLenum ] { 0x2A01u >CUInt }
@@ -249,7 +249,7 @@ inline def GL_RGBA12                  [ GLenum ] { 0x805Au >CUInt }
 inline def GL_RGBA16                  [ GLenum ] { 0x805Bu >CUInt }
 inline def GL_VERTEX_ARRAY            [ GLenum ] { 0x8074u >CUInt }
 
-# Core 1.2
+||| Core 1.2
 inline def GL_UNSIGNED_BYTE_3_3_2 		    [ GLenum ] { 0x8032u >CUInt }
 inline def GL_UNSIGNED_SHORT_4_4_4_4        [ GLenum ] { 0x8033u >CUInt }
 inline def GL_UNSIGNED_SHORT_5_5_5_1        [ GLenum ] { 0x8034u >CUInt }
@@ -287,7 +287,7 @@ inline def GL_SMOOTH_LINE_WIDTH_RANGE       [ GLenum ] { 0x0B22u >CUInt }
 inline def GL_SMOOTH_LINE_WIDTH_GRANULARITY [ GLenum ] { 0x0B23u >CUInt }
 inline def GL_ALIASED_LINE_WIDTH_RANGE      [ GLenum ] { 0x846Eu >CUInt }
 
-# Core 1.3
+||| Core 1.3
 inline def GL_TEXTURE0                       [ GLenum ] { 0x84C0u >CUInt }
 inline def GL_TEXTURE1                       [ GLenum ] { 0x84C1u >CUInt }
 inline def GL_TEXTURE2                       [ GLenum ] { 0x84C2u >CUInt }
@@ -348,7 +348,7 @@ inline def GL_NUM_COMPRESSED_TEXTURE_FORMATS [ GLenum ] { 0x86A2u >CUInt }
 inline def GL_COMPRESSED_TEXTURE_FORMATS     [ GLenum ] { 0x86A3u >CUInt }
 inline def GL_CLAMP_TO_BORDER                [ GLenum ] { 0x812Du >CUInt }
 
-# Core 1.4
+||| Core 1.4
 inline def GL_BLEND_DST_RGB                  [ GLenum ] { 0x80C8u >CUInt }
 inline def GL_BLEND_SRC_RGB                  [ GLenum ] { 0x80C9u >CUInt }
 inline def GL_BLEND_DST_ALPHA                [ GLenum ] { 0x80CAu >CUInt }
@@ -377,7 +377,7 @@ inline def GL_FUNC_SUBTRACT                  [ GLenum ] { 0x800Au >CUInt }
 inline def GL_MIN                            [ GLenum ] { 0x8007u >CUInt }
 inline def GL_MAX                            [ GLenum ] { 0x8008u >CUInt }
 
-# Core 1.5
+||| Core 1.5
 inline def GL_BUFFER_SIZE                        [ GLenum ] { 0x8764u >CUInt }
 inline def GL_BUFFER_USAGE                       [ GLenum ] { 0x8765u >CUInt }
 inline def GL_QUERY_COUNTER_BITS                 [ GLenum ] { 0x8864u >CUInt }
@@ -407,7 +407,7 @@ inline def GL_DYNAMIC_COPY                       [ GLenum ] { 0x88EAu >CUInt }
 inline def GL_SAMPLES_PASSED                     [ GLenum ] { 0x8914u >CUInt }
 inline def GL_SRC1_ALPHA                         [ GLenum ] { 0x8589u >CUInt }
 
-# Core 2.0
+||| Core 2.0
 inline def GL_BLEND_EQUATION_RGB               [ GLenum ] { 0x8009u >CUInt }
 inline def GL_VERTEX_ATTRIB_ARRAY_ENABLED      [ GLenum ] { 0x8622u >CUInt }
 inline def GL_VERTEX_ATTRIB_ARRAY_SIZE         [ GLenum ] { 0x8623u >CUInt }
@@ -489,7 +489,7 @@ inline def GL_STENCIL_BACK_REF                 [ GLenum ] { 0x8CA3u >CUInt }
 inline def GL_STENCIL_BACK_VALUE_MASK          [ GLenum ] { 0x8CA4u >CUInt }
 inline def GL_STENCIL_BACK_WRITEMASK           [ GLenum ] { 0x8CA5u >CUInt }
 
-# Core 2.1
+||| Core 2.1
 inline def GL_PIXEL_PACK_BUFFER           [ GLenum ] { 0x88EBu >CUInt }
 inline def GL_PIXEL_UNPACK_BUFFER         [ GLenum ] { 0x88ECu >CUInt }
 inline def GL_PIXEL_PACK_BUFFER_BINDING   [ GLenum ] { 0x88EDu >CUInt }
@@ -507,7 +507,7 @@ inline def GL_SRGB8_ALPHA8                [ GLenum ] { 0x8C43u >CUInt }
 inline def GL_COMPRESSED_SRGB             [ GLenum ] { 0x8C48u >CUInt }
 inline def GL_COMPRESSED_SRGB_ALPHA       [ GLenum ] { 0x8C49u >CUInt }
 
-# Core 3.0
+||| Core 3.0
 inline def GL_COMPARE_REF_TO_TEXTURE                        [ GLenum ] { 0x884Eu >CUInt }
 inline def GL_CLIP_DISTANCE0                                [ GLenum ] { 0x3000u >CUInt }
 inline def GL_CLIP_DISTANCE1                                [ GLenum ] { 0x3001u >CUInt }
@@ -740,7 +740,7 @@ inline def GL_RG32I                                         [ GLenum ] { 0x823Bu
 inline def GL_RG32UI                                        [ GLenum ] { 0x823Cu >CUInt }
 inline def GL_VERTEX_ARRAY_BINDING                          [ GLenum ] { 0x85B5u >CUInt }
 
-# Core 3.1
+||| Core 3.1
 inline def GL_SAMPLER_2D_RECT                             [ GLenum ] { 0x8B63u >CUInt }
 inline def GL_SAMPLER_2D_RECT_SHADOW                      [ GLenum ] { 0x8B64u >CUInt }
 inline def GL_SAMPLER_BUFFER                              [ GLenum ] { 0x8DC2u >CUInt }
@@ -803,7 +803,7 @@ inline def GL_UNIFORM_BLOCK_REFERENCED_BY_GEOMETRY_SHADER [ GLenum ] { 0x8A45u >
 inline def GL_UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER [ GLenum ] { 0x8A46u >CUInt }
 inline def GL_INVALID_INDEX                               [ GLenum ] { 0xFFFFFFFFu >CUInt }
 
-# Core 3.2
+||| Core 3.2
 inline def GL_CONTEXT_CORE_PROFILE_BIT                  [ GLenum   ] { 0x00000001u >CUInt }
 inline def GL_CONTEXT_COMPATIBILITY_PROFILE_BIT         [ GLenum   ] { 0x00000002u >CUInt }
 inline def GL_LINES_ADJACENCY                           [ GLenum   ] { 0x000Au >CUInt }
@@ -887,7 +887,7 @@ inline def GL_TIME_ELAPSED                 [ GLenum ] { 0x88BFu >CUInt }
 inline def GL_TIMESTAMP                    [ GLenum ] { 0x8E28u >CUInt }
 inline def GL_INT_2_10_10_10_REV           [ GLenum ] { 0x8D9Fu >CUInt }
 
-# Core 4.0
+||| Core 4.0
 inline def GL_SAMPLE_SHADING                                     [ GLenum ] { 0x8C36u >CUInt }
 inline def GL_MIN_SAMPLE_SHADING_VALUE                           [ GLenum ] { 0x8C37u >CUInt }
 inline def GL_MIN_PROGRAM_TEXTURE_GATHER_OFFSET                  [ GLenum ] { 0x8E5Eu >CUInt }
@@ -966,7 +966,7 @@ inline def GL_TRANSFORM_FEEDBACK_BUFFER_ACTIVE                   [ GLenum ] { 0x
 inline def GL_TRANSFORM_FEEDBACK_BINDING                         [ GLenum ] { 0x8E25u >CUInt }
 inline def GL_MAX_TRANSFORM_FEEDBACK_BUFFERS                     [ GLenum ] { 0x8E70u >CUInt }
 
-# Core 4.1
+||| Core 4.1
 inline def GL_FIXED                            [ GLenum ] { 0x140Cu >CUInt }
 inline def GL_IMPLEMENTATION_COLOR_READ_TYPE   [ GLenum ] { 0x8B9Au >CUInt }
 inline def GL_IMPLEMENTATION_COLOR_READ_FORMAT [ GLenum ] { 0x8B9Bu >CUInt }
@@ -1003,7 +1003,7 @@ inline def GL_LAYER_PROVOKING_VERTEX           [ GLenum ] { 0x825Eu >CUInt }
 inline def GL_VIEWPORT_INDEX_PROVOKING_VERTEX  [ GLenum ] { 0x825Fu >CUInt }
 inline def GL_UNDEFINED_VERTEX                 [ GLenum ] { 0x8260u >CUInt }
 
-# Core 4.2
+||| Core 4.2
 inline def GL_COPY_READ_BUFFER_BINDING                                   [ GLenum ] { 0x8F36u >CUInt }
 inline def GL_COPY_WRITE_BUFFER_BINDING                                  [ GLenum ] { 0x8F37u >CUInt }
 inline def GL_TRANSFORM_FEEDBACK_ACTIVE                                  [ GLenum ] { 0x8E24u >CUInt }
@@ -1117,7 +1117,7 @@ inline def GL_COMPRESSED_RGB_BPTC_SIGNED_FLOAT                           [ GLenu
 inline def GL_COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT                         [ GLenum ] { 0x8E8Fu >CUInt }
 inline def GL_TEXTURE_IMMUTABLE_FORMAT                                   [ GLenum ] { 0x912Fu >CUInt }
 
-# Core 4.3
+||| Core 4.3
 inline def GL_NUM_SHADING_LANGUAGE_VERSIONS                      [ GLenum ] { 0x82E9u >CUInt }
 inline def GL_VERTEX_ATTRIB_ARRAY_LONG                           [ GLenum ] { 0x874Eu >CUInt }
 inline def GL_COMPRESSED_RGB8_ETC2                               [ GLenum ] { 0x9274u >CUInt }
@@ -1377,7 +1377,7 @@ inline def GL_MAX_VERTEX_ATTRIB_RELATIVE_OFFSET                  [ GLenum ] { 0x
 inline def GL_MAX_VERTEX_ATTRIB_BINDINGS                         [ GLenum ] { 0x82DAu >CUInt }
 inline def GL_VERTEX_BINDING_BUFFER                              [ GLenum ] { 0x8F4Fu >CUInt }
 
-# Core 4.4
+||| Core 4.4
 inline def GL_MAX_VERTEX_ATTRIB_STRIDE                [ GLenum ] { 0x82E5u >CUInt }
 inline def GL_PRIMITIVE_RESTART_FOR_PATCHES_SUPPORTED [ GLenum ] { 0x8221u >CUInt }
 inline def GL_TEXTURE_BUFFER_BINDING                  [ GLenum ] { 0x8C2Au >CUInt }
@@ -1398,7 +1398,7 @@ inline def GL_QUERY_BUFFER_BINDING                    [ GLenum ] { 0x9193u >CUIn
 inline def GL_QUERY_RESULT_NO_WAIT                    [ GLenum ] { 0x9194u >CUInt }
 inline def GL_MIRROR_CLAMP_TO_EDGE                    [ GLenum ] { 0x8743u >CUInt }
 
-# Core 4.5
+||| Core 4.5
 inline def GL_CONTEXT_LOST                         [ GLenum ] { 0x0507u >CUInt }
 inline def GL_NEGATIVE_ONE_TO_ONE                  [ GLenum ] { 0x935Eu >CUInt }
 inline def GL_ZERO_TO_ONE                          [ GLenum ] { 0x935Fu >CUInt }
@@ -1422,7 +1422,7 @@ inline def GL_CONTEXT_FLAG_ROBUST_ACCESS_BIT       [ GLenum ] { 0x00000004u >CUI
 inline def GL_CONTEXT_RELEASE_BEHAVIOR             [ GLenum ] { 0x82FBu >CUInt }
 inline def GL_CONTEXT_RELEASE_BEHAVIOR_FLUSH       [ GLenum ] { 0x82FCu >CUInt }
 
-# Core 4.6
+||| Core 4.6
 inline def GL_SHADER_BINARY_FORMAT_SPIR_V        [ GLenum ] { 0x9551u >CUInt }
 inline def GL_SPIR_V_BINARY                      [ GLenum ] { 0x9552u >CUInt }
 inline def GL_PARAMETER_BUFFER                   [ GLenum ] { 0x80EEu >CUInt }
@@ -1453,7 +1453,7 @@ struct +GL {
 	external-with-loader glfwGetProcAddress {
 		"extern FNPTR glfwGetProcAddress(const char*);"
 
-		# Core 1.0
+		||| Core 1.0
 		glCullFace  [ +GL |- mode:GLenum -- ]
 		glFrontFace [ +GL |- mode:GLenum -- ]
 		glHint      [ +GL |- target:GLenum mode:GLenum -- ]
@@ -1503,9 +1503,9 @@ struct +GL {
 		glDepthRange [ +GL |- n:GLdouble f:GLdouble -- ]
 		glViewport [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei -- ]
 
-		# Core 1.1
+		||| Core 1.1
 		glDrawArrays [ +GL |- mode:GLenum first:GLint count:GLsizei -- ]
-		glDrawElements [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) -- ]
+		glDrawElements [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CUIntPtr -- ]
 		glGetPointerv [ +GL |- pname:GLenum params:CPtr(Ptr) -- ]
 		glPolygonOffset [ +GL |- factor:GLfloat units:GLfloat -- ]
 		glCopyTexImage1D [ +GL |- target:GLenum level:GLint internalformat:GLenum x:GLint y:GLint width:GLsizei border:GLint -- ]
@@ -1519,13 +1519,13 @@ struct +GL {
 		glGenTextures [ +GL |- n:GLsizei textures:CPtr(GLuint) -- ]
 		glIsTexture [ texture:GLuint -- GLboolean ]
 
-		# Core 1.2
+		||| Core 1.2
 		glDrawRangeElements [ +GL |- mode:GLenum start:GLuint end:GLuint count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) -- ]
 		glTexImage3D [ +GL |- target:GLenum level:GLint internalformat:GLint width:GLsizei height:GLsizei depth:GLsizei border:GLint format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
 		glTexSubImage3D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum pixels:CPtr(CConst(CVoid)) -- ]
 		glCopyTexSubImage3D [ +GL |- target:GLenum level:GLint xoffset:GLint yoffset:GLint zoffset:GLint x:GLint y:GLint width:GLsizei height:GLsizei -- ]
 
-		# Core 1.3
+		||| Core 1.3
 		glActiveTexture [ +GL |- texture:GLenum -- ]
 		glSampleCoverage [ +GL |- value:GLfloat invert:GLboolean -- ]
 		glCompressedTexImage3D [ +GL |- target:GLenum level:GLint internalformat:GLenum width:GLsizei height:GLsizei depth:GLsizei border:GLint imageSize:GLsizei data:CPtr(CConst(CVoid)) -- ]
@@ -1536,7 +1536,7 @@ struct +GL {
 		glCompressedTexSubImage1D [ +GL |- target:GLenum level:GLint xoffset:GLint width:GLsizei format:GLenum imageSize:GLsizei data:CPtr(CConst(CVoid)) -- ]
 		glGetCompressedTexImage [ +GL |- target:GLenum level:GLint img:Ptr -- ]
 
-		# Core 1.4
+		||| Core 1.4
 		glBlendFuncSeparate [ +GL |- sfactorRGB:GLenum dfactorRGB:GLenum sfactorAlpha:GLenum dfactorAlpha:GLenum -- ]
 		glMultiDrawArrays   [ +GL |- mode:GLenum first:CPtr(CConst(GLsizei)) count:CPtr(CConst(GLsizei)) drawcount:GLsizei -- ]
 		glMultiDrawElements [ +GL |- mode:GLenum count:CPtr(CConst(GLsizei)) type:GLenum indices:CPtr(CConst(CPtr(CConst(CVoid)))) drawcount:GLsizei -- ]
@@ -1547,7 +1547,7 @@ struct +GL {
 		glBlendColor 	    [ +GL |- red:GLfloat green:GLfloat blue:GLfloat alpha:GLfloat -- ]
 		glBlendEquation     [ +GL |- mode:GLenum -- ]
 
-		# Core 1.5
+		||| Core 1.5
 		glGenQueries [ +GL |- n:GLsizei ids:CPtr(GLuint) -- ]
 		glDeleteQueries [ +GL |- n:GLsizei ids:CPtr(CConst(GLuint)) -- ]
 		glIsQuery [ +GL |- id:GLuint -- GLboolean ]
@@ -1568,7 +1568,7 @@ struct +GL {
 		glGetBufferParameteriv [ +GL |- target:GLenum pname:GLenum params:CPtr(GLint) -- ]
 		glGetBufferPointerv [ +GL |- target:GLenum pname:GLenum params:CPtr(Ptr) -- ]
 
-		# Core 2.0
+		||| Core 2.0
 		glBlendEquationSeparate [ +GL |- modeRGB:GLenum modeAlpha:GLenum -- ]
 		glDrawBuffers [ +GL |- n:GLsizei bufs:CPtr(CConst(GLenum)) -- ]
 		glStencilOpSeparate [ +GL |- face:GLenum sfail:GLenum dpfail:GLenum dppass:GLenum -- ]
@@ -1661,9 +1661,9 @@ struct +GL {
 		glVertexAttrib4ubv [ +GL |- index:GLuint v:CPtr(CConst(GLubyte)) -- ]
 		glVertexAttrib4uiv [ +GL |- index:GLuint v:CPtr(CConst(GLuint)) -- ]
 		glVertexAttrib4usv [ +GL |- index:GLuint v:CPtr(CConst(GLushort)) -- ]
-		glVertexAttribPointer [ +GL |- index:GLuint size:GLint type:GLenum normalized:GLboolean stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+		glVertexAttribPointer [ +GL |- index:GLuint size:GLint type:GLenum normalized:GLboolean stride:GLsizei pointer:CUIntPtr -- ]
 
-		# Core 2.1
+		||| Core 2.1
 		glUniformMatrix2x3fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
 		glUniformMatrix3x2fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
 		glUniformMatrix2x4fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
@@ -1671,7 +1671,7 @@ struct +GL {
 		glUniformMatrix3x4fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
 		glUniformMatrix4x3fv [ +GL |- location:GLint count:GLsizei transpose:GLboolean value:CPtr(CConst(GLfloat)) -- ]
 
-		# Core 3.0
+		||| Core 3.0
 		glColorMaski [ +GL |- index:GLuint r:GLboolean g:GLboolean b:GLboolean a:GLboolean -- ]
 		glGetBooleani_v [ +GL |- target:GLenum index:GLuint data:CPtr(GLboolean) -- ]
 		glGetIntegeri_v [ +GL |- target:GLenum index:GLuint data:CPtr(GLint) -- ]
@@ -1753,11 +1753,11 @@ struct +GL {
 		glMapBufferRange [ +GL |- target:GLenum offset:GLintptr length:GLsizeiptr access:GLbitfield -- ]
 		glFlushMappedBufferRange [ +GL |- target:GLenum offset:GLintptr length:GLsizeiptr -- ]
 		glBindVertexArray [ +GL |- array:GLuint -- ]
-		glDeleteVertexARrays [ +GL |- n:GLsizei arrays:CPtr(CConst(GLuint)) -- ]
+		glDeleteVertexArrays [ +GL |- n:GLsizei arrays:CPtr(CConst(GLuint)) -- ]
 		glGenVertexArrays [ +GL |- n:GLsizei arrays:CPtr(GLuint) -- ]
 		glIsVertexArray [ +GL |- array:GLuint -- GLboolean ]
 
-		# Core 3.1
+		||| Core 3.1
 		glDrawArraysInstanced [ +GL |- mode:GLenum first:GLint count:GLsizei instancecount:GLsizei -- ]
 		glDrawElementsInstanced [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei -- ]
 		glTexBuffer [ +GL |- target:GLenum internalformat:GLenum buffer:GLuint -- ]
@@ -1771,7 +1771,7 @@ struct +GL {
 		glGetActiveUniformBlockName [ +GL |- program:GLuint uniformBlockIndex:GLuint bufSize:GLsizei length:CPtr(GLsizei) uniformBlockName:CPtr(GLchar) -- ]
 		glUniformBlockBinding [ +GL |- program:GLuint uniformBlockIndex:GLuint uniformBlockBinding:GLuint -- ]
 
-		# Core 3.2
+		||| Core 3.2
 		glDrawElementsBaseVertex [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) basevertex:GLint -- ]
 		glDrawRangeElementsBaseVertex [ +GL |- mode:GLenum start:GLuint end:GLuint count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) basevertex:GLint -- ]
 		glDrawElementsInstancedBaseVertex [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei basevertex:GLint -- ]
@@ -1792,7 +1792,7 @@ struct +GL {
 		glGetMultisamplefv [ +GL |- pname:GLenum index:GLuint val:CPtr(GLfloat) -- ]
 		glSampleMaski [ +GL |- maskNumber:GLuint mask:GLbitfield -- ]
 
-		# Core 3.3
+		||| Core 3.3
 		glBindFragDataLocationIndexed [ +GL |- program:GLuint colorNumber:GLuint index:GLuint name:CStr -- ]
 		glGetFragDataIndex [ +GL |- program:GLuint name:CStr -- GLint ]
 		glGenSamplers [ +GL |- count:GLsizei samplers:CPtr(GLuint) -- ]
@@ -1822,7 +1822,7 @@ struct +GL {
 		glVertexAttribP3uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
 		glVertexAttribP4uiv [ +GL |- index:GLuint type:GLenum normalized:GLboolean value:CPtr(CConst(GLuint)) -- ]
 
-		# Core 4.0
+		||| Core 4.0
 		glMinSampleShading [ +GL |- value:GLfloat -- ]
 	    glBlendEquationi [ +GL |- buf:GLuint mode:GLenum -- ]
 	    glBlendEquationSeparatei [ +GL |- buf:GLuint modeRGB:GLenum modeAlpha:GLenum -- ]
@@ -1870,7 +1870,7 @@ struct +GL {
 	    glEndQueryIndexed [ +GL |- target:GLenum index:GLuint -- ]
 	    glGetQueryIndexediv [ +GL |- target:GLenum index:GLuint pname:GLenum params:CPtr(GLint) -- ]
 
-	    # Core 4.1
+	    ||| Core 4.1
 	    glReleaseShaderCompiler [ +GL |- ]
 		glShaderBinary [ +GL |- count:GLsizei shaders:CPtr(CConst(GLuint)) binaryFormat:GLenum binary:CPtr(CConst(CVoid)) length:GLsizei -- ]
 		glGetShaderPrecisionFormat [ +GL |- shadertype:GLenum precisiontype:GLenum range:CPtr(GLint) precision:CPtr(GLint) -- ]
@@ -1960,7 +1960,7 @@ struct +GL {
 		glGetFloati_v [ +GL |- target:GLenum index:GLuint data:CPtr(CConst(GLfloat)) -- ]
 		glGetDoublei_v [ +GL |- target:GLenum index:GLuint data:CPtr(CConst(GLdouble)) -- ]
 
-		# Core 4.2
+		||| Core 4.2
 		glDrawArraysInstancedBaseInstance [ +GL |- mode:GLenum first:GLint count:GLsizei instancecount:GLsizei baseinstance:GLuint -- ]
 		glDrawElementsInstancedBaseInstance [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei baseinstance:GLuint -- ]
 		glDrawElementsInstancedBaseVertexBaseInstance [ +GL |- mode:GLenum count:GLsizei type:GLenum indices:CPtr(CConst(CVoid)) instancecount:GLsizei basevertex:GLint baseinstance:GLuint -- ]
@@ -1974,7 +1974,7 @@ struct +GL {
 		glDrawTransformFeedbackInstanced [ +GL |- mode:GLenum id:GLuint instancecount:GLsizei -- ]
 		glDrawTransformFeedbackStreamInstanced [ +GL |- mode:GLenum id:GLuint stream:GLuint instancecount:GLsizei -- ]
 
-		# Core 4.3
+		||| Core 4.3
 		glClearBufferData [ +GL |- target:GLenum internalformat:GLenum format:GLenum type:GLenum data:CPtr(CConst(CVoid)) -- ]
 		glClearBufferSubData [ +GL |- target:GLenum internalformat:GLenum offset:GLintptr size:GLsizeiptr format:GLenum type:GLenum data:CPtr(CConst(CVoid)) -- ]
 		glDispatchCompute [ +GL |- num_groups_x:GLuint num_groups_y:GLuint num_groups_z:GLuint -- ]
@@ -2019,7 +2019,7 @@ struct +GL {
 		glObjectPtrLabel [ +GL |- ptr:CPtr(CConst(CVoid)) length:GLsizei label:CStr -- ]
 		glGetObjectPtrLabel [ +GL |- ptr:CPtr(CConst(CVoid)) bufSize:GLsizei length:CPtr(GLsizei) label:CPtr(GLchar) -- ]
 
-		# Core 4.4
+		||| Core 4.4
 		glBufferStorage [ +GL |- target:GLenum size:GLsizeiptr data:CPtr(CConst(CVoid)) flags:GLbitfield -- ]
 		glClearTexImage [ +GL |- texture:GLuint level:GLint format:GLenum type:GLenum data:CPtr(CConst(CVoid)) -- ]
 		glClearTexSubImage [ +GL |- texture:GLuint level:GLint xoffset:GLint yoffset:GLint zoffset:GLint width:GLsizei height:GLsizei depth:GLsizei format:GLenum type:GLenum data:CPtr(CConst(CVoid)) -- ]
@@ -2030,7 +2030,7 @@ struct +GL {
 		glBindImageTextures [ +GL |- first:GLuint count:GLsizei textures:CPtr(CConst(GLuint)) -- ]
 		glBindVertexBuffers [ +GL |- first:GLuint count:GLsizei buffers:CPtr(CConst(GLuint)) offsets:CPtr(CConst(GLintptr)) strides:CPtr(CConst(GLsizei)) -- ]
 
-		# Core 4.5
+		||| Core 4.5
 		glClipControl [ +GL |- origin:GLenum depth:GLenum -- ]
 		glCreateTransformFeedbacks [ +GL |- n:GLsizei ids:CPtr(GLuint) -- ]
 		glTransformFeedbackBufferBase [ +GL |- xfb:GLuint index:GLuint buffer:GLuint -- ]
@@ -2142,7 +2142,7 @@ struct +GL {
 		glReadnPixels [ +GL |- x:GLint y:GLint width:GLsizei height:GLsizei format:GLenum type:GLenum bufSize:GLsizei data:Ptr -- ]
 		glTextureBarrier [ +GL |- ]
 
-		# Core 4.6
+		||| Core 4.6
 		glSpecializeShader [ +GL |- shader:GLuint pEntryPoint:CStr numSpecializationConstants:GLuint pConstantIndex:CPtr(CConst(GLuint)) pConstantValue:CPtr(CConst(GLuint)) -- ]
 		glMultiDrawArraysIndirectCount [ +GL |- mode:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLintptr maxdrawcount:GLsizei stride:GLsizei -- ]
 		glMultiDrawElementsIndirectCount [ +GL |- mode:GLenum type:GLenum indirect:CPtr(CConst(CVoid)) drawcount:GLintptr maxdrawcount:GLsizei stride:GLsizei -- ]

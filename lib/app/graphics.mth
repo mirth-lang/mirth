@@ -1,0 +1,398 @@
+module app.graphics
+
+import app.glfw
+import app.opengl
+import app.platform
+
+import std.array
+import std.prelude
+import std.ctypes
+
+struct +Renderer {
+	+quad-mesh: +GPUMesh(Vec2)
+	--
+	def Init [ +Platform |- +Renderer ] {
+		MeshSig.Nil
+		vec2 \position
+		\sig
+
+		@sig mesh (
+			vertex( 0.0 0.0 vec2; ) \a
+			vertex( 0.0 1.0 vec2; ) \b
+			vertex( 1.0 1.0 vec2; ) \c
+			vertex( 1.0 0.0 vec2; ) \d
+			@a @b @c triangle;
+			@c @b @d triangle;
+		) >+quad-mesh
+
+		+Renderer
+	}
+
+	def rdrop [ +Platform |- +Renderer -- ] { destroy-renderer! }
+	def destroy-renderer! [ +Platform |- +Renderer -- ] {
+		/+Renderer
+		+quad-mesh> delete-mesh!
+	}
+}
+
+struct +GPUBuffer {
+	gpu-buffer-id: GLuint
+	gpu-buffer-target: GLenum
+	--
+	||| Allocate a buffer id.
+	def Alloc [ +Platform |- target:GLenum -- +GPUBuffer ] {
+		target> >gpu-buffer-target
+		unsafe-glfw (
+			1 >CInt >n
+			0 >CUInt as-ref ( >buffers
+				glGenBuffers
+			) >gpu-buffer-id
+		)
+		+GPUBuffer
+	}
+
+	def delete-buffer! [ +Platform |- +GPUBuffer -- ] {
+		unsafe-glfw (
+			1 >CInt >n
+			gpu-buffer-id as-const-ref ( >buffers
+				glDeleteBuffers
+			)
+		)
+		/+GPUBuffer ldrop
+	}
+
+	||| Bind the buffer.
+	def bind-buffer! [ +Platform +GPUBuffer |- ] {
+		gpu-buffer-target >target
+		gpu-buffer-id >buffer
+		unsafe-glfw:glBindBuffer
+	}
+
+	||| Unbind the buffer.
+	def unbind-buffer! [ +Platform +GPUBuffer |- ] {
+		gpu-buffer-target >target
+		0u >CUInt >buffer
+		unsafe-glfw:glBindBuffer
+	}
+
+	||| Bind the buffer and set its data.
+	def set-buffer-data! [ +Unsafe +Platform +GPUBuffer |- data:Ptr size:Size usage:GLenum -- ] {
+		bind-buffer!
+		gpu-buffer-target >target
+		@size(>Int >CISize)
+		@data:>CPtr
+		unsafe-glfw:glBufferData
+	}
+
+	||| Allocates a GPU buffer, bind it, and sets its data.
+	def LoadRaw [ +Unsafe +Platform |- target:GLenum data:Ptr size:Size usage:GLenum -- +GPUBuffer ] {
+		+GPUBuffer.Alloc
+		set-buffer-data!
+	}
+
+	||| Allocate a GPU buffer, bind it, and set its data to that of an F32 array.
+	def LoadF32 [ +Platform |- target:GLenum data:Array(F32) usage:GLenum -- +GPUBuffer ] {
+		unsafe(
+			@data len |F32| * >size
+			data> with-base( >data +GPUBuffer.LoadRaw )
+			drop
+		)
+	}
+
+	||| Allocate a GPU buffer, bind it, and set its data to that of a U32 array.
+	def LoadU32 [ +Platform |- target:GLenum data:Array(U32) usage:GLenum -- +GPUBuffer ] {
+		unsafe(
+			@data len |U32| * >size
+			data> with-base( >data +GPUBuffer.LoadRaw )
+			drop
+		)
+	}
+}
+
+struct +GPUVertexArray {
+	gpu-vertex-array-id: GLuint
+	--
+	||| Allocate a vertex array on the GPU.
+	def Alloc [ +Platform |- +Self ] {
+		unsafe-glfw (
+			1 >CInt >n
+			0 >CUInt as-ref ( >arrays
+				glGenVertexArrays
+			) >gpu-vertex-array-id
+		)
+		+GPUVertexArray
+	}
+
+	def delete-vertex-array! [ +Platform |- +Self -- ] {
+		unsafe-glfw (
+			1 >CInt >n
+			gpu-vertex-array-id as-const-ref ( >arrays
+				glDeleteVertexArrays
+			)
+		)
+		/+GPUVertexArray ldrop
+	}
+
+	def bind-vertex-array! [ +Platform +Self |- ] {
+		gpu-vertex-array-id >array
+		unsafe-glfw:glBindVertexArray
+	}
+
+	def unbind-vertex-array! [ +Platform +Self |- ] {
+		0u >CUInt >array
+		unsafe-glfw:glBindVertexArray
+	}
+
+	||| Check if GL agrees that this is a vertex array.
+	def is-vertex-array-valid? [ +Platform +Self |- Bool ]{
+		gpu-vertex-array-id >array
+		unsafe-glfw:glIsVertexArray
+		>Nat 0<>
+	}
+}
+
+struct MeshInput {
+	index: GLuint
+	count: GLsizei
+	type: GLenum
+	normalized: GLboolean
+	offset: CUIntPtr
+	--
+}
+
+data Signal(y) {
+	MeshInput [ MeshInput ]
+	--
+}
+
+struct MeshSig(*x) {
+	inputs: Array(MeshInput)
+	unit-size: Nat
+	next-index: Nat
+	--
+	def Nil [ MeshSig() ] {
+		Array.Nil >inputs
+		0u >unit-size
+		0u >next-index
+		MeshSig
+	}
+
+	def new-input [ MeshSig(*x) count:Nat type:GLenum normalized:Bool size:Nat -- MeshSig(*x y) Signal(y) ] {
+		/MeshSig
+		@next-index >CUInt >index
+		@unit-size >CUIntPtr >offset
+		@count:>CInt
+		@normalized(if(1u, 0u) >CUChar)
+		MeshInput dup @inputs:push
+		Signal.MeshInput
+		@unit-size(size> +)
+		@next-index:1+
+		MeshSig swap
+	}
+
+	def f32  [ MeshSig(*x) -- MeshSig(*x F32 ) Signal(F32 ) ] { GL_FLOAT >type 1u >count False >normalized 4u  >size new-input }
+	def vec2 [ MeshSig(*x) -- MeshSig(*x Vec2) Signal(Vec2) ] { GL_FLOAT >type 2u >count False >normalized 8u  >size new-input }
+	def vec3 [ MeshSig(*x) -- MeshSig(*x Vec3) Signal(Vec3) ] { GL_FLOAT >type 3u >count False >normalized 12u >size new-input }
+	def vec4 [ MeshSig(*x) -- MeshSig(*x Vec4) Signal(Vec4) ] { GL_FLOAT >type 4u >count False >normalized 16u >size new-input }
+
+	def mesh(f) [( +Platform +MeshBuilder(*x) |- *a -- *b )  +Platform |- *a MeshSig(*x) -- *b +GPUMesh(*x) ]  {
+		+MeshBuilder.Init f done!
+	}
+}
+
+struct +GPUMesh(*x) {
+	+vao:+GPUVertexArray
+	+vbo:+GPUBuffer
+	+ebo:+GPUBuffer
+	sig:MeshSig(*x)
+	num-vertices: Nat
+	num-triangles: Nat
+	--
+
+	def delete-mesh! [ +Platform |- +GPUMesh(*x) -- ] {
+		/+GPUMesh
+		+vao> delete-vertex-array!
+		+vbo> delete-buffer!
+		+ebo> delete-buffer!
+		ldrop
+	}
+
+	def Load [ +Platform |- +vertex-data:+Array(F32) +triangle-data:+Array(U32) usage:GLenum sig:MeshSig(*x) num-vertices:Nat num-triangles:Nat -- +GPUMesh(*x) ] {
+		+GPUVertexArray.Alloc >+vao
+		@+vao:bind-vertex-array!
+
+		@usage >usage
+
+		+vertex-data> freeze >data
+		GL_ARRAY_BUFFER >target
+		+GPUBuffer.LoadF32 >+vbo
+
+		+triangle-data> freeze >data
+		GL_ELEMENT_ARRAY_BUFFER >target
+		+GPUBuffer.LoadU32 >+ebo
+
+		@sig inputs for(
+			/MeshInput
+			@index >index
+			@sig unit-size >CInt >stride
+			offset> >pointer
+			count> >size
+			unsafe-glfw(
+				glVertexAttribPointer
+				glEnableVertexAttribArray
+			)
+		)
+
+		@+vao:unbind-vertex-array!
+		+GPUMesh
+	}
+
+	def draw-mesh! [ +Platform +GPUShader(*x) +GPUMesh(*x) |- ] {
+		use-shader!
+		+vao:bind-vertex-array!
+
+		GL_TRIANGLES >mode
+		num-triangles 3 * >CInt >count
+		GL_UNSIGNED_INT >type
+		0 >CUIntPtr >indices
+		unsafe-glfw:glDrawElements
+
+		+vao:unbind-vertex-array!
+	}
+}
+
+
+struct +GPUShader(*x) {
+	shader-program: GLuint
+	--
+
+	def FromSource [ +Platform |- vert-shader:Str frag-shader:Str -- +GPUShader(*x) ] {
+		vert-shader>
+		GL_VERTEX_SHADER >type unsafe-glfw:glCreateShader \vert-shader
+		unsafe-glfw:with-cstr:as-const-ref ( >string
+			CPtr.Null >length
+			@vert-shader >shader
+			1 >CInt >count
+			glShaderSource
+		)
+		@vert-shader >shader unsafe-glfw:glCompileShader
+		# TODO check for compilation errors
+
+		frag-shader>
+		GL_FRAGMENT_SHADER >type unsafe-glfw:glCreateShader \frag-shader
+		unsafe-glfw:with-cstr:as-const-ref ( >string
+			CPtr.Null >length
+			@frag-shader >shader
+			1 >CInt >count
+			glShaderSource
+		)
+		@frag-shader >shader unsafe-glfw:glCompileShader
+		# TODO check for compilation errors
+
+		unsafe-glfw (
+			glCreateProgram
+			dup >program @vert-shader >shader glAttachShader
+			dup >program @frag-shader >shader glAttachShader
+			dup >program glLinkProgram
+			>shader-program
+			+GPUShader
+		)
+		# TODO check for compilation errors
+
+		unsafe-glfw (
+			@vert-shader >shader glDeleteShader
+			@frag-shader >shader glDeleteShader
+		)
+	}
+
+	def delete-shader! [ +Platform |- +GPUShader(*x) -- ] {
+		+GPUShader ->
+		shader-program> >program
+		unsafe-glfw:glDeleteProgram
+	}
+
+	||| Set this shader as the current active shader.
+	def use-shader! [ +Platform +GPUShader(*x) |- ] {
+		shader-program >program unsafe-glfw:glUseProgram
+	}
+}
+
+struct Vec2 { x:F32 y:F32 }
+struct Vec3 { x:F32 y:F32 z:F32 }
+struct Vec4 { x:F32 y:F32 z:F32 w:F32 }
+
+inline def F32.f32 [ F32 -- F32 ] { }
+inline def F32.vec2 [ F32 F32 -- Vec2 ] { >y >x Vec2 }
+inline def F32.vec3 [ F32 F32 F32 -- Vec3 ] { >z >y >x Vec3 }
+inline def F32.vec4 [ F32 F32 F32 F32 -- Vec4 ] { >w >z >y >x Vec4 }
+
+inline def F64.f32  [ F64 -- F32 ] { >F32 }
+inline def F64.vec2 [ F64 F64 -- Vec2 ] { on2:f32 vec2 }
+inline def F64.vec3 [ F64 F64 F64 -- Vec3 ] { dip:on2:f32 f32 vec3 }
+inline def F64.vec4 [ F64 F64 F64 F64 -- Vec4 ] { dip2:on2:f32 on2:f32 vec4 }
+
+#inline def F32.f32;  [ +ArrayBuilder(F32) |- F32 -- ] { ; }
+#inline def F32.vec2; [ +ArrayBuilder(F32) |- F32 F32 -- ] { swap f32; f32; }
+#inline def F32.vec3; [ +ArrayBuilder(F32) |- F32 F32 F32 -- ] { dig f32; vec2; }
+#inline def F32.vec4; [ +ArrayBuilder(F32) |- F32 F32 F32 F32 -- ] { diig f32; vec3; }
+
+#inline def F64.f32;  [ +ArrayBuilder(F32) |- F64 -- ] { >F32 ; }
+#inline def F64.vec2; [ +ArrayBuilder(F32) |- F64 F64 -- ] { swap f32; f32; }
+#inline def F64.vec3; [ +ArrayBuilder(F32) |- F64 F64 F64 -- ] { dig f32; vec2; }
+#inline def F64.vec4; [ +ArrayBuilder(F32) |- F64 F64 F64 F64 -- ] { diig f32; vec3; }
+
+struct +MeshBuilder(*x) {
+	+vertex-data: +Array(F32)
+	+triangle-data: +Array(U32)
+	sig: MeshSig(*x)
+	num-vertices: Nat
+	num-triangles: Nat
+	--
+	def Init [ MeshSig(*x) -- +MeshBuilder(*x) ] {
+		>sig
+		+Array.Nil >+vertex-data
+		+Array.Nil >+triangle-data
+		0u >num-vertices
+		0u >num-triangles
+		+MeshBuilder
+	}
+	def rdrop [ +MeshBuilder(*x) -- ] {
+		/+MeshBuilder ldrop
+	}
+	def done! [ +Platform |- +MeshBuilder(*x) -- +GPUMesh(*x) ] {
+		/+MeshBuilder
+		GL_STATIC_DRAW >usage
+		+GPUMesh.Load
+	}
+
+	def vertex(f) [
+		( +Platform |- *a +VertexBuffer(,*x) -- *b +VertexBuffer(*x,*x) )
+		+Platform +MeshBuilder(*x) |- *a -- *b Vertex
+	] {
+		+VertexBuffer f /+VertexBuffer
+		num-vertices >U32-clamp Vertex
+		num-vertices:1+
+	}
+
+	def triangle; [ +Platform +MeshBuilder(*x) |- Vertex Vertex Vertex -- ] {
+		dip2:u32 dip:u32 u32
+		+triangle-data:push3!
+		num-triangles:1+
+	}
+}
+
+struct Vertex {
+	U32
+	--
+	def u32 [ Vertex -- U32 ] { Vertex -> }
+}
+
+struct +VertexBuffer(*c,*x) {
+	+MeshBuilder(*x)
+	--
+	def f32;  (f {.f32} ) [ ( *a -- *b F32  ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w F32,  *x) ] { +VertexBuffer -> f 				    +vertex-data:push!  +VertexBuffer }
+	def vec2; (f {.vec2}) [ ( *a -- *b Vec2 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec2, *x) ] { +VertexBuffer -> f /Vec2 x> y> 	    +vertex-data:push2! +VertexBuffer }
+	def vec3; (f {.vec3}) [ ( *a -- *b Vec3 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec3, *x) ] { +VertexBuffer -> f /Vec3 x> y> z>    +vertex-data:push3! +VertexBuffer }
+	def vec4; (f {.vec4}) [ ( *a -- *b Vec4 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec4, *x) ] { +VertexBuffer -> f /Vec4 x> y> z> w> +vertex-data:push4! +VertexBuffer }
+}
+
