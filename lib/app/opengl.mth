@@ -1687,7 +1687,7 @@ struct +GL {
 		glClampColor [ +GL |- target:GLenum clamp:GLenum -- ]
 		glBeginConditionalRender [ +GL |- id:GLuint mode:GLenum -- ]
 		glEndConditionalRender [ +GL |- -- ]
-		glVertexAttribIPointer [ +GL |- index:GLuint size:GLint type:GLenum stride:GLsizei pointer:CPtr(CConst(CVoid)) -- ]
+		glVertexAttribIPointer [ +GL |- index:GLuint size:GLint type:GLenum stride:GLsizei pointer:CUIntPtr -- ]
 		glGetVertexAttribIiv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLint) -- ]
 		glGetVertexAttribIuiv [ +GL |- index:GLuint pname:GLenum params:CPtr(GLuint) -- ]
 		glVertexAttribI1i [ +GL |- index:GLuint GLint -- ]

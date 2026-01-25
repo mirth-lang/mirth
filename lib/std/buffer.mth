@@ -16,15 +16,8 @@ struct +Buffer {
     def size [ +Buffer |- Size ] { +array:len@ >Size }
     def base [ +Buffer |- Ptr  ] { +array:unsafe:base }
 
-    min-mirth-revision 2025_04_12_001 {
-        ||| Resive buffer to given size.
-        def resize! [ +Buffer |- Size -- ] { 0u8 swap >Nat-clamp +array:resize! }
-    }
-
-    max-mirth-revision 2025_04_12_000 {
-        ||| Resive buffer to given size.
-        def resize! [ +Buffer |- Size -- ] { >Nat-clamp +array:resize! }
-    }
+    ||| Resize buffer to given size.
+    def resize! [ +Buffer |- Size -- ] { 0u8 swap >Nat-clamp +array:resize! }
 
     ||| Resize buffer only if the new size is larger,
     ||| and resize by a factor of at least two.
@@ -52,7 +45,6 @@ struct +Buffer {
     def prepare-span! [ +Buffer |- Offset Size -- Offset ] {
         over >Size + expand!
     }
-
     def prepare-aligned-span! [ +Buffer |- Nat Size -- Offset ] {
         dup dip(* >Offset) prepare-span!
     }
@@ -85,6 +77,16 @@ struct +Buffer {
     def i64! [ +Buffer |- I64 Nat    -- ] { |I64| with-aligned-span! (unsafe:!I64) }
     def f32! [ +Buffer |- F32 Nat    -- ] { |F32| with-aligned-span! (unsafe:!F32) }
     def f64! [ +Buffer |- F64 Nat    -- ] { |F64| with-aligned-span! (unsafe:!F64) }
+
+    def u8;  [ +Buffer |- U8  -- ] { +Buffer -> push! +Buffer }
+    def u16; [ +Buffer |- U16 -- ] { size dup |U16| + resize! base unsafe(+ !U16) } # TODO alignment
+    def u32; [ +Buffer |- U32 -- ] { size dup |U32| + resize! base unsafe(+ !U32) } # TODO alignment
+    def u64; [ +Buffer |- U64 -- ] { size dup |U64| + resize! base unsafe(+ !U64) } # TODO alignment
+
+    def f32;   [ +Buffer |- F32             -- ] { size dup |F32| + resize! base unsafe(+ !F32) } # TODO alignment
+    def f32x2; [ +Buffer |- F32 F32         -- ] { dip:f32; f32; }
+    def f32x3; [ +Buffer |- F32 F32 F32     -- ] { dip:f32x2; f32; }
+    def f32x4; [ +Buffer |- F32 F32 F32 F32 -- ] { dip:f32x3; f32; }
 
     def byte@ [ +Buffer |- Offset -- Byte ] { u8@ >Byte }
     def byte! [ +Buffer |- Byte Offset -- ] { dip:>U8 u8! }

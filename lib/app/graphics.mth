@@ -5,331 +5,746 @@ import app.opengl
 import app.platform
 
 import std.array
+import std.buffer
 import std.prelude
 import std.ctypes
 
 struct +Renderer {
-	+quad-mesh: +GPUMesh(Vec2)
-	--
-	def Init [ +Platform |- +Renderer ] {
-		MeshSig.Nil
-		vec2 \position
-		\sig
+    +quad-mesh: +GPUMesh(Vec2)
+    --
+    def Init [ +Platform |- +Renderer ] {
+        VertexSig.Nil
+        vec2 \position
+        \sig
 
-		@sig mesh (
-			vertex( 0.0 0.0 vec2; ) \a
-			vertex( 0.0 1.0 vec2; ) \b
-			vertex( 1.0 1.0 vec2; ) \c
-			vertex( 1.0 0.0 vec2; ) \d
-			@a @b @c triangle;
-			@c @b @d triangle;
-		) >+quad-mesh
+        @sig mesh (
+            vertex( 0.0 0.0 vec2; ) \a
+            vertex( 0.0 1.0 vec2; ) \b
+            vertex( 1.0 1.0 vec2; ) \c
+            vertex( 1.0 0.0 vec2; ) \d
+            @a @b @c triangle;
+            @c @b @d triangle;
+        ) >+quad-mesh
 
-		+Renderer
-	}
+        +Renderer
+    }
 
-	def rdrop [ +Platform |- +Renderer -- ] { destroy-renderer! }
-	def destroy-renderer! [ +Platform |- +Renderer -- ] {
-		/+Renderer
-		+quad-mesh> delete-mesh!
-	}
+    def rdrop [ +Platform |- +Renderer -- ] { destroy-renderer! }
+    def destroy-renderer! [ +Platform |- +Renderer -- ] {
+        /+Renderer
+        +quad-mesh> delete-mesh!
+    }
 }
 
 struct +GPUBuffer {
-	gpu-buffer-id: GLuint
-	gpu-buffer-target: GLenum
-	--
-	||| Allocate a buffer id.
-	def Alloc [ +Platform |- target:GLenum -- +GPUBuffer ] {
-		target> >gpu-buffer-target
-		unsafe-glfw (
-			1 >CInt >n
-			0 >CUInt as-ref ( >buffers
-				glGenBuffers
-			) >gpu-buffer-id
-		)
-		+GPUBuffer
-	}
+    gpu-buffer-id: GLuint
+    gpu-buffer-target: GLenum
+    --
+    ||| Allocate a buffer id.
+    def Alloc [ +Platform |- target:GLenum -- +GPUBuffer ] {
+        target> >gpu-buffer-target
+        unsafe-glfw (
+            1 >CInt >n
+            0 >CUInt as-ref ( >buffers
+                glGenBuffers
+            ) >gpu-buffer-id
+        )
+        +GPUBuffer
+    }
 
-	def delete-buffer! [ +Platform |- +GPUBuffer -- ] {
-		unsafe-glfw (
-			1 >CInt >n
-			gpu-buffer-id as-const-ref ( >buffers
-				glDeleteBuffers
-			)
-		)
-		/+GPUBuffer ldrop
-	}
+    def delete-buffer! [ +Platform |- +GPUBuffer -- ] {
+        unsafe-glfw (
+            1 >CInt >n
+            gpu-buffer-id as-const-ref ( >buffers
+                glDeleteBuffers
+            )
+        )
+        /+GPUBuffer ldrop
+    }
 
-	||| Bind the buffer.
-	def bind-buffer! [ +Platform +GPUBuffer |- ] {
-		gpu-buffer-target >target
-		gpu-buffer-id >buffer
-		unsafe-glfw:glBindBuffer
-	}
+    ||| Bind the buffer.
+    def bind-buffer! [ +Platform +GPUBuffer |- ] {
+        gpu-buffer-target >target
+        gpu-buffer-id >buffer
+        unsafe-glfw:glBindBuffer
+    }
 
-	||| Unbind the buffer.
-	def unbind-buffer! [ +Platform +GPUBuffer |- ] {
-		gpu-buffer-target >target
-		0u >CUInt >buffer
-		unsafe-glfw:glBindBuffer
-	}
+    ||| Unbind the buffer.
+    def unbind-buffer! [ +Platform +GPUBuffer |- ] {
+        gpu-buffer-target >target
+        0u >CUInt >buffer
+        unsafe-glfw:glBindBuffer
+    }
 
-	||| Bind the buffer and set its data.
-	def set-buffer-data! [ +Unsafe +Platform +GPUBuffer |- data:Ptr size:Size usage:GLenum -- ] {
-		bind-buffer!
-		gpu-buffer-target >target
-		@size(>Int >CISize)
-		@data:>CPtr
-		unsafe-glfw:glBufferData
-	}
+    ||| Bind the buffer and set its data.
+    def set-buffer-data! [ +Unsafe +Platform +GPUBuffer |- data:Ptr size:Size usage:GLenum -- ] {
+        bind-buffer!
+        gpu-buffer-target >target
+        @size(>Int >CISize)
+        @data:>CPtr
+        unsafe-glfw:glBufferData
+    }
 
-	||| Allocates a GPU buffer, bind it, and sets its data.
-	def LoadRaw [ +Unsafe +Platform |- target:GLenum data:Ptr size:Size usage:GLenum -- +GPUBuffer ] {
-		+GPUBuffer.Alloc
-		set-buffer-data!
-	}
+    ||| Allocates a GPU buffer, bind it, and sets its data.
+    def LoadRaw [ +Unsafe +Platform |- target:GLenum data:Ptr size:Size usage:GLenum -- +GPUBuffer ] {
+        +GPUBuffer.Alloc
+        set-buffer-data!
+    }
 
-	||| Allocate a GPU buffer, bind it, and set its data to that of an F32 array.
-	def LoadF32 [ +Platform |- target:GLenum data:Array(F32) usage:GLenum -- +GPUBuffer ] {
-		unsafe(
-			@data len |F32| * >size
-			data> with-base( >data +GPUBuffer.LoadRaw )
-			drop
-		)
-	}
+    ||| Allocate a GPU buffer, bind it, and set its data to that of an U8 array.
+    def LoadU8 [ +Platform |- target:GLenum data:Array(U8) usage:GLenum -- +GPUBuffer ] {
+        unsafe(
+            @data len |U8| * >size
+            data> with-base( >data +GPUBuffer.LoadRaw )
+            drop
+        )
+    }
 
-	||| Allocate a GPU buffer, bind it, and set its data to that of a U32 array.
-	def LoadU32 [ +Platform |- target:GLenum data:Array(U32) usage:GLenum -- +GPUBuffer ] {
-		unsafe(
-			@data len |U32| * >size
-			data> with-base( >data +GPUBuffer.LoadRaw )
-			drop
-		)
-	}
+    ||| Allocate a GPU buffer, bind it, and set its data to that of an F32 array.
+    def LoadF32 [ +Platform |- target:GLenum data:Array(F32) usage:GLenum -- +GPUBuffer ] {
+        unsafe(
+            @data len |F32| * >size
+            data> with-base( >data +GPUBuffer.LoadRaw )
+            drop
+        )
+    }
+
+    ||| Allocate a GPU buffer, bind it, and set its data to that of a U32 array.
+    def LoadU32 [ +Platform |- target:GLenum data:Array(U32) usage:GLenum -- +GPUBuffer ] {
+        unsafe(
+            @data len |U32| * >size
+            data> with-base( >data +GPUBuffer.LoadRaw )
+            drop
+        )
+    }
 }
 
 struct +GPUVertexArray {
-	gpu-vertex-array-id: GLuint
-	--
-	||| Allocate a vertex array on the GPU.
-	def Alloc [ +Platform |- +Self ] {
-		unsafe-glfw (
-			1 >CInt >n
-			0 >CUInt as-ref ( >arrays
-				glGenVertexArrays
-			) >gpu-vertex-array-id
-		)
-		+GPUVertexArray
-	}
+    gpu-vertex-array-id: GLuint
+    --
+    ||| Allocate a vertex array on the GPU.
+    def Alloc [ +Platform |- +Self ] {
+        unsafe-glfw (
+            1 >CInt >n
+            0 >CUInt as-ref ( >arrays
+                glGenVertexArrays
+            ) >gpu-vertex-array-id
+        )
+        +GPUVertexArray
+    }
 
-	def delete-vertex-array! [ +Platform |- +Self -- ] {
-		unsafe-glfw (
-			1 >CInt >n
-			gpu-vertex-array-id as-const-ref ( >arrays
-				glDeleteVertexArrays
-			)
-		)
-		/+GPUVertexArray ldrop
-	}
+    def delete-vertex-array! [ +Platform |- +Self -- ] {
+        unsafe-glfw (
+            1 >CInt >n
+            gpu-vertex-array-id as-const-ref ( >arrays
+                glDeleteVertexArrays
+            )
+        )
+        /+GPUVertexArray ldrop
+    }
 
-	def bind-vertex-array! [ +Platform +Self |- ] {
-		gpu-vertex-array-id >array
-		unsafe-glfw:glBindVertexArray
-	}
+    def bind-vertex-array! [ +Platform +Self |- ] {
+        gpu-vertex-array-id >array
+        unsafe-glfw:glBindVertexArray
+    }
 
-	def unbind-vertex-array! [ +Platform +Self |- ] {
-		0u >CUInt >array
-		unsafe-glfw:glBindVertexArray
-	}
+    def unbind-vertex-array! [ +Platform +Self |- ] {
+        0u >CUInt >array
+        unsafe-glfw:glBindVertexArray
+    }
 
-	||| Check if GL agrees that this is a vertex array.
-	def is-vertex-array-valid? [ +Platform +Self |- Bool ]{
-		gpu-vertex-array-id >array
-		unsafe-glfw:glIsVertexArray
-		>Nat 0<>
-	}
+    ||| Check if GL agrees that this is a vertex array.
+    def is-vertex-array-valid? [ +Platform +Self |- Bool ]{
+        gpu-vertex-array-id >array
+        unsafe-glfw:glIsVertexArray
+        >Nat 0<>
+    }
 }
 
-struct MeshInput {
-	index: GLuint
-	count: GLsizei
-	type: GLenum
-	normalized: GLboolean
-	offset: CUIntPtr
-	--
+
+data VertexFieldKind {
+    Integer
+    Normalized
+    Float
 }
 
-data Signal(y) {
-	MeshInput [ MeshInput ]
-	--
+struct VertexField {
+    index: GLuint
+    count: GLsizei
+    type: GLenum
+    offset: CUIntPtr
+    kind: VertexFieldKind
+    --
 }
 
-struct MeshSig(*x) {
-	inputs: Array(MeshInput)
-	unit-size: Nat
-	next-index: Nat
-	--
-	def Nil [ MeshSig() ] {
-		Array.Nil >inputs
-		0u >unit-size
-		0u >next-index
-		MeshSig
-	}
+struct VertexSig(*x) {
+    inputs: Array(VertexField)
+    unit-size: Nat
+    next-index: Nat
+    --
+    def Nil [ VertexSig() ] {
+        Array.Nil >inputs
+        0u >unit-size
+        0u >next-index
+        VertexSig
+    }
 
-	def new-input [ MeshSig(*x) count:Nat type:GLenum normalized:Bool size:Nat -- MeshSig(*x y) Signal(y) ] {
-		/MeshSig
-		@next-index >CUInt >index
-		@unit-size >CUIntPtr >offset
-		@count:>CInt
-		@normalized(if(1u, 0u) >CUChar)
-		MeshInput dup @inputs:push
-		Signal.MeshInput
-		@unit-size(size> +)
-		@next-index:1+
-		MeshSig swap
-	}
+    inline def +Platform.vertex-sig [ +Platform |- VertexSig() ] { VertexSig.Nil }
 
-	def f32  [ MeshSig(*x) -- MeshSig(*x F32 ) Signal(F32 ) ] { GL_FLOAT >type 1u >count False >normalized 4u  >size new-input }
-	def vec2 [ MeshSig(*x) -- MeshSig(*x Vec2) Signal(Vec2) ] { GL_FLOAT >type 2u >count False >normalized 8u  >size new-input }
-	def vec3 [ MeshSig(*x) -- MeshSig(*x Vec3) Signal(Vec3) ] { GL_FLOAT >type 3u >count False >normalized 12u >size new-input }
-	def vec4 [ MeshSig(*x) -- MeshSig(*x Vec4) Signal(Vec4) ] { GL_FLOAT >type 4u >count False >normalized 16u >size new-input }
+    def new-input-unsafe [ VertexSig(*x) count:Nat type:GLenum kind:VertexFieldKind size:Nat -- VertexSig(*y) VertexValue(z) ] {
+        /VertexSig
+        @next-index >CUInt >index
+        @unit-size >CUIntPtr >offset
+        @count:>CInt
+        VertexField dup @inputs:push
+        VertexValue.VertexField
+        @unit-size(size> +)
+        @next-index:1+
+        VertexSig swap
+    }
 
-	def mesh(f) [( +Platform +MeshBuilder(*x) |- *a -- *b )  +Platform |- *a MeshSig(*x) -- *b +GPUMesh(*x) ]  {
-		+MeshBuilder.Init f done!
-	}
+
+    ||| Vertex contains Vec2 data which will be presented as a Vec2 shader value.
+    def vec2 [ VertexSig(*x) -- VertexSig(*x Vec2) V-Vec2 ] { GL_FLOAT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains Vec3 data which will be presented as a Vec3 shader value.
+    def vec3 [ VertexSig(*x) -- VertexSig(*x Vec3) V-Vec3 ] { GL_FLOAT >type 3u >count VertexFieldKind.Float >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains Vec4 data which will be presented as a Vec4 shader value.
+    def vec4 [ VertexSig(*x) -- VertexSig(*x Vec4) V-Vec4 ] { GL_FLOAT >type 4u >count VertexFieldKind.Float >kind 16u >size new-input-unsafe V-Vec4 }
+
+
+    ||| Vertex contains F32 data which will be presented as an F32 shader value.
+    def f32 [ VertexSig(*x) -- VertexSig(*x F32) V-F32 ] { GL_FLOAT >type 1u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains F32 F32 data which will be presented as a Vec2 shader value.
+    def f32x2 [ VertexSig(*x) -- VertexSig(*x F32 F32) V-Vec2 ] { GL_FLOAT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains F32 F32 F32 data which will be presented as a Vec3 shader value.
+    def f32x3 [ VertexSig(*x) -- VertexSig(*x F32 F32 F32) V-Vec3 ] { GL_FLOAT >type 3u >count VertexFieldKind.Float >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains F32 F32 F32 F32 data which will be presented as a Vec4 shader value.
+    def f32x4 [ VertexSig(*x) -- VertexSig(*x F32 F32 F32 F32) V-Vec4 ] { GL_FLOAT >type 4u >count VertexFieldKind.Float >kind 16u >size new-input-unsafe V-Vec4 }
+
+
+    ||| Vertex contains UVec2 data which will be presented as a UVec2 shader value.
+    def uvec2 [ VertexSig(*x) -- VertexSig(*x UVec2) V-UVec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains UVec3 data which will be presented as a UVec3 shader value.
+    def uvec3 [ VertexSig(*x) -- VertexSig(*x UVec3) V-UVec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Integer >kind 12u >size new-input-unsafe V-UVec3 }
+
+    ||| Vertex contains UVec4 data which will be presented as a UVec4 shader value.
+    def uvec4 [ VertexSig(*x) -- VertexSig(*x UVec4) V-UVec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Integer >kind 16u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains UVec2 data which will be converted to float and presented as a Vec2 shader value.
+    def uvec2-float [ VertexSig(*x) -- VertexSig(*x UVec2) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains UVec3 data which will be converted to float and presented as a Vec3 shader value.
+    def uvec3-float [ VertexSig(*x) -- VertexSig(*x UVec3) V-Vec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Float >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains UVec4 data which will be converted to float and presented as a Vec4 shader value.
+    def uvec4-float [ VertexSig(*x) -- VertexSig(*x UVec4) V-Vec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Float >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains UVec2 data which will be normalized to [0,1] and presented as a Vec2 shader value.
+    def uvec2-unorm [ VertexSig(*x) -- VertexSig(*x UVec2) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains UVec3 data which will be normalized to [0,1] and presented as a Vec3 shader value.
+    def uvec3-unorm [ VertexSig(*x) -- VertexSig(*x UVec3) V-Vec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Normalized >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains UVec4 data which will be normalized to [0,1] and presented as a Vec4 shader value.
+    def uvec4-unorm [ VertexSig(*x) -- VertexSig(*x UVec4) V-Vec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Normalized >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U8 data which will be presented as a U32 shader value.
+    def u8 [ VertexSig(*x) -- VertexSig(*x U8) V-U32 ] { GL_UNSIGNED_BYTE >type 1u >count VertexFieldKind.Integer >kind 1u >size new-input-unsafe V-U32 }
+
+    ||| Vertex contains U8 U8 data which will be presented as a UVec2 shader value.
+    def u8x2 [ VertexSig(*x) -- VertexSig(*x U8 U8) V-UVec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U8 U8 U8 data which will be presented as a UVec3 shader value.
+    def u8x3 [ VertexSig(*x) -- VertexSig(*x U8 U8 U8) V-UVec3 ] { GL_UNSIGNED_BYTE >type 3u >count VertexFieldKind.Integer >kind 3u >size new-input-unsafe V-UVec3 }
+
+    ||| Vertex contains U8 U8 U8 U8 data which will be presented as a UVec2 shader value.
+    def u8x4 [ VertexSig(*x) -- VertexSig(*x U8 U8 U8 U8) V-UVec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains U8 data which will be converted to float and presented as an F32 shader value.
+    def u8-float [ VertexSig(*x) -- VertexSig(*x U8 ) V-F32 ] { GL_UNSIGNED_BYTE >type 1u >count VertexFieldKind.Float >kind 1u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U8 U8 data which will be converted to float and presented as a Vec2 shader value.
+    def u8x2-float [ VertexSig(*x) -- VertexSig(*x U8 U8) V-Vec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U8 U8 U8 data which will be converted to float and presented as a Vec3 shader value.
+    def u8x3-float [ VertexSig(*x) -- VertexSig(*x U8 U8 U8) V-Vec3 ] { GL_UNSIGNED_BYTE >type 3u >count VertexFieldKind.Float >kind 3u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U8 U8 U8 U8 data which will be converted to float and presented as a Vec4 shader value.
+    def u8x4-float [ VertexSig(*x) -- VertexSig(*x U8 U8 U8 U8) V-Vec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U8 data which will be normalized to the [0,1] range and presented as an F32 shader value.
+    def u8-unorm [ VertexSig(*x) -- VertexSig(*x U8) V-F32 ] { GL_UNSIGNED_BYTE >type 1u >count VertexFieldKind.Normalized >kind 1u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U8 U8 data which will be normalized to the [0,1] range and presented as a Vec2 shader value.
+    def u8x2-unorm [ VertexSig(*x) -- VertexSig(*x U8 U8) V-Vec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U8 U8 U8 data which will be normalized to the [0,1] range and presented as a Vec3 shader value.
+    def u8x3-unorm [ VertexSig(*x) -- VertexSig(*x U8 U8 U8) V-Vec3 ] { GL_UNSIGNED_BYTE >type 3u >count VertexFieldKind.Normalized >kind 3u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U8 U8 U8 U8 data which will be normalized to the [0,1] range and presented as a Vec4 shader value.
+    def u8x4-unorm [ VertexSig(*x) -- VertexSig(*x U8 U8 U8 U8) V-Vec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U16 data which will be interpreted as U8 U8 data and presented as a UVec2 shader value.
+    def u16-as-u8x2 [ VertexSig(*x) -- VertexSig(*x U16) V-UVec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U16 data which will be interpreted as U8 U8 data and converted to float and presented as a Vec2 shader value.
+    def u16-as-u8x2-float [ VertexSig(*x) -- VertexSig(*x U16) V-Vec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U16 data which will be interpreted as U8 U8 data and normalized to the [0,1] range and presented as a Vec2 shader value.
+    def u16-as-u8x2-unorm [ VertexSig(*x) -- VertexSig(*x U16) V-Vec2 ] { GL_UNSIGNED_BYTE >type 2u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U32 data which will be interpreted as U8 U8 U8 U8 data and presented as a UVec4 shader value.
+    def u32-as-u8x4 [ VertexSig(*x) -- VertexSig(*x U32) V-UVec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains U32 data which will be interpreted as U8 U8 U8 U8 data, converted to float, and presented as a Vec4 shader value.
+    def u32-as-u8x4-float [ VertexSig(*x) -- VertexSig(*x U32) V-Vec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U32 data which will be interpreted as U8 U8 U8 U8 data, normalized to the [0,1] range, and presented as a Vec4 shader value.
+    def u32-as-u8x4-unorm [ VertexSig(*x) -- VertexSig(*x U32) V-Vec4 ] { GL_UNSIGNED_BYTE >type 4u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U16 data which will be presented as a U32 shader value.
+    def u16 [ VertexSig(*x) -- VertexSig(*x U16) V-U32 ] { GL_UNSIGNED_SHORT >type 1u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-U32 }
+
+    ||| Vertex contains U16 U16 data which will be presented as a UVec2 shader value.
+    def u16x2 [ VertexSig(*x) -- VertexSig(*x U16 U16) V-UVec2 ] { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U16 U16 U16 data which will be presented as a UVec3 shader value.
+    def u16x3 [ VertexSig(*x) -- VertexSig(*x U16 U16 U16) V-UVec3 ] { GL_UNSIGNED_SHORT >type 3u >count VertexFieldKind.Integer >kind 6u >size new-input-unsafe V-UVec3 }
+
+    ||| Vertex contains U16 U16 U16 U16 data which will be presented as a UVec4 shader value.
+    def u16x4 [ VertexSig(*x) -- VertexSig(*x U16 U16 U16 U16) V-UVec4 ] { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains U16 data which will be converted to float and presented as an F32 shader value.
+    def u16-float [ VertexSig(*x) -- VertexSig(*x U16) V-F32 ] { GL_UNSIGNED_SHORT >type 1u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U16 U16 data which will be converted to float and presented as a Vec2 shader value.
+    def u16x2-float [ VertexSig(*x) -- VertexSig(*x U16 U16) V-Vec2 ] { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U16 U16 U16 data which will be converted to float and presented as a Vec2 shader value.
+    def u16x3-float [ VertexSig(*x) -- VertexSig(*x U16 U16 U16) V-Vec3 ] { GL_UNSIGNED_SHORT >type 3u >count VertexFieldKind.Float >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U16 U16 U16 data which will be converted to float and presented as a Vec2 shader value.
+    def u16x4-float [ VertexSig(*x) -- VertexSig(*x U16 U16 U16 U32) V-Vec4 ] { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U16 data which will be normalized to the [0,1] range and presented as an F32 shader value.
+    def u16-unorm [ VertexSig(*x) -- VertexSig(*x U16) V-F32 ] { GL_UNSIGNED_SHORT >type 1u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U16 U16 data which will be normalized to the [0,1] range and presented as a Vec2 shader value.
+    def u16x2-unorm [ VertexSig(*x) -- VertexSig(*x U16 U16) V-Vec2 ] { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U16 U16 U16 data which will be normalized to the [0,1] range and presented as a Vec3 shader value.
+    def u16x3-unorm [ VertexSig(*x) -- VertexSig(*x U16 U16 U16) V-Vec3 ] { GL_UNSIGNED_SHORT >type 3u >count VertexFieldKind.Normalized >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U16 U16 U16 data which will be normalized to the [0,1] range and presented as a Vec3 shader value.
+    def u16x4-unorm [ VertexSig(*x) -- VertexSig(*x U16 U16 U16 U16) V-Vec4 ] { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U32 data which will be interpreted as U16 U16 data and presented as a UVec2 shader value.
+    def u32-as-u16x2 [ VertexSig(*x) -- VertexSig(*x U32) V-UVec2 ]  { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U32 data which will be interpreted as U16 U16 data, converted to float, and presented as a Vec2 shader value.
+    def u32-as-u16x2-float [ VertexSig(*x) -- VertexSig(*x U32) V-Vec2 ] { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U32 data which will be interpreted as U16 U16 data, normalized to the [0,1] range, and presented as a Vec2 shader value.
+    def u32-as-u16x2-unorm [ VertexSig(*x) -- VertexSig(*x U32) V-Vec2 ] { GL_UNSIGNED_SHORT >type 2u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U64 data which will be interpreted as U16 U16 U16 U16 data and presented as a UVec4 shader value.
+    def u64-as-u16x4 [ VertexSig(*x) -- VertexSig(*x U64) V-UVec4 ]  { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains U64 data which will be interpreted as U16 U16 U16 U16 data, converted to float, and presented as a Vec4 shader value.
+    def u64-as-u16x4-float [ VertexSig(*x) -- VertexSig(*x U64) V-Vec4 ] { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U64 data which will be interpreted as U16 U16 U16 U16 data, normalized to the [0,1] range, and presented as a Vec4 shader value.
+    def u64-as-u16x4-unorm [ VertexSig(*x) -- VertexSig(*x U64) V-Vec4 ] { GL_UNSIGNED_SHORT >type 4u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U32 data which will be presented as a U32 shader value.
+    def u32 [ VertexSig(*x) -- VertexSig(*x U32) V-U32 ] { GL_UNSIGNED_INT >type 1u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-U32 }
+
+    ||| Vertex contains U32 U32 data which will be presented as a UVec2 shader value.
+    def u32x2 [ VertexSig(*x) -- VertexSig(*x U32 U32) V-UVec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U32 U32 U32 data which will be presented as a UVec3 shader value.
+    def u32x3 [ VertexSig(*x) -- VertexSig(*x U32 U32 U32) V-UVec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Integer >kind 12u >size new-input-unsafe V-UVec3 }
+
+    ||| Vertex contains U32 U32 U32 U32 data which will be presented as a UVec4 shader value.
+    def u32x4 [ VertexSig(*x) -- VertexSig(*x U32 U32 U32 U32) V-UVec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Integer >kind 16u >size new-input-unsafe V-UVec4 }
+
+    ||| Vertex contains U32 data which will be converted to float and presented as an F32 shader value.
+    def u32-float [ VertexSig(*x) -- VertexSig(*x U32) V-F32 ] { GL_UNSIGNED_INT >type 1u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U32 U32 data which will be converted to float and presented as a Vec2 shader value.
+    def u32x2-float [ VertexSig(*x) -- VertexSig(*x U32 U32) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U32 U32 U32 data which will be converted to float and presented as a Vec3 shader value.
+    def u32x3-float [ VertexSig(*x) -- VertexSig(*x U32 U32 U32) V-Vec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Float >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U32 U32 U32 U32 data which will be pconverted to float and resented as a UVec4 shader value.
+    def u32x4-float [ VertexSig(*x) -- VertexSig(*x U32 U32 U32 U32) V-Vec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Float >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U32 data which will be converted to float and presented as an F32 shader value.
+    def u32-unorm [ VertexSig(*x) -- VertexSig(*x U32) V-F32 ] { GL_UNSIGNED_INT >type 1u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains U32 U32 data which will be converted to float and presented as a Vec2 shader value.
+    def u32x2-unorm [ VertexSig(*x) -- VertexSig(*x U32 U32) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U32 U32 U32 data which will be converted to float and presented as a Vec3 shader value.
+    def u32x3-unorm [ VertexSig(*x) -- VertexSig(*x U32 U32 U32) V-Vec3 ] { GL_UNSIGNED_INT >type 3u >count VertexFieldKind.Normalized >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains U32 U32 U32 U32 data which will be pconverted to float and resented as a UVec4 shader value.
+    def u32x4-unorm [ VertexSig(*x) -- VertexSig(*x U32 U32 U32 U32) V-Vec4 ] { GL_UNSIGNED_INT >type 4u >count VertexFieldKind.Normalized >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains U64 data which will be presented as a UVec2 shader value.
+    def u64-as-u32x2 [ VertexSig(*x) -- VertexSig(*x U64) V-UVec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-UVec2 }
+
+    ||| Vertex contains U64 data which will be converted to float and presented as a Vec2 shader value.
+    def u64-as-u32x2-float [ VertexSig(*x) -- VertexSig(*x U64) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains U64 data which will be converted to float and presented as a Vec2 shader value.
+    def u64-as-u32x2-unorm [ VertexSig(*x) -- VertexSig(*x U64) V-Vec2 ] { GL_UNSIGNED_INT >type 2u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains IVec2 data which will be presented as an IVec2 shader value.
+    def ivec2 [ VertexSig(*x) -- VertexSig(*x IVec2) V-IVec2 ] { GL_INT >type 2u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-IVec2 }
+
+    ||| Vertex contains IVec3 data which will be presented as an IVec3 shader value.
+    def ivec3 [ VertexSig(*x) -- VertexSig(*x IVec3) V-IVec3 ] { GL_INT >type 3u >count VertexFieldKind.Integer >kind 12u >size new-input-unsafe V-IVec3 }
+
+    ||| Vertex contains IVec4 data which will be presented as an IVec4 shader value.
+    def ivec4 [ VertexSig(*x) -- VertexSig(*x IVec4) V-IVec4 ] { GL_INT >type 4u >count VertexFieldKind.Integer >kind 16u >size new-input-unsafe V-IVec4 }
+
+    ||| Vertex contains IVec2 data which will be converted to float and presented as a Vec2 shader value.
+    def ivec2-float [ VertexSig(*x) -- VertexSig(*x IVec2) V-Vec2 ] { GL_INT >type 2u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains IVec3 data which will be converted to float and presented as a Vec3 shader value.
+    def ivec3-float [ VertexSig(*x) -- VertexSig(*x IVec3) V-Vec3 ] { GL_INT >type 3u >count VertexFieldKind.Float >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains IVec4 data which will be converted to float and presented as a Vec4 shader value.
+    def ivec4-float [ VertexSig(*x) -- VertexSig(*x IVec4) V-Vec4 ] { GL_INT >type 4u >count VertexFieldKind.Float >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains IVec2 data which will be normalized to [-1,+1] and presented as a Vec2 shader value.
+    def ivec2-norm [ VertexSig(*x) -- VertexSig(*x IVec2) V-Vec2 ] { GL_INT >type 2u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains IVec3 data which will be converted to float and presented as a Vec3 shader value.
+    def ivec3-norm [ VertexSig(*x) -- VertexSig(*x IVec3) V-Vec3 ] { GL_INT >type 3u >count VertexFieldKind.Normalized >kind 12u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains IVec4 data which will be converted to float and presented as a Vec4 shader value.
+    def ivec4-norm [ VertexSig(*x) -- VertexSig(*x IVec4) V-Vec4 ] { GL_INT >type 4u >count VertexFieldKind.Normalized >kind 16u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I8 data which will be presented as an I32 shader value.
+    def i8 [ VertexSig(*x) -- VertexSig(*x I8) V-I32 ] { GL_BYTE >type 1u >count VertexFieldKind.Integer >kind 1u >size new-input-unsafe V-I32 }
+
+    ||| Vertex contains I8 I8 data which will be presented as an IVec2 shader value.
+    def i8x2 [ VertexSig(*x) -- VertexSig(*x I8 I8) V-IVec2 ] { GL_BYTE >type 2u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-IVec2 }
+
+    ||| Vertex contains I8 I8 I8 data which will be presented as an IVec3 shader value.
+    def i8x3 [ VertexSig(*x) -- VertexSig(*x I8 I8 I8) V-IVec3 ] { GL_BYTE >type 3u >count VertexFieldKind.Integer >kind 3u >size new-input-unsafe V-IVec3 }
+
+    ||| Vertex contains I8 I8 I8 I8 data which will be presented as an IVec4 shader value.
+    def i8x4 [ VertexSig(*x) -- VertexSig(*x I8 I8 I8 I8) V-IVec4 ] { GL_BYTE >type 4u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-IVec4 }
+
+    ||| Vertex contains I8 data which will be converted to float and presented as an F32 shader value.
+    def i8-float [ VertexSig(*x) -- VertexSig(*x I8) V-F32 ] { GL_BYTE >type 1u >count VertexFieldKind.Float >kind 1u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I8 I8 data which will be converted to float and presented as a Vec2 shader value.
+    def i8x2-float [ VertexSig(*x) -- VertexSig(*x I8 I8) V-Vec2 ] { GL_BYTE >type 2u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I8 I8 I8 data which will be converted to float and presented as a Vec3 shader value.
+    def i8x3-float [ VertexSig(*x) -- VertexSig(*x I8 I8 I8) V-Vec3 ] { GL_BYTE >type 3u >count VertexFieldKind.Float >kind 3u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I8 I8 I8 I8 data which will be converted to float and presented as a Vec4 shader value.
+    def i8x4-float [ VertexSig(*x) -- VertexSig(*x I8 I8 I8 I8) V-Vec4 ] { GL_BYTE >type 4u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I8 data which will be normalized to [-1,+1] and presented as an F32 shader value.
+    def i8-norm [ VertexSig(*x) -- VertexSig(*x I8) V-F32 ] { GL_BYTE >type 1u >count VertexFieldKind.Normalized >kind 1u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I8 I8 data which will be normalized to [-1,+1] and presented as a Vec2 shader value.
+    def i8x2-norm [ VertexSig(*x) -- VertexSig(*x I8 I8) V-Vec2 ] { GL_BYTE >type 2u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I8 I8 I8 data which will be normalized to [-1,+1] and presented as a Vec3 shader value.
+    def i8x3-norm [ VertexSig(*x) -- VertexSig(*x I8 I8 I8) V-Vec3 ] { GL_BYTE >type 3u >count VertexFieldKind.Normalized >kind 3u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I8 I8 I8 I8 data which will be normalized to [-1,+1] and presented as a Vec4 shader value.
+    def i8x4-norm [ VertexSig(*x) -- VertexSig(*x I8 I8 I8 I8) V-Vec4 ] { GL_BYTE >type 4u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I16 data which will be presented as an I32 shader value.
+    def i16 [ VertexSig(*x) -- VertexSig(*x I16) V-I32 ] { GL_SHORT >type 1u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-I32 }
+
+    ||| Vertex contains I16 I16 data which will be presented as an IVec2 shader value.
+    def i16x2 [ VertexSig(*x) -- VertexSig(*x I16 I16) V-IVec2 ] { GL_SHORT >type 2u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-IVec2 }
+
+    ||| Vertex contains I16 I16 I16 data which will be presented as an IVec3 shader value.
+    def i16x3 [ VertexSig(*x) -- VertexSig(*x I16 I16 I16) V-IVec3 ] { GL_SHORT >type 3u >count VertexFieldKind.Integer >kind 6u >size new-input-unsafe V-IVec3 }
+
+    ||| Vertex contains I16 I16 I16 I16 data which will be presented as an IVec4 shader value.
+    def i16x4 [ VertexSig(*x) -- VertexSig(*x I16 I16 I16 I16) V-IVec4 ] { GL_SHORT >type 4u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-IVec4 }
+
+    ||| Vertex contains I16 data which will be converted to float and presented as an F32 shader value.
+    def i16-float [ VertexSig(*x) -- VertexSig(*x I16) V-F32 ] { GL_SHORT >type 1u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I16 I16 data which will be converted to float and presented as a Vec2 shader value.
+    def i16x2-float [ VertexSig(*x) -- VertexSig(*x I16 I16) V-Vec2 ] { GL_SHORT >type 2u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I16 I16 I16 data which will be converted to float and presented as a Vec3 shader value.
+    def i16x3-float [ VertexSig(*x) -- VertexSig(*x I16 I16 I16) V-Vec3 ] { GL_SHORT >type 3u >count VertexFieldKind.Float >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I16 I16 I16 I16 data which will be converted to float and presented as a Vec4 shader value.
+    def i16x4-float [ VertexSig(*x) -- VertexSig(*x I16 I16 I16 I16) V-Vec4 ] { GL_SHORT >type 4u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I16 data which will be normalized to [-1,+1] and presented as an F32 shader value.
+    def i16-norm [ VertexSig(*x) -- VertexSig(*x I16) V-F32 ] { GL_SHORT >type 1u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I16 I16 data which will be normalized to [-1,+1] and presented as a Vec2 shader value.
+    def i16x2-norm [ VertexSig(*x) -- VertexSig(*x I16 I16) V-Vec2 ] { GL_SHORT >type 2u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I16 I16 I16 data which will be normalized to [-1,+1] and presented as a Vec3 shader value.
+    def i16x3-norm [ VertexSig(*x) -- VertexSig(*x I16 I16 I16) V-Vec3 ] { GL_SHORT >type 3u >count VertexFieldKind.Normalized >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I16 I16 I16 I16 data which will be normalized to [-1,+1] and presented as a Vec4 shader value.
+    def i16x4-norm [ VertexSig(*x) -- VertexSig(*x I16 I16 I16 I16) V-Vec4 ] { GL_SHORT >type 4u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I32 data which will be presented as an I32 shader value.
+    def i32 [ VertexSig(*x) -- VertexSig(*x I32) V-I32 ] { GL_INT >type 1u >count VertexFieldKind.Integer >kind 2u >size new-input-unsafe V-I32 }
+
+    ||| Vertex contains I32 I32 data which will be presented as an IVec2 shader value.
+    def i32x2 [ VertexSig(*x) -- VertexSig(*x I32 I32) V-IVec2 ] { GL_INT >type 2u >count VertexFieldKind.Integer >kind 4u >size new-input-unsafe V-IVec2 }
+
+    ||| Vertex contains I32 I32 I32 data which will be presented as an IVec3 shader value.
+    def i32x3 [ VertexSig(*x) -- VertexSig(*x I32 I32 I32) V-IVec3 ] { GL_INT >type 3u >count VertexFieldKind.Integer >kind 6u >size new-input-unsafe V-IVec3 }
+
+    ||| Vertex contains I32 I32 I32 I32 data which will be presented as an IVec4 shader value.
+    def i32x4 [ VertexSig(*x) -- VertexSig(*x I32 I32 I32 I32) V-IVec4 ] { GL_INT >type 4u >count VertexFieldKind.Integer >kind 8u >size new-input-unsafe V-IVec4 }
+
+    ||| Vertex contains I32 data which will be converted to float and presented as an F32 shader value.
+    def i32-float [ VertexSig(*x) -- VertexSig(*x I32) V-F32 ] { GL_INT >type 1u >count VertexFieldKind.Float >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I32 I32 data which will be converted to float and presented as a Vec2 shader value.
+    def i32x2-float [ VertexSig(*x) -- VertexSig(*x I32 I32) V-Vec2 ] { GL_INT >type 2u >count VertexFieldKind.Float >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I32 I32 I32 data which will be converted to float and presented as a Vec3 shader value.
+    def i32x3-float [ VertexSig(*x) -- VertexSig(*x I32 I32 I32) V-Vec3 ] { GL_INT >type 3u >count VertexFieldKind.Float >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I32 I32 I32 I32 data which will be converted to float and presented as a Vec4 shader value.
+    def i32x4-float [ VertexSig(*x) -- VertexSig(*x I32 I32 I32 I32) V-Vec4 ] { GL_INT >type 4u >count VertexFieldKind.Float >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Vertex contains I32 data which will be normalized to [-1,+1] and presented as an F32 shader value.
+    def i32-norm [ VertexSig(*x) -- VertexSig(*x I32) V-F32 ] { GL_INT >type 1u >count VertexFieldKind.Normalized >kind 2u >size new-input-unsafe V-F32 }
+
+    ||| Vertex contains I32 I32 data which will be normalized to [-1,+1] and presented as a Vec2 shader value.
+    def i32x2-norm [ VertexSig(*x) -- VertexSig(*x I32 I32) V-Vec2 ] { GL_INT >type 2u >count VertexFieldKind.Normalized >kind 4u >size new-input-unsafe V-Vec2 }
+
+    ||| Vertex contains I32 I32 I32 data which will be normalized to [-1,+1] and presented as a Vec3 shader value.
+    def i32x3-norm [ VertexSig(*x) -- VertexSig(*x I32 I32 I32) V-Vec3 ] { GL_INT >type 3u >count VertexFieldKind.Normalized >kind 6u >size new-input-unsafe V-Vec3 }
+
+    ||| Vertex contains I32 I32 I32 I32 data which will be normalized to [-1,+1] and presented as a Vec4 shader value.
+    def i32x4-norm [ VertexSig(*x) -- VertexSig(*x I32 I32 I32 I32) V-Vec4 ] { GL_INT >type 4u >count VertexFieldKind.Normalized >kind 8u >size new-input-unsafe V-Vec4 }
+
+    ||| Add some amount of padding.
+    ||| Safety: The size of type `y` should be the same as the padding amount.
+    def pad-unsafe [ size:Nat VertexSig(*x) -- VertexSig(*x y) ] { VertexSig -> size> @unit-size:+ VertexSig }
+
+    ||| Add a single bytes worth of padding.
+    def u8-pad  [ VertexSig(*x) -- VertexSig(*x U8 ) ] { 1u >size pad-unsafe }
+
+    ||| Add two bytes worth of padding.
+    def u16-pad [ VertexSig(*x) -- VertexSig(*x U16) ] { 2u >size pad-unsafe }
+
+    ||| Add four bytes worth of padding.
+    def u32-pad [ VertexSig(*x) -- VertexSig(*x U32) ] { 3u >size pad-unsafe }
+
+    ||| Reinterpret vertex signature as another data structure.
+    ||| Safety: The new interpretation should have the same size.
+    ||| Preferrably use the words below instead.
+    def reinterpret-unsafe [ VertexSig(*x) -- VertexSig(*y) ] {
+        VertexSig -> VertexSig
+    }
+
+    ||| Safe reinterpretation of the vertex signature.
+    ||| Note that these words do not imply any conversion, they are simply different ways of looking at the same underlying data.
+    ||| These casts rely on the host's endianness implicitly.
+    inline def reinterpret-u8x2-as-u16  [ VertexSig(*x U8 U8                  ) -- VertexSig(*x U16                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8x4-as-u32  [ VertexSig(*x U8 U8 U8 U8            ) -- VertexSig(*x U32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8x8-as-u64  [ VertexSig(*x U8 U8 U8 U8 U8 U8 U8 U8) -- VertexSig(*x U64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8-as-i8     [ VertexSig(*x U8                     ) -- VertexSig(*x I8                     ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8x2-as-i16  [ VertexSig(*x U8 U8                  ) -- VertexSig(*x I16                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8x4-as-i32  [ VertexSig(*x U8 U8 U8 U8            ) -- VertexSig(*x I32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u8x8-as-i64  [ VertexSig(*x U8 U8 U8 U8 U8 U8 U8 U8) -- VertexSig(*x I64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16-as-u8x2  [ VertexSig(*x U16                    ) -- VertexSig(*x U8 U8                  ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16x2-as-u32 [ VertexSig(*x U16 U16                ) -- VertexSig(*x U32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16x4-as-u64 [ VertexSig(*x U16 U16 U16 U16        ) -- VertexSig(*x U64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16-as-i16   [ VertexSig(*x U16                    ) -- VertexSig(*x I16                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16x2-as-i32 [ VertexSig(*x U16 U16                ) -- VertexSig(*x I32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u16x4-as-i64 [ VertexSig(*x U16 U16 U16 U16        ) -- VertexSig(*x I64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u32-as-u8x4  [ VertexSig(*x U32                    ) -- VertexSig(*x U8 U8 U8 U8            ) ] { reinterpret-unsafe }
+    inline def reinterpret-u32-as-u16x2 [ VertexSig(*x U32                    ) -- VertexSig(*x U16 U16                ) ] { reinterpret-unsafe }
+    inline def reinterpret-u32x2-as-u64 [ VertexSig(*x U32 U32                ) -- VertexSig(*x U64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u32-as-i32   [ VertexSig(*x U32                    ) -- VertexSig(*x I32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u32x2-as-i64 [ VertexSig(*x U32 U32                ) -- VertexSig(*x I64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-u64-as-u8x8  [ VertexSig(*x U64                    ) -- VertexSig(*x U8 U8 U8 U8 U8 U8 U8 U8) ] { reinterpret-unsafe }
+    inline def reinterpret-u64-as-u16x4 [ VertexSig(*x U64                    ) -- VertexSig(*x U16 U16 U16 U16        ) ] { reinterpret-unsafe }
+    inline def reinterpret-u64-as-u32x2 [ VertexSig(*x U64                    ) -- VertexSig(*x U32 U32                ) ] { reinterpret-unsafe }
+    inline def reinterpret-u64-as-i64   [ VertexSig(*x U64                    ) -- VertexSig(*x I64                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-i8-as-u8     [ VertexSig(*x I8                     ) -- VertexSig(*x U8                     ) ] { reinterpret-unsafe }
+    inline def reinterpret-i16-as-u8x2  [ VertexSig(*x I16                    ) -- VertexSig(*x U8 U8                  ) ] { reinterpret-unsafe }
+    inline def reinterpret-i16-as-u16   [ VertexSig(*x I16                    ) -- VertexSig(*x U16                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-i32-as-u8x4  [ VertexSig(*x I32                    ) -- VertexSig(*x U8 U8 U8 U8            ) ] { reinterpret-unsafe }
+    inline def reinterpret-i32-as-u16x2 [ VertexSig(*x I32                    ) -- VertexSig(*x U16 U16                ) ] { reinterpret-unsafe }
+    inline def reinterpret-i32-as-u32   [ VertexSig(*x I32                    ) -- VertexSig(*x U32                    ) ] { reinterpret-unsafe }
+    inline def reinterpret-i64-as-u8x8  [ VertexSig(*x I64                    ) -- VertexSig(*x U8 U8 U8 U8 U8 U8 U8 U8) ] { reinterpret-unsafe }
+    inline def reinterpret-i64-as-u16x4 [ VertexSig(*x I64                    ) -- VertexSig(*x U16 U16 U16 U16        ) ] { reinterpret-unsafe }
+    inline def reinterpret-i64-as-u32x2 [ VertexSig(*x I64                    ) -- VertexSig(*x U32 U32                ) ] { reinterpret-unsafe }
+    inline def reinterpret-i64-as-u64   [ VertexSig(*x I64                    ) -- VertexSig(*x U64                    ) ] { reinterpret-unsafe }
+
+    inline def reinterpret-f32x2-as-vec2 [ VertexSig(*x F32 F32        ) -- VertexSig(*x Vec2) ] { reinterpret-unsafe }
+    inline def reinterpret-f32x3-as-vec3 [ VertexSig(*x F32 F32 F32    ) -- VertexSig(*x Vec3) ] { reinterpret-unsafe }
+    inline def reinterpret-f32x4-as-vec4 [ VertexSig(*x F32 F32 F32 F32) -- VertexSig(*x Vec4) ] { reinterpret-unsafe }
+    inline def reinterpret-vec2-as-f32x2 [ VertexSig(*x Vec2) -- VertexSig(*x F32 F32        ) ] { reinterpret-unsafe }
+    inline def reinterpret-vec3-as-f32x3 [ VertexSig(*x Vec3) -- VertexSig(*x F32 F32 F32    ) ] { reinterpret-unsafe }
+    inline def reinterpret-vec4-as-f32x4 [ VertexSig(*x Vec4) -- VertexSig(*x F32 F32 F32 F32) ] { reinterpret-unsafe }
+
+    inline def reinterpret-u32x2-as-uvec2 [ VertexSig(*x U32 U32        ) -- VertexSig(*x UVec2) ] { reinterpret-unsafe }
+    inline def reinterpret-u32x3-as-uvec3 [ VertexSig(*x U32 U32 U32    ) -- VertexSig(*x UVec3) ] { reinterpret-unsafe }
+    inline def reinterpret-u32x4-as-uvec4 [ VertexSig(*x U32 U32 U32 U32) -- VertexSig(*x UVec4) ] { reinterpret-unsafe }
+    inline def reinterpret-uvec2-as-u32x2 [ VertexSig(*x UVec2) -- VertexSig(*x U32 U32        ) ] { reinterpret-unsafe }
+    inline def reinterpret-uvec3-as-u32x3 [ VertexSig(*x UVec3) -- VertexSig(*x U32 U32 U32    ) ] { reinterpret-unsafe }
+    inline def reinterpret-uvec4-as-u32x4 [ VertexSig(*x UVec4) -- VertexSig(*x U32 U32 U32 U32) ] { reinterpret-unsafe }
+
+    inline def reinterpret-i32x2-as-ivec2 [ VertexSig(*x I32 I32        ) -- VertexSig(*x IVec2) ] { reinterpret-unsafe }
+    inline def reinterpret-i32x3-as-ivec3 [ VertexSig(*x I32 I32 I32    ) -- VertexSig(*x IVec3) ] { reinterpret-unsafe }
+    inline def reinterpret-i32x4-as-ivec4 [ VertexSig(*x I32 I32 I32 I32) -- VertexSig(*x IVec4) ] { reinterpret-unsafe }
+    inline def reinterpret-ivec2-as-i32x2 [ VertexSig(*x IVec2) -- VertexSig(*x I32 I32        ) ] { reinterpret-unsafe }
+    inline def reinterpret-ivec3-as-i32x3 [ VertexSig(*x IVec3) -- VertexSig(*x I32 I32 I32    ) ] { reinterpret-unsafe }
+    inline def reinterpret-ivec4-as-i32x4 [ VertexSig(*x IVec4) -- VertexSig(*x I32 I32 I32 I32) ] { reinterpret-unsafe }
+
+    def mesh(f) [( +Platform +MeshBuilder(*x) |- *a -- *b )  +Platform |- *a VertexSig(*x) -- *b +GPUMesh(*x) ]  {
+        +MeshBuilder.Init f done!
+    }
 }
 
 struct +GPUMesh(*x) {
-	+vao:+GPUVertexArray
-	+vbo:+GPUBuffer
-	+ebo:+GPUBuffer
-	sig:MeshSig(*x)
-	num-vertices: Nat
-	num-triangles: Nat
-	--
+    +vao:+GPUVertexArray
+    +vbo:+GPUBuffer
+    +ebo:+GPUBuffer
+    sig:VertexSig(*x)
+    num-vertices: Nat
+    num-triangles: Nat
+    --
 
-	def delete-mesh! [ +Platform |- +GPUMesh(*x) -- ] {
-		/+GPUMesh
-		+vao> delete-vertex-array!
-		+vbo> delete-buffer!
-		+ebo> delete-buffer!
-		ldrop
-	}
+    def delete-mesh! [ +Platform |- +GPUMesh(*x) -- ] {
+        /+GPUMesh
+        +vao> delete-vertex-array!
+        +vbo> delete-buffer!
+        +ebo> delete-buffer!
+        ldrop
+    }
 
-	def Load [ +Platform |- +vertex-data:+Array(F32) +triangle-data:+Array(U32) usage:GLenum sig:MeshSig(*x) num-vertices:Nat num-triangles:Nat -- +GPUMesh(*x) ] {
-		+GPUVertexArray.Alloc >+vao
-		@+vao:bind-vertex-array!
+    def Load [ +Platform |- +vertex-data:+Buffer +triangle-data:+Array(U32) usage:GLenum sig:VertexSig(*x) num-vertices:Nat num-triangles:Nat -- +GPUMesh(*x) ] {
+        +GPUVertexArray.Alloc >+vao
+        @+vao:bind-vertex-array!
 
-		@usage >usage
+        @usage >usage
 
-		+vertex-data> freeze >data
-		GL_ARRAY_BUFFER >target
-		+GPUBuffer.LoadF32 >+vbo
+        +vertex-data> +array freeze >data
+        GL_ARRAY_BUFFER >target
+        +GPUBuffer.LoadU8 >+vbo
 
-		+triangle-data> freeze >data
-		GL_ELEMENT_ARRAY_BUFFER >target
-		+GPUBuffer.LoadU32 >+ebo
+        +triangle-data> freeze >data
+        GL_ELEMENT_ARRAY_BUFFER >target
+        +GPUBuffer.LoadU32 >+ebo
 
-		@sig inputs for(
-			/MeshInput
-			@index >index
-			@sig unit-size >CInt >stride
-			offset> >pointer
-			count> >size
-			unsafe-glfw(
-				glVertexAttribPointer
-				glEnableVertexAttribArray
-			)
-		)
+        @sig inputs for(
+            /VertexField
+            @index >index
+            @sig unit-size >CInt >stride
+            offset> >pointer
+            count> >size
+            unsafe-glfw(
+                kind> match {
+                    { Integer    -> glVertexAttribIPointer }
+                    { Float      -> 0u >CUChar >normalized glVertexAttribPointer }
+                    { Normalized -> 1u >CUChar >normalized glVertexAttribPointer }
+                }
+                glEnableVertexAttribArray
+            )
+        )
 
-		@+vao:unbind-vertex-array!
-		+GPUMesh
-	}
+        @+vao:unbind-vertex-array!
+        +GPUMesh
+    }
 
-	def draw-mesh! [ +Platform +GPUShader(*x) +GPUMesh(*x) |- ] {
-		use-shader!
-		+vao:bind-vertex-array!
+    def draw-mesh! [ +Platform +GPUShader(*x) +GPUMesh(*x) |- ] {
+        use-shader!
+        +vao:bind-vertex-array!
 
-		GL_TRIANGLES >mode
-		num-triangles 3 * >CInt >count
-		GL_UNSIGNED_INT >type
-		0 >CUIntPtr >indices
-		unsafe-glfw:glDrawElements
+        GL_TRIANGLES >mode
+        num-triangles 3 * >CInt >count
+        GL_UNSIGNED_INT >type
+        0 >CUIntPtr >indices
+        unsafe-glfw:glDrawElements
 
-		+vao:unbind-vertex-array!
-	}
+        +vao:unbind-vertex-array!
+    }
 }
 
 
 struct +GPUShader(*x) {
-	shader-program: GLuint
-	--
+    shader-program: GLuint
+    --
 
-	def FromSource [ +Platform |- vert-shader:Str frag-shader:Str -- +GPUShader(*x) ] {
-		vert-shader>
-		GL_VERTEX_SHADER >type unsafe-glfw:glCreateShader \vert-shader
-		unsafe-glfw:with-cstr:as-const-ref ( >string
-			CPtr.Null >length
-			@vert-shader >shader
-			1 >CInt >count
-			glShaderSource
-		)
-		@vert-shader >shader unsafe-glfw:glCompileShader
-		# TODO check for compilation errors
+    def FromSource [ +Platform |- vert-shader:Str frag-shader:Str -- +GPUShader(*x) ] {
+        vert-shader>
+        GL_VERTEX_SHADER >type unsafe-glfw:glCreateShader \vert-shader
+        unsafe-glfw:with-cstr:as-const-ref ( >string
+            CPtr.Null >length
+            @vert-shader >shader
+            1 >CInt >count
+            glShaderSource
+        )
+        @vert-shader >shader unsafe-glfw:glCompileShader
+        # TODO check for compilation errors
 
-		frag-shader>
-		GL_FRAGMENT_SHADER >type unsafe-glfw:glCreateShader \frag-shader
-		unsafe-glfw:with-cstr:as-const-ref ( >string
-			CPtr.Null >length
-			@frag-shader >shader
-			1 >CInt >count
-			glShaderSource
-		)
-		@frag-shader >shader unsafe-glfw:glCompileShader
-		# TODO check for compilation errors
+        frag-shader>
+        GL_FRAGMENT_SHADER >type unsafe-glfw:glCreateShader \frag-shader
+        unsafe-glfw:with-cstr:as-const-ref ( >string
+            CPtr.Null >length
+            @frag-shader >shader
+            1 >CInt >count
+            glShaderSource
+        )
+        @frag-shader >shader unsafe-glfw:glCompileShader
+        # TODO check for compilation errors
 
-		unsafe-glfw (
-			glCreateProgram
-			dup >program @vert-shader >shader glAttachShader
-			dup >program @frag-shader >shader glAttachShader
-			dup >program glLinkProgram
-			>shader-program
-			+GPUShader
-		)
-		# TODO check for compilation errors
+        unsafe-glfw (
+            glCreateProgram
+            dup >program @vert-shader >shader glAttachShader
+            dup >program @frag-shader >shader glAttachShader
+            dup >program glLinkProgram
+            >shader-program
+            +GPUShader
+        )
+        # TODO check for compilation errors
 
-		unsafe-glfw (
-			@vert-shader >shader glDeleteShader
-			@frag-shader >shader glDeleteShader
-		)
-	}
+        unsafe-glfw (
+            @vert-shader >shader glDeleteShader
+            @frag-shader >shader glDeleteShader
+        )
+    }
 
-	def delete-shader! [ +Platform |- +GPUShader(*x) -- ] {
-		+GPUShader ->
-		shader-program> >program
-		unsafe-glfw:glDeleteProgram
-	}
+    def delete-shader! [ +Platform |- +GPUShader(*x) -- ] {
+        +GPUShader ->
+        shader-program> >program
+        unsafe-glfw:glDeleteProgram
+    }
 
-	||| Set this shader as the current active shader.
-	def use-shader! [ +Platform +GPUShader(*x) |- ] {
-		shader-program >program unsafe-glfw:glUseProgram
-	}
+    ||| Set this shader as the current active shader.
+    def use-shader! [ +Platform +GPUShader(*x) |- ] {
+        shader-program >program unsafe-glfw:glUseProgram
+    }
 }
 
-struct Vec2 { x:F32 y:F32 }
-struct Vec3 { x:F32 y:F32 z:F32 }
-struct Vec4 { x:F32 y:F32 z:F32 w:F32 }
-
-inline def F32.f32 [ F32 -- F32 ] { }
-inline def F32.vec2 [ F32 F32 -- Vec2 ] { >y >x Vec2 }
-inline def F32.vec3 [ F32 F32 F32 -- Vec3 ] { >z >y >x Vec3 }
-inline def F32.vec4 [ F32 F32 F32 F32 -- Vec4 ] { >w >z >y >x Vec4 }
-
-inline def F64.f32  [ F64 -- F32 ] { >F32 }
-inline def F64.vec2 [ F64 F64 -- Vec2 ] { on2:f32 vec2 }
-inline def F64.vec3 [ F64 F64 F64 -- Vec3 ] { dip:on2:f32 f32 vec3 }
-inline def F64.vec4 [ F64 F64 F64 F64 -- Vec4 ] { dip2:on2:f32 on2:f32 vec4 }
 
 #inline def F32.f32;  [ +ArrayBuilder(F32) |- F32 -- ] { ; }
 #inline def F32.vec2; [ +ArrayBuilder(F32) |- F32 F32 -- ] { swap f32; f32; }
@@ -342,57 +757,233 @@ inline def F64.vec4 [ F64 F64 F64 F64 -- Vec4 ] { dip2:on2:f32 on2:f32 vec4 }
 #inline def F64.vec4; [ +ArrayBuilder(F32) |- F64 F64 F64 F64 -- ] { diig f32; vec3; }
 
 struct +MeshBuilder(*x) {
-	+vertex-data: +Array(F32)
-	+triangle-data: +Array(U32)
-	sig: MeshSig(*x)
-	num-vertices: Nat
-	num-triangles: Nat
-	--
-	def Init [ MeshSig(*x) -- +MeshBuilder(*x) ] {
-		>sig
-		+Array.Nil >+vertex-data
-		+Array.Nil >+triangle-data
-		0u >num-vertices
-		0u >num-triangles
-		+MeshBuilder
-	}
-	def rdrop [ +MeshBuilder(*x) -- ] {
-		/+MeshBuilder ldrop
-	}
-	def done! [ +Platform |- +MeshBuilder(*x) -- +GPUMesh(*x) ] {
-		/+MeshBuilder
-		GL_STATIC_DRAW >usage
-		+GPUMesh.Load
-	}
+    +vertex-data: +Buffer
+    +triangle-data: +Array(U32)
+    sig: VertexSig(*x)
+    num-vertices: Nat
+    num-triangles: Nat
+    --
+    def Init [ VertexSig(*x) -- +MeshBuilder(*x) ] {
+        >sig
+        +Array.Nil +Buffer >+vertex-data
+        +Array.Nil >+triangle-data
+        0u >num-vertices
+        0u >num-triangles
+        +MeshBuilder
+    }
+    def rdrop [ +MeshBuilder(*x) -- ] {
+        /+MeshBuilder ldrop
+    }
+    def done! [ +Platform |- +MeshBuilder(*x) -- +GPUMesh(*x) ] {
+        /+MeshBuilder
+        GL_STATIC_DRAW >usage
+        +GPUMesh.Load
+    }
 
-	def vertex(f) [
-		( +Platform |- *a +VertexBuffer(,*x) -- *b +VertexBuffer(*x,*x) )
-		+Platform +MeshBuilder(*x) |- *a -- *b Vertex
-	] {
-		+VertexBuffer f /+VertexBuffer
-		num-vertices >U32-clamp Vertex
-		num-vertices:1+
-	}
+    def vertex(f) [
+        ( +Platform |- *a +VertexBuffer(,*x) -- *b +VertexBuffer(*x,*x) )
+        +Platform +MeshBuilder(*x) |- *a -- *b Vertex
+    ] {
+        +VertexBuffer f /+VertexBuffer
+        num-vertices >U32-clamp Vertex
+        num-vertices:1+
+    }
 
-	def triangle; [ +Platform +MeshBuilder(*x) |- Vertex Vertex Vertex -- ] {
-		dip2:u32 dip:u32 u32
-		+triangle-data:push3!
-		num-triangles:1+
-	}
+    def triangle; [ +Platform +MeshBuilder(*x) |- Vertex Vertex Vertex -- ] {
+        dip2:u32 dip:u32 u32
+        +triangle-data:push3!
+        num-triangles:1+
+    }
 }
 
 struct Vertex {
-	U32
-	--
-	def u32 [ Vertex -- U32 ] { Vertex -> }
+    U32
+    --
+    def u32 [ Vertex -- U32 ] { Vertex -> }
 }
 
 struct +VertexBuffer(*c,*x) {
-	+MeshBuilder(*x)
-	--
-	def f32;  (f {.f32} ) [ ( *a -- *b F32  ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w F32,  *x) ] { +VertexBuffer -> f 				    +vertex-data:push!  +VertexBuffer }
-	def vec2; (f {.vec2}) [ ( *a -- *b Vec2 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec2, *x) ] { +VertexBuffer -> f /Vec2 x> y> 	    +vertex-data:push2! +VertexBuffer }
-	def vec3; (f {.vec3}) [ ( *a -- *b Vec3 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec3, *x) ] { +VertexBuffer -> f /Vec3 x> y> z>    +vertex-data:push3! +VertexBuffer }
-	def vec4; (f {.vec4}) [ ( *a -- *b Vec4 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec4, *x) ] { +VertexBuffer -> f /Vec4 x> y> z> w> +vertex-data:push4! +VertexBuffer }
+    +MeshBuilder(*x)
+    --
+    def f32;  (f {.f32} ) [ ( *a -- *b F32  ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w F32,  *x) ] { +VertexBuffer -> f       +vertex-data:f32;   +VertexBuffer }
+    def vec2; (f {.vec2}) [ ( *a -- *b Vec2 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec2, *x) ] { +VertexBuffer -> f /vec2 +vertex-data:f32x2; +VertexBuffer }
+    def vec3; (f {.vec3}) [ ( *a -- *b Vec3 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec3, *x) ] { +VertexBuffer -> f /vec3 +vertex-data:f32x3; +VertexBuffer }
+    def vec4; (f {.vec4}) [ ( *a -- *b Vec4 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w Vec4, *x) ] { +VertexBuffer -> f /vec4 +vertex-data:f32x4; +VertexBuffer }
+
+    def u8;  (f {.u8})  [ ( *a -- *b U8  ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w U8,  *x) ] { +VertexBuffer -> f +vertex-data:u8;  +VertexBuffer }
+    def u16; (f {.u16}) [ ( *a -- *b U16 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w U16, *x) ] { +VertexBuffer -> f +vertex-data:u16; +VertexBuffer }
+    def u32; (f {.u32}) [ ( *a -- *b U32 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w U32, *x) ] { +VertexBuffer -> f +vertex-data:u32; +VertexBuffer }
+    def u64; (f {.u32}) [ ( *a -- *b U64 ) *a +VertexBuffer(*w,*x) -- *b +VertexBuffer(*w U64, *x) ] { +VertexBuffer -> f +vertex-data:u64; +VertexBuffer }
 }
 
+patch F32 {
+    ||| Convert to single-precision float (a no-op).
+    inline def f32 [ F32 -- F32 ] { }
+
+    ||| Convert to double-precision float.
+    inline def f64 [ F32 -- F64 ] { >F64 }
+
+    ||| Build a Vec2 taking both components from the stack.
+    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F32 -- *g v ] { >y f }
+    inline def vec2y [ F32 y:F32 -- Vec2 ] { >x Vec2 }
+
+    ||| Build a Vec3 taking all three components from the stack.
+    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F32       -- *g v ] { >z f }
+    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F32 z:F32 -- *g v ] { >y f }
+    inline def vec3yz [ F32 y:F32 z:F32 -- Vec3 ] { >x Vec3 }
+
+    ||| Build a Vec4 taking all four componentns from the stack.
+    inline def vec4   ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F32             -- *g v ] { >w f }
+    inline def vec4w  ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F32       w:F32 -- *g v ] { >z f }
+    inline def vec4zw ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F32 z:F32 w:F32 -- *g v ] { >y f }
+    inline def vec4yzw [ F32 y:F32 z:F32 w:F32 -- Vec4 ] { >x Vec4 }
+}
+
+patch F64 {
+    ||| Convert to single-precision float.
+    inline def f32 [ F64 -- F32 ] { >F32 }
+
+    ||| Convert to double-precision float (a no-op).
+    inline def f64 [ F64 -- F64 ] { }
+
+    ||| Build a Vec2 taking both components from the stack.
+    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F64 -- *g v ] { f32 >y f }
+    inline def vec2y [ F64 y:F32 -- Vec2 ] { f32 >x Vec2 }
+
+    ||| Build a Vec3 taking all three components from the stack.
+    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F64       -- *g v ] { f32 >z f }
+    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F64 z:F32 -- *g v ] { f32 >y f }
+    inline def vec3yz [ F64 y:F32 z:F32 -- Vec3 ] { f32 >x Vec3 }
+
+    ||| Build a Vec4 taking all four componentns from the stack.
+    inline def vec4    ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F64             -- *g v ] { f32 >w f }
+    inline def vec4w   ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F64       w:F32 -- *g v ] { f32 >z f }
+    inline def vec4zw  ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F64 z:F32 w:F32 -- *g v ] { f32 >y f }
+    inline def vec4yzw [ F64 y:F32 z:F32 w:F32 -- Vec4 ] { f32 >x Vec4 }
+}
+
+
+struct Vec2 {
+    x:F32 y:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec2 [ Vec2 -- F32 F32 ] { /Vec2 x> y> }
+
+    ||| Already a Vec2, so do nothing.
+    inline def vec2 [ Vec2 -- Vec2 ] { }
+
+    ||| Build a Vec3 taking all three components from the stack. The Vec2 provides two components.
+    inline def vec3  ( f{.vec3yz} ) [ ( *x y:F32 z:F32 -- *g v ) *x Vec2 -- *g v ] { /vec2 >z >y f }
+    inline def vec3z [ Vec2 z:F32 -- Vec3 ] { /Vec2 Vec3 }
+
+    ||| Build a Vec4 taking all four components from the stack. The Vec2 provides two components.
+    inline def vec4   ( f{.vec4zw } ) [ ( *xy       z:F32 w:F32 -- *g v ) *xy Vec2       -- *g v ] { /vec2 >w >z f }
+    inline def vec4w  ( f{.vec4yzw} ) [ ( *x  y:F32 z:F32 w:F32 -- *g v ) *x  Vec2 w:F32 -- *g v ] { /vec2 >z >y f }
+    inline def vec4zw [ Vec2 z:F32 w:F32 -- Vec4 ] { /Vec2 Vec4 }
+}
+
+struct Vec3 {
+    x:F32 y:F32 z:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec3 [ Vec3 -- F32 F32 F32 ] { /Vec3 x> y> z> }
+
+    ||| Already a Vec3, so do nothing.
+    inline def vec3 [ Vec3 -- Vec3 ] { }
+
+    ||| Build a Vec4 taking all four components from the stack. The Vec3 provides three components.
+    inline def vec4  ( f{.vec4yzw} ) [ ( *x y:F32 z:F32 w:F32 -- *g v ) *x Vec3 -- *g v ] { /vec3 >w >z >y f }
+    inline def vec4w [ Vec3 w:F32 -- Vec4 ] { /Vec3 Vec4 }
+}
+
+struct Vec4 {
+    x:F32 y:F32 z:F32 w:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec4 [ Vec4 -- F32 F32 F32 F32 ] { /Vec4 x> y> z> w> }
+
+    ||| Already a Vec4, so do nothing.
+    inline def vec4 [ Vec4 -- Vec4 ] { }
+}
+
+struct IVec2 { x:I32 y:I32 -- }
+struct IVec3 { x:I32 y:I32 z:I32 -- }
+struct IVec4 { x:I32 y:I32 z:I32 w:I32 -- }
+
+struct UVec2 { x:U32 y:U32 -- }
+struct UVec3 { x:U32 y:U32 z:U32 -- }
+struct UVec4 { x:U32 y:U32 z:U32 w:U32 -- }
+
+struct BVec2 { U8 -- }
+struct BVec3 { U8 -- }
+struct BVec4 { U8 -- }
+
+||| A uniform value in a shader, which can be used in any stage.
+data UniformValue(y) {
+    VConst [ Str ]
+}
+
+||| A value in a vertex shader.
+data VertexValue(y) {
+    VertexField [ VertexField ]
+    VExpr [ Str ]
+    --
+}
+
+||| A value in a fragment shader.
+data FragmentValue(y) {
+    FExpr [ Str ]
+    --
+}
+
+
+struct U-F32   { UniformValue(F32)   }
+struct U-Vec2  { UniformValue(Vec2)  }
+struct U-Vec3  { UniformValue(Vec3)  }
+struct U-Vec4  { UniformValue(Vec4)  }
+struct U-I32   { UniformValue(I32)   }
+struct U-IVec2 { UniformValue(IVec2) }
+struct U-IVec3 { UniformValue(IVec3) }
+struct U-IVec4 { UniformValue(IVec4) }
+struct U-U32   { UniformValue(U32)   }
+struct U-UVec2 { UniformValue(UVec2) }
+struct U-UVec3 { UniformValue(UVec3) }
+struct U-UVec4 { UniformValue(UVec4) }
+struct U-Bool  { UniformValue(Bool)  }
+struct U-BVec2 { UniformValue(BVec2) }
+struct U-BVec3 { UniformValue(BVec3) }
+struct U-BVec4 { UniformValue(BVec4) }
+
+struct V-F32   { VertexValue(F32)   }
+struct V-Vec2  { VertexValue(Vec2)  }
+struct V-Vec3  { VertexValue(Vec3)  }
+struct V-Vec4  { VertexValue(Vec4)  }
+struct V-I32   { VertexValue(I32)   }
+struct V-IVec2 { VertexValue(IVec2) }
+struct V-IVec3 { VertexValue(IVec3) }
+struct V-IVec4 { VertexValue(IVec4) }
+struct V-U32   { VertexValue(U32)   }
+struct V-UVec2 { VertexValue(UVec2) }
+struct V-UVec3 { VertexValue(UVec3) }
+struct V-UVec4 { VertexValue(UVec4) }
+struct V-Bool  { VertexValue(Bool)  }
+struct V-BVec2 { VertexValue(BVec2) }
+struct V-BVec3 { VertexValue(BVec3) }
+struct V-BVec4 { VertexValue(BVec4) }
+
+struct F-F32   { FragmentValue(F32)   }
+struct F-Vec2  { FragmentValue(Vec2)  }
+struct F-Vec3  { FragmentValue(Vec3)  }
+struct F-Vec4  { FragmentValue(Vec4)  }
+struct F-I32   { FragmentValue(I32)   }
+struct F-IVec2 { FragmentValue(IVec2) }
+struct F-IVec3 { FragmentValue(IVec3) }
+struct F-IVec4 { FragmentValue(IVec4) }
+struct F-U32   { FragmentValue(U32)   }
+struct F-UVec2 { FragmentValue(UVec2) }
+struct F-UVec3 { FragmentValue(UVec3) }
+struct F-UVec4 { FragmentValue(UVec4) }
+struct F-Bool  { FragmentValue(Bool)  }
+struct F-BVec2 { FragmentValue(BVec2) }
+struct F-BVec3 { FragmentValue(BVec3) }
+struct F-BVec4 { FragmentValue(BVec4) }

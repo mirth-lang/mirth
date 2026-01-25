@@ -387,12 +387,17 @@ inline patch Int {
     def >Int [ Int -- Int ] { }
     def >Rat [ Int -- Rat ] { 1u Rat.Unsafe }
 
+    def f32 [ Int -- F32 ] { >F32 }
+    def f64 [ Int -- F64 ] { >F64 }
+
+    def u [ Int -- Nat ] { >Nat-clamp }
     def >Nat-if(f,g) [ ( *a Nat -- *b, *a Int -- *b ) *a Int -- *b ] { dup 0>= if(>Nat-unsafe f, g) }
     def >Nat-else(g) [ ( *a Int -- *a Nat ) *a Int -- *a Nat ] { >Nat-if(id, g) }
     def >Nat-clamp [ Int -- Nat ] { >Nat-else(drop 0u) }
     def >Nat-unsafe [ Int -- Nat ] { prim-int-to-nat }
     def >Nat? [ Int -- Maybe(Nat) ] { >Nat-if(Some, drop None) }
 
+    def i64 [ Int -- I64 ] { >I64-clamp }
     def >I64-unsafe [ Int -- I64 ] { prim-int-to-i64 }
     def >I64-clamp  [ Int -- I64 ] { I64.Min I64.Max on2:>Int clamp >I64-unsafe }
     def >I64-if(f,g) [ (*a I64 -- *b, *a Int -- *b) *a Int -- *b ] {
@@ -401,6 +406,7 @@ inline patch Int {
     def >I64-else(g) [ (*a Int -- *a I64) *a Int -- *a I64 ] { >I64-if(id,g) }
     def >I64? [ Int -- Maybe(I64) ] { >I64-if(Some, drop None) }
 
+    def i32 [ Int -- I32 ] { >I32-clamp }
     def >I32-unsafe [ Int -- I32 ] { >I64-unsafe >I32-unsafe }
     def >I32-clamp [ Int -- I32 ] { I32.Min I32.Max on2:>Int clamp >I32-unsafe }
     def >I32-if(f,g) [ (*a I32 -- *b, *a Int -- *b) *a Int -- *b ] {
@@ -409,6 +415,7 @@ inline patch Int {
     def >I32-else(f) [ (*a Int -- *a I32 ) *a Int -- *a I32 ] { >I32-if(id,f) }
     def >I32? [ Int -- Maybe(I32) ] { >I32-if(Some, drop None) }
 
+    def i16 [ Int -- I16 ] { >I16-clamp }
     def >I16-unsafe [ Int -- I16 ] { >I64-unsafe >I16-unsafe }
     def >I16-clamp [ Int -- I16 ] { I16.Min I16.Max on2:>Int clamp >I16-unsafe }
     def >I16-if(f,g) [ (*a I16 -- *b, *a Int -- *b) *a Int -- *b ] {
@@ -417,6 +424,7 @@ inline patch Int {
     def >I16-else(f) [ (*a Int -- *a I16 ) *a Int -- *a I16 ] { >I16-if(id,f) }
     def >I16? [ Int -- Maybe(I16) ] { >I16-if(Some, drop None) }
 
+    def i8 [ Int -- I8 ] { >I8-clamp }
     def >I8-unsafe [ Int -- I8 ] { >I64-unsafe >I8-unsafe }
     def >I8-clamp [ Int -- I8 ] { I8.Min I8.Max on2:>Int clamp >I8-unsafe }
     def >I8-if(f,g) [ (*a I8 -- *b, *a Int -- *b) *a Int -- *b ] {
@@ -425,6 +433,7 @@ inline patch Int {
     def >I8-else(f) [ (*a Int -- *a I8 ) *a Int -- *a I8 ] { >I8-if(id,f) }
     def >I8? [ Int -- Maybe(I8) ] { >I8-if(Some, drop None) }
 
+    def u64 [ Int -- U64 ] { >U64-wrap }
     def >U64-if(f,g) [ (*a U64 -- *b, *a Int -- *b) *a Int -- *b ] {
         dup 0 U64.Max >Int in-range if(>U64-wrap f, g)
     }
@@ -433,6 +442,7 @@ inline patch Int {
     def >U64-wrap  [ Int -- U64 ] { prim-int-to-u64 }
     def >U64-clamp [ Int -- U64 ] { 0 U64.Max >Int clamp >U64-wrap }
 
+    def u32 [ Int -- U32 ] { >U32-wrap }
     def >U32-if(f,g) [ (*a U32 -- *b, *a Int -- *b ) *a Int -- *b ] {
         dup 0 U32.Max >Int in-range if(>U32-wrap f, g)
     }
@@ -441,6 +451,7 @@ inline patch Int {
     def >U32-wrap   [ Int -- U32 ] { >U64-wrap >U32-wrap }
     def >U32-clamp  [ Int -- U32 ] { 0 U32.Max >Int clamp >U32-wrap }
 
+    def u16 [ Int -- U16 ] { >U16-wrap }
     def >U16-if(f,g) [ (*a U16 -- *b, *a Int -- *b ) *a Int -- *b ] {
         dup 0 0xFFFF in-range if(>U16-wrap f, g)
     }
@@ -449,13 +460,14 @@ inline patch Int {
     def >U16-clamp  [ Int -- U16 ] { 0 0xFFFF clamp >U16-wrap }
     def >U16-wrap  [ Int -- U16 ] { >U64-wrap >U16-wrap }
 
-    def Int.>U8-if(f,g) [ (*a U8 -- *b, *a Int -- *b ) *a Int -- *b ] {
+    def u8 [ Int -- U8 ] { >U8-wrap }
+    def >U8-if(f,g) [ (*a U8 -- *b, *a Int -- *b ) *a Int -- *b ] {
         dup 0 255 in-range if(>U8-wrap f, g)
     }
-    def Int.>U8-else(f) [ (*a Int -- *a U8 ) *a Int -- *a U8 ] { >U8-if(id, f) }
-    def Int.>U8? [ Int -- Maybe(U8) ] { >U8-if(Some, drop None) }
-    def Int.>U8-clamp  [ Int -- U8 ] { 0 255 clamp >U8-wrap }
-    def Int.>U8-wrap   [ Int -- U8 ] { >U64-wrap >U8-wrap }
+    def >U8-else(f) [ (*a Int -- *a U8 ) *a Int -- *a U8 ] { >U8-if(id, f) }
+    def >U8? [ Int -- Maybe(U8) ] { >U8-if(Some, drop None) }
+    def >U8-clamp  [ Int -- U8 ] { 0 255 clamp >U8-wrap }
+    def >U8-wrap   [ Int -- U8 ] { >U64-wrap >U8-wrap }
 }
 
 inline patch Nat {
