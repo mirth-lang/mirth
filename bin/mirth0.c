@@ -118457,7 +118457,7 @@ static void mw_mirth_docs_zaMirthDocs_documentzemodulezx (struct mirth_mirth_zaM
 						STR* v879;
 						mw_std_str_zaStr_pushzestrzx(v878, v877, &v879);
 						STR* v880;
-						STRLIT(v880, " >F32", 5);
+						STRLIT(v880, " f32", 4);
 						STR* v881;
 						mw_std_str_zaStr_pushzestrzx(v880, v879, &v881);
 						STR* v882;

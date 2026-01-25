@@ -78,15 +78,59 @@ struct +Buffer {
     def f32! [ +Buffer |- F32 Nat    -- ] { |F32| with-aligned-span! (unsafe:!F32) }
     def f64! [ +Buffer |- F64 Nat    -- ] { |F64| with-aligned-span! (unsafe:!F64) }
 
-    def u8;  [ +Buffer |- U8  -- ] { +Buffer -> push! +Buffer }
-    def u16; [ +Buffer |- U16 -- ] { size dup |U16| + resize! base unsafe(+ !U16) } # TODO alignment
-    def u32; [ +Buffer |- U32 -- ] { size dup |U32| + resize! base unsafe(+ !U32) } # TODO alignment
-    def u64; [ +Buffer |- U64 -- ] { size dup |U64| + resize! base unsafe(+ !U64) } # TODO alignment
+    def u8;   [ +Buffer |- U8  -- ] { +Buffer -> push! +Buffer }
+    def u8x2; [ +Buffer |- U8 U8 -- ] { dip:u8; u8; }
+    def u8x3; [ +Buffer |- U8 U8 U8 -- ] { dip:u8x2; u8; }
+    def u8x4; [ +Buffer |- U8 U8 U8 U8 -- ] { dip:u8x3; u8; }
+
+    def u16;   [ +Buffer |- U16 -- ] { size dup |U16| + resize! base unsafe(+ !U16) } # TODO alignment
+    def u16x2; [ +Buffer |- U16 U16 -- ] { dip:u16; u16; }
+    def u16x3; [ +Buffer |- U16 U16 U16 -- ] { dip:u16x2; u16; }
+    def u16x4; [ +Buffer |- U16 U16 U16 U16 -- ] { dip:u16x3; u16; }
+
+    def u32;   [ +Buffer |- U32 -- ] { size dup |U32| + resize! base unsafe(+ !U32) } # TODO alignment
+    def u32x2; [ +Buffer |- U32 U32 -- ] { dip:u32; u32; }
+    def u32x3; [ +Buffer |- U32 U32 U32 -- ] { dip:u32x2; u32; }
+    def u32x4; [ +Buffer |- U32 U32 U32 U32 -- ] { dip:u32x3; u32; }
+
+    def u64;   [ +Buffer |- U64 -- ] { size dup |U64| + resize! base unsafe(+ !U64) } # TODO alignment
+    def u64x2; [ +Buffer |- U64 U64 -- ] { dip:u64; u64; }
+    def u64x3; [ +Buffer |- U64 U64 U64 -- ] { dip:u64x2; u64; }
+    def u64x4; [ +Buffer |- U64 U64 U64 U64 -- ] { dip:u64x3; u64; }
+
+    def i8;   [ +Buffer |- I8 -- ] { size dup 1B+ resize! base unsafe(+ !I8) }
+    def i8x2; [ +Buffer |- I8 I8 -- ] { dip:i8; i8; }
+    def i8x3; [ +Buffer |- I8 I8 I8 -- ] { dip:i8x2; i8; }
+    def i8x4; [ +Buffer |- I8 I8 I8 I8 -- ] { dip:i8x3; i8; }
+
+    def i16;   [ +Buffer |- I16 -- ] { size dup |I16| + resize! base unsafe(+ !I16) } # TODO alignment
+    def i16x2; [ +Buffer |- I16 I16 -- ] { dip:i16; i16; }
+    def i16x3; [ +Buffer |- I16 I16 I16 -- ] { dip:i16x2; i16; }
+    def i16x4; [ +Buffer |- I16 I16 I16 I16 -- ] { dip:i16x3; i16; }
+
+    def i32;   [ +Buffer |- I32 -- ] { size dup |I32| + resize! base unsafe(+ !I32) } # TODO alignment?
+    def i32x2; [ +Buffer |- I32 I32 -- ] { dip:i32; i32; }
+    def i32x3; [ +Buffer |- I32 I32 I32 -- ] { dip:i32x2; i32; }
+    def i32x4; [ +Buffer |- I32 I32 I32 I32 -- ] { dip:i32x3; i32; }
+
+    def i64;   [ +Buffer |- I64 -- ] { size dup |I64| + resize! base unsafe(+ !I64) } # TODO alignment
+    def i64x2; [ +Buffer |- I64 I64 -- ] { dip:i64; i64; }
+    def i64x3; [ +Buffer |- I64 I64 I64 -- ] { dip:i64x2; i64; }
+    def i64x4; [ +Buffer |- I64 I64 I64 I64 -- ] { dip:i64x3; i64; }
 
     def f32;   [ +Buffer |- F32             -- ] { size dup |F32| + resize! base unsafe(+ !F32) } # TODO alignment
     def f32x2; [ +Buffer |- F32 F32         -- ] { dip:f32; f32; }
     def f32x3; [ +Buffer |- F32 F32 F32     -- ] { dip:f32x2; f32; }
     def f32x4; [ +Buffer |- F32 F32 F32 F32 -- ] { dip:f32x3; f32; }
+
+    def f64;   [ +Buffer |- F64             -- ] { size dup |F64| + resize! base unsafe(+ !F64) } # TODO alignment
+    def f64x2; [ +Buffer |- F64 F64         -- ] { dip:f64; f64; }
+    def f64x3; [ +Buffer |- F64 F64 F64     -- ] { dip:f64x2; f64; }
+    def f64x4; [ +Buffer |- F64 F64 F64 F64 -- ] { dip:f64x3; f64; }
+
+    def u16be; [ +Buffer |- U16 -- ] { dup 8u16  rshift >U8-wrap  u8;    >U8-wrap  u8;    }
+    def u32be; [ +Buffer |- U32 -- ] { dup 16u32 rshift >U16-wrap u16be; >U16-wrap u16be; }
+    def u64be; [ +Buffer |- U64 -- ] { dup 32u64 rshift >U32-wrap u32be; >U32-wrap u32be; }
 
     def byte@ [ +Buffer |- Offset -- Byte ] { u8@ >Byte }
     def byte! [ +Buffer |- Byte Offset -- ] { dip:>U8 u8! }

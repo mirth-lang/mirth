@@ -23,27 +23,10 @@ def main {
 		triangle;
 	)
 
-	Str(
-		"#version 330 core\n" ;
-		"layout (location = 0) in vec3 in_pos;\n" ;
-		"layout (location = 1) in vec3 in_color;\n" ;
-		"out vec3 mid_color;\n" ;
-		"void main() {\n" ;
-		"  gl_Position = vec4(in_pos, 1.0);\n" ;
-		"  mid_color = in_color;\n" ;
-		"}\n" ;
-	) >vert-shader
-
-	Str(
-		"#version 330 core\n" ;
-		"in vec3 mid_color;\n" ;
-		"out vec4 FragColor;\n" ;
-		"void main() {\n" ;
-		"  FragColor = vec4(mid_color, 1.0);\n" ;
-		"}\n" ;
-	) >frag-shader
-
-	+GPUShader.FromSource
+	@vsig shader(
+		@vposition 1.0 vec4 >position
+		@vcolor smooth 1.0 vec4 >color
+	)
 
 	platform-loop (
 		on-key-event( @key escape? then:send-quit! )

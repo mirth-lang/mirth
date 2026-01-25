@@ -1,0 +1,893 @@
+||| DSL for writing shaders.
+module app.shader
+
+import std.prelude
+import std.str
+import std.maybe
+import std.list
+
+import app.platform
+import app.opengl
+import app.graphics
+
+table +Platform |- ShaderVal {
+    phase: ShaderPhase
+    spec: Maybe(Str)
+    type: Maybe(ShaderType)
+    expr: Maybe(Str)
+    deps: List(ShaderVal)
+    name: Str { Str( @self phase prefix; @self index int; )  }
+    --
+    def name; [ +Platform +Str |- Self -- ] { name ; }
+
+    ||| Prepares an "out" declaration with `spec` but no assignment.
+    def out-decl; [ +Platform +Str |- Self -- ] {
+        \self
+        @self type then?(
+            @self spec for(; " ";)
+            "out ";
+            glsl; " ";
+            @self name ;
+            ";\n";
+        )
+    }
+
+    ||| Prepares an "in" declaration, with `spec` but no assignment.
+    def in-decl; [ +Platform +Str |- Self -- ] {
+        \self
+        @self type then?(
+            @self spec for(; " ";)
+            "in ";
+            glsl; " ";
+            @self name ;
+            ";\n" ;
+        )
+    }
+
+    ||| Declares (with `spec`) and initializes value at the same time.
+    def decl; [ +Platform +Str |- Self -- ] {
+        \self
+        @self spec for(; " ";)
+        @self type if?(
+            glsl; " ";
+            @self name ;
+            @self expr for(" = "; ;)
+            ";\n" ;,
+
+            @self expr for(; ";\n";)
+        )
+    }
+
+    ||| Prepares a setting statement. This is intended for values that have already been declared. Or void values.
+    def stmt; [ +Platform +Str |- Self -- ] {
+        \self
+        @self type if(
+            @self name ;
+            @self expr for(" = "; ;)
+            ";\n" ;,
+
+            @self expr for(; ";\n";)
+        )
+    }
+
+}
+
+struct ShaderLit {
+    type: ShaderType
+    name: Str
+    --
+    def name; [ +Str |- Self -- ] { name ; }
+}
+
+data ShaderPhase {
+    UniformIn
+    Uniform
+    VertexIn
+    Vertex
+    PixelIn
+    Pixel
+    --
+    def prefix; [ +Str |- Self -- ] {
+        { UniformIn  -> "u"; }
+        { Uniform    -> "u"; }
+        { VertexIn   -> "v"; }
+        { Vertex     -> "v"; }
+        { PixelIn    -> "p"; }
+        { Pixel      -> "p"; }
+    }
+
+    def uniform-in? [ Self -- Bool ] { UniformIn  -> True, _ -> drop False }
+    def uniform?    [ Self -- Bool ] { Uniform    -> True, _ -> drop False }
+    def vertex-in?  [ Self -- Bool ] { VertexIn   -> True, _ -> drop False }
+    def vertex?     [ Self -- Bool ] { Vertex     -> True, _ -> drop False }
+    def pixel-in?   [ Self -- Bool ] { PixelIn    -> True, _ -> drop False }
+    def pixel?      [ Self -- Bool ] { Pixel      -> True, _ -> drop False }
+}
+
+data ShaderType {
+    Bool BVec2 BVec3 BVec4
+    I32 IVec2 IVec3 IVec4
+    U32 UVec2 UVec3 UVec4
+    F32 Vec2 Vec3 Vec4
+    --
+    def glsl; [ +Str |- Self -- ] {
+        { Bool -> "bool"; }
+        { BVec2 -> "bvec2"; }
+        { BVec3 -> "bvec3"; }
+        { BVec4 -> "bvec4"; }
+        { I32 -> "int"; }
+        { IVec2 -> "ivec2"; }
+        { IVec3 -> "ivec3"; }
+        { IVec4 -> "ivec4"; }
+        { U32 -> "uint"; }
+        { UVec2 -> "uvec2"; }
+        { UVec3 -> "uvec3"; }
+        { UVec4 -> "uvec4"; }
+        { F32 -> "float"; }
+        { Vec2 -> "vec2"; }
+        { Vec3 -> "vec3"; }
+        { Vec4 -> "vec4"; }
+    }
+}
+
+def VertexSig.shader(f) [
+    ( +Platform +ShaderBuilder(*v) |- *x -- *y position:V-Vec4 color:P-Vec4 )
+    +Platform |- *x VertexSig(*v) -- *y +GPUShader(*v)
+] {
+    >vertex-sig +ShaderBuilder
+    f prepare-source! +GPUShader.FromSource
+}
+
+struct +ShaderBuilder(*v) {
+    vertex-sig: VertexSig(*v)
+    --
+    def rdrop [ +Self(*v) -- ] { +ShaderBuilder -> ldrop }
+    def prepare-source! [ +Platform |- +Self(*v) position:V-Vec4 color:P-Vec4 -- vert-shader:Str frag-shader:Str ] {
+        L0 >deps Str("gl_Position = "; position> name; ";\n";) >position-stmt deps> \vert-deps
+        L0 >deps Str("FragColor = "; color> name; ";\n";) >color-stmt deps> \pixel-deps
+
+        Str (
+            "#version 330 core\n" ;
+            ShaderVal.for( \val @val phase uniform-in? then(@val decl;) )
+            ShaderVal.for( \val @val phase vertex-in? then(@val in-decl;) )
+            ShaderVal.for( \val @val phase pixel-in? then(@val out-decl;) )
+            "void main() {\n" ;
+                ShaderVal.for( \val @val phase uniform? then(@val decl;) )
+                ShaderVal.for( \val @val phase vertex? then(@val decl;) )
+                ShaderVal.for( \val @val phase pixel-in? then(@val stmt;) )
+                position-stmt> ;
+            "}\n" ;
+        ) >vert-shader
+
+        Str (
+            "#version 330 core\n" ;
+            ShaderVal.for( \val @val phase uniform-in? then(@val decl;) )
+            ShaderVal.for( \val @val phase pixel-in? then(@val in-decl;) )
+            "out vec4 FragColor;\n" ;
+            "void main() {\n" ;
+                ShaderVal.for( \val @val phase uniform? then(@val decl;) )
+                ShaderVal.for( \val @val phase pixel? then(@val decl;) )
+                color-stmt> ;
+            "}\n" ;
+        ) >frag-shader
+
+        rdrop
+    }
+}
+
+
+||| A uniform value in a shader, which can be used in any stage.
+data UniformValue(y) {
+    Val [ ShaderVal ]
+    Lit [ ShaderLit ]
+    --
+    def Lit(f) [ ( +Str |- *a -- *b ) *a ShaderType -- *b UniformValue(x) ] {
+        >type Str(f) >name
+        ShaderLit UniformValue.Lit
+    }
+    def Expr(f) [ ( +Platform +Str deps:List(ShaderVal) |- *a -- *b ) +Platform |- *a ShaderType -- *b UniformValue(x) ] {
+        L0 >deps
+        Str(dip:f) Some >expr
+        ShaderPhase.Uniform >phase
+        Some >type
+        None >spec
+        ShaderVal.Make!
+        UniformValue.Val
+    }
+    def name; [ +Platform +Str deps:List(ShaderVal) |- UniformValue(x) -- ] {
+        { Val -> dup @deps:cons name ; }
+        { Lit -> name; }
+    }
+
+    def >VertexValue [ UniformValue(v) -- VertexValue(v) ] {
+        { Val -> VertexValue.Val }
+        { Lit -> VertexValue.Lit }
+    }
+
+    def >PixelValue [ UniformValue(v) -- PixelValue(v) ] {
+        { Val -> PixelValue.Val }
+        { Lit -> PixelValue.Lit }
+    }
+}
+
+
+||| A value in a vertex shader.
+data VertexValue(x) {
+    Val [ ShaderVal ]
+    Lit [ ShaderLit ]
+    --
+    def VertexField [ +Platform |- VertexField -- VertexValue(x) ] {
+        \field
+        ShaderPhase.VertexIn >phase
+        Str("layout(location=" ; @field index int; ")" ; ) Some >spec
+        @field stype Some >type
+        None >expr
+        L0 >deps
+
+        ShaderVal.Make!
+        VertexValue.Val
+    }
+    def Lit(f) [ ( +Str |- *a -- *b ) *a ShaderType -- *b VertexValue(x) ] {
+        >type Str(f) >name
+        ShaderLit VertexValue.Lit
+    }
+    def Expr(f) [ ( +Platform +Str deps:List(ShaderVal) |- *a -- *b ) +Platform |- *a ShaderType -- *b VertexValue(x) ] {
+        L0 >deps
+        Str(dip:f) Some >expr
+        ShaderPhase.Vertex >phase
+        Some >type
+        None >spec
+        ShaderVal.Make!
+        VertexValue.Val
+    }
+    def name; [ +Platform +Str deps:List(ShaderVal) |- VertexValue(x) -- ] {
+        { Val -> dup @deps:cons name ; }
+        { Lit -> name; }
+    }
+
+    def flat           [ +Platform |- VertexValue(x) -- PixelValue(x) ] { "flat"          >spec PixelValue.FromVertexValue }
+    def smooth         [ +Platform |- VertexValue(x) -- PixelValue(x) ] { "smooth"        >spec PixelValue.FromVertexValue }
+    def no-perspective [ +Platform |- VertexValue(x) -- PixelValue(x) ] { "noperspective" >spec PixelValue.FromVertexValue }
+}
+
+||| A value in a fragment shader.
+data PixelValue(y) {
+    Val [ ShaderVal ]
+    Lit [ ShaderLit ]
+    --
+    def FromVertexValue [ +Platform |- VertexValue(x) spec:Str -- PixelValue(x) ] {
+        { Lit -> spec> drop PixelValue.Lit }
+        { Val ->
+            @spec:Some
+            ShaderPhase.PixelIn >phase
+            dup type >type
+            dup L1 >deps
+            name Some >expr
+
+            ShaderVal.Make!
+            PixelValue.Val
+        }
+    }
+    def Lit(f) [ ( +Str |- *a -- *b ) *a ShaderType -- *b PixelValue(x) ] {
+        >type Str(f) >name
+        ShaderLit PixelValue.Lit
+    }
+    def Expr(f) [ ( +Platform +Str deps:List(ShaderVal) |- *a -- *b ) +Platform |- *a ShaderType -- *b PixelValue(x) ] {
+        L0 >deps
+        Str(dip:f) Some >expr
+        ShaderPhase.Pixel >phase
+        Some >type
+        None >spec
+        ShaderVal.Make!
+        PixelValue.Val
+    }
+    def name; [ +Platform +Str deps:List(ShaderVal) |- PixelValue(x) -- ] {
+        { Val -> dup @deps:cons name ; }
+        { Lit -> name; }
+    }
+}
+
+||| A uniform float shader value, meaning it is available at all stages and invariant with respect to vertices/fragments/etc.
+||| This can represent a uniform input, a float literal, or any value derived only from uniform inputs & literals.
+struct U-F32 {
+    UniformValue(F32)
+    --
+    def Lit(f) { ShaderType.F32 UniformValue.Lit(f) U-F32 }
+    def Expr(f) { ShaderType.F32 UniformValue.Expr(f) U-F32 }
+    def name; { U-F32 -> name; }
+
+    ||| No-op, already V-F32.
+    inline def u-f32 { }
+    inline def f32 { }
+
+    ||| Convert F32 to V-F32.
+    def F32.u-f32 [ F32 -- U-F32 ] { U-F32.Lit:float; }
+
+    ||| Convert F64 to V-F32.
+    def F64.u-f32 [ F64 -- U-F32 ] { f32 u-f32 }
+
+    ||| Create a vec2 shader value by taking two components from the stack.
+    def vec2 (f{.u-vec2y}) [ ( *x y:U-F32 -- *g v ) *x U-F32 -- *g v ] { >y f }
+    def u-vec2 (f{.u-vec2y}) [ ( *x y:U-F32 -- *g U-Vec2 ) *x U-F32 -- *g U-Vec2 ] { >y f }
+    def vec2y [ +Platform |- U-F32 y:F32 -- U-Vec2 ] { @y:u-f32 u-vec2y }
+    def u-vec2y [ +Platform |- U-F32 y:U-F32 -- U-Vec2 ] { U-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
+    def F32.u-vec2 (f{.u-vec2y}) [ (*x y:U-F32 -- *g U-Vec2) *x F32 -- *g U-Vec2 ] { u-f32 >y f }
+    def F32.u-vec2y [ +Platform |- F32 y:U-F32 -- U-Vec2 ] { u-f32 u-vec2y }
+    def F64.u-vec2 (f{.u-vec2y}) [ (*x y:U-F32 -- *g U-Vec2) *x F64 -- *g U-Vec2 ] { u-f32 >y f }
+    def F64.u-vec2y [ +Platform |- F64 y:U-F32 -- U-Vec2 ] { u-f32 u-vec2y }
+
+    ||| Create a vec3 shader value by taking three components from the stack.
+    def vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g v ) *xy U-F32 -- *g v ] { >z f }
+    def u-vec3 (f{.u-vec3_z}) [ ( *xy z:U-F32 -- *g U-Vec3 ) *xy U-F32 -- *g U-Vec3 ] { >z f }
+    def vec3z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x U-F32 z:F32 -- *g v ] { >y @z:u-f32 f }
+    def u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x U-F32 z:U-F32 -- *g v ] { >y f }
+    def vec3yz [ +Platform |- U-F32 y:F32 z:F32 -- U-Vec3 ] { @y:u-f32 @z:u-f32 u-vec3_y_z }
+    def u-vec3_y_z [ +Platform |- U-F32 y:U-F32 z:U-F32 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
+    def u-vec3_yz  [ +Platform |- U-F32 yz:U-Vec2 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
+    def F32.u-vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g U-Vec3) *xy F32 -- *g U-Vec3 ] { u-f32 >z f }
+    def F32.u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x F32 z:U-F32 -- *g v ] { u-f32 >y f }
+    def F32.u-vec3_y_z [ +Platform |- F32 y:U-F32 z:U-F32 -- U-Vec3 ] { u-f32 u-vec3_y_z }
+    def F32.u-vec3_yz  [ +Platform |- F32 yz:U-Vec2 -- U-Vec3 ] { u-f32 u-vec3_yz }
+    def F64.u-vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g U-Vec3) *xy F64 -- *g U-Vec3 ] { u-f32 >z f }
+    def F64.u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x F64 z:U-F32 -- *g v ] { u-f32 >y f }
+    def F64.u-vec3_y_z [ +Platform |- F64 y:U-F32 z:U-F32 -- U-Vec3 ] { u-f32 u-vec3_y_z }
+    def F64.u-vec3_yz  [ +Platform |- F64 yz:U-Vec2 -- U-Vec3 ] { u-f32 u-vec3_yz }
+
+    ||| Create a vec4 shader value by taking three components from the stack.
+    def vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g v) *xyz U-F32 -- *g v ] { >w f }
+    def u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz U-F32 -- *g U-Vec4 ] { >w f }
+    def vec4w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy U-F32 w:F32 -- *g v ] { >z @w:u-f32 f }
+    def u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy U-F32 w:U-F32 -- *g v ] { >z f }
+    def vec4zw (f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g v) *xy U-F32 z:F32 w:F32 -- *g v ] { >y @z:u-f32 @w:u-f32 f }
+    def u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g v) *xy U-F32 z:U-F32 w:U-F32 -- *g v ] { >y f }
+    def u-vec4_zw (f{.u-vec4_y_zw}) [ (*xy y:U-F32 zw:U-Vec2 -- *g v) *xy U-F32 zw:U-Vec2 -- *g v ] { >y f }
+    def vec4yzw [ +Platform |- U-F32 y:F32 z:F32 w:F32 -- U-Vec4 ] { @y:u-f32 @z:u-f32 @w:u-f32 u-vec4_y_z_w }
+    def u-vec4_y_z_w [ +Platform |- U-F32 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
+    def u-vec4_y_zw [ +Platform |- U-F32 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
+    def u-vec4_yz_w [ +Platform |- U-F32 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
+    def u-vec4_yzw [ +Platform |- U-F32 yzw:U-Vec3 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
+    def F32.u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz F32 -- *g U-Vec4 ] { u-f32 >w f }
+    def F32.u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy F32 w:U-F32 -- *g v ] { u-f32 >z f }
+    def F32.u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g v) *x F32 z:U-F32 w:U-F32 -- *g v ] { u-f32 >y f }
+    def F32.u-vec4_zw (f{.u-vec4_y_zw}) [ (*x y:U-F32 zw:U-Vec2 -- *g v) *x F32 zw:U-Vec2 -- *g v ] { u-f32 >y f }
+    def F32.u-vec4_y_z_w [ +Platform |- F32 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_y_z_w }
+    def F32.u-vec4_y_zw [ +Platform |- F32 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { u-f32 u-vec4_y_zw }
+    def F32.u-vec4_yz_w [ +Platform |- F32 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_yz_w }
+    def F32.u-vec4_yzw [ +Platform |- F32 yzw:U-Vec3 -- U-Vec4 ] { u-f32 u-vec4_yzw }
+    def F64.u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz F64 -- *g U-Vec4 ] { u-f32 >w f }
+    def F64.u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy F64 w:U-F32 -- *g v ] { u-f32 >z f }
+    def F64.u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g v) *x F64 z:U-F32 w:U-F32 -- *g v ] { u-f32 >y f }
+    def F64.u-vec4_zw (f{.u-vec4_y_zw}) [ (*x y:U-F32 zw:U-Vec2 -- *g v) *x F64 zw:U-Vec2 -- *g v ] { u-f32 >y f }
+    def F64.u-vec4_y_z_w [ +Platform |- F64 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_y_z_w }
+    def F64.u-vec4_y_zw [ +Platform |- F64 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { u-f32 u-vec4_y_zw }
+    def F64.u-vec4_yz_w [ +Platform |- F64 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_yz_w }
+    def F64.u-vec4_yzw [ +Platform |- F64 yzw:U-Vec3 -- U-Vec4 ] { u-f32 u-vec4_yzw }
+}
+
+struct U-Vec2 {
+    UniformValue(Vec2)
+    --
+    def Lit(f) { ShaderType.Vec2 UniformValue.Lit(f) U-Vec2 }
+    def Expr(f) { ShaderType.Vec2 UniformValue.Expr(f) U-Vec2 }
+    def name; { U-Vec2 -> name; }
+
+    ||| Already a vec2 value.
+    inline def vec2 { }
+    inline def u-vec2 { }
+
+    ||| Convert a Vec2 into a U-Vec2.
+    def Vec2.u-vec2 [ Vec2 -- U-Vec2 ] { /Vec2 U-Vec2.Lit("vec2(" ; x> float; ","; y> float; ")";) }
+
+    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
+    def vec3 (f{.u-vec3_yz}) [ (*x yz:U-Vec2 -- *g v) *x U-Vec2 -- *g v ] { >yz f }
+    def u-vec3 (f{.u-vec3_yz}) [ (*x yz:U-Vec2 -- *g U-Vec3) *x U-Vec2 -- *g U-Vec3 ] { >yz f }
+    def vec3z [ +Platform |- U-Vec2 z:F32 -- U-Vec3 ] { @z:u-f32 u-vec3_z }
+    def u-vec3_z [ +Platform |- U-Vec2 z:U-F32 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
+    def Vec2.u-vec3 (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g U-Vec3) *x Vec2 -- *g U-Vec3 ] { /vec2 u-f32 >z u-f32 >y f }
+    def Vec2.u-vec3_z [ +Platform |- Vec2 z:U-F32 -- U-Vec3 ] { /vec2 u-vec3_z }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.u-vec4_zw}) [ (*xy zw:U-Vec2 -- *g v) *xy U-Vec2 -- *g v ] { >zw f }
+    def u-vec4 (f{.u-vec4_zw}) [ (*xy zw:U-Vec2 -- *g U-Vec4) *xy U-Vec2 -- *g U-Vec4 ] { >zw f }
+    def vec4w (f{.u-vec4_yz_w}) [ (*x yz:U-Vec2 w:U-F32 -- *g v) *x U-Vec2 w:F32 -- *g v ] { >yz @w:u-f32 f }
+    def u-vec4_w (f{.u-vec4_yz_w}) [ (*x yz:U-Vec2 w:U-F32 -- *g v) *x U-Vec2 w:U-F32 -- *g v ] { >yz f }
+    def vec4zw [ +Platform |- U-Vec2 z:F32 w:F32 -- U-Vec4 ] { @z:u-f32 @w:u-f32 u-vec4_z_w }
+    def u-vec4_z_w [ +Platform |- U-Vec2 z:U-F32 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
+    def u-vec4_zw [ +Platform |- U-Vec2 zw:U-Vec2 -- U-Vec4 ] { U-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
+    def Vec2.u-vec4(f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g U-Vec4 ) *xy Vec2 -- *g U-Vec4 ] { /vec2 u-f32 >w u-f32 >z f }
+    def Vec2.u-vec4_w(f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4 ) *xy Vec2 w:U-F32 -- *g U-Vec4 ] { /vec2 u-f32 >z u-f32 >y f }
+    def Vec2.u-vec4_z_w [ +Platform |- Vec2 z:U-F32 w:U-F32 -- U-Vec4 ] { /vec2 u-vec4_z_w }
+    def Vec2.u-vec4_zw [ +Platform |- Vec2 zw:U-Vec2 -- U-Vec4 ] { /vec2 u-vec4_zw }
+}
+
+struct U-Vec3 {
+    UniformValue(Vec3)
+    --
+    def Lit(f) { ShaderType.Vec3 UniformValue.Lit(f) U-Vec3 }
+    def Expr(f) { ShaderType.Vec3 UniformValue.Expr(f) U-Vec3 }
+    def name; { U-Vec3 -> name; }
+
+    ||| Already a vec3 value.
+    inline def vec3 { }
+    inline def u-vec3 { }
+
+    ||| Convert a Vec3 into a U-Vec3.
+    def Vec3.u-vec3 [ Vec3 -- U-Vec3 ] { /Vec3 U-Vec3.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ")";) }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.u-vec4_yzw}) [ (*x yzw:U-Vec3 -- *g v) *x U-Vec3 -- *g v ] { >yzw f }
+    def u-vec4 (f{.u-vec4_yzw}) [ (*x yzw:U-Vec3 -- *g U-Vec4) *x U-Vec3 -- *g U-Vec4 ] { >yzw f }
+    def vec4w [ +Platform |- U-Vec3 w:F32 -- U-Vec4 ] { @w:u-f32 u-vec4_w }
+    def u-vec4_w [ +Platform |- U-Vec3 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
+    def Vec3.u-vec4 (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4) *x Vec3 -- *g U-Vec4 ] { /vec3 u-f32 >w u-f32 >z u-f32 >y f }
+    def Vec3.u-vec4_w [ +Platform |- Vec3 w:U-F32 -- U-Vec4 ] { /vec3 u-vec4_w }
+}
+
+struct U-Vec4 {
+    UniformValue(Vec4)
+    --
+    def Lit(f) { ShaderType.Vec4 UniformValue.Lit(f) U-Vec4 }
+    def Expr(f) { ShaderType.Vec4 UniformValue.Expr(f) U-Vec4 }
+    def name; { U-Vec4 -> name; }
+
+    ||| Already a vec4 value.
+    inline def vec4 { }
+    inline def u-vec4 { }
+
+    ||| Convert a Vec4 into a U-Vec4.
+    def Vec4.u-vec4 [ Vec4 -- U-Vec4 ] { /Vec4 U-Vec4.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ","; w> float; ")";) }
+}
+
+struct U-I32   { UniformValue(I32)   }
+struct U-IVec2 { UniformValue(IVec2) }
+struct U-IVec3 { UniformValue(IVec3) }
+struct U-IVec4 { UniformValue(IVec4) }
+struct U-U32   { UniformValue(U32)   }
+struct U-UVec2 { UniformValue(UVec2) }
+struct U-UVec3 { UniformValue(UVec3) }
+struct U-UVec4 { UniformValue(UVec4) }
+struct U-Bool  { UniformValue(Bool)  }
+struct U-BVec2 { UniformValue(BVec2) }
+struct U-BVec3 { UniformValue(BVec3) }
+struct U-BVec4 { UniformValue(BVec4) }
+
+struct V-F32 {
+    VertexValue(F32)
+    --
+    def Lit(f) { ShaderType.F32 VertexValue.Lit(f) V-F32 }
+    def Expr(f) { ShaderType.F32 VertexValue.Expr(f) V-F32 }
+    def name; { V-F32 -> name; }
+
+    def smooth         [ +Platform |- V-F32 -- P-F32 ] { V-F32 -> smooth         P-F32 }
+    def flat           [ +Platform |- V-F32 -- P-F32 ] { V-F32 -> flat           P-F32 }
+    def no-perspective [ +Platform |- V-F32 -- P-F32 ] { V-F32 -> no-perspective P-F32 }
+
+    ||| No-op, already V-F32.
+    inline def v-f32 { }
+    inline def f32 { }
+
+    ||| Convert F32 to V-F32.
+    def F32.v-f32 [ F32 -- V-F32 ] { V-F32.Lit:float; }
+
+    ||| Convert F64 to V-F32.
+    def F64.v-f32 [ F64 -- V-F32 ] { f32 v-f32 }
+
+    ||| Specialize U-F32 to V-F32.
+    def U-F32.v-f32 [ U-F32 -- V-F32 ] { U-F32 -> >VertexValue V-F32 }
+
+    ||| Create a vec2 shader value by taking two components from the stack.
+    def vec2 (f{.v-vec2y}) [ ( *x y:V-F32 -- *g v ) *x V-F32 -- *g v ] { >y f }
+    def v-vec2 (f{.v-vec2y}) [ ( *x y:V-F32 -- *g V-Vec2 ) *x V-F32 -- *g V-Vec2 ] { >y f }
+    def vec2y [ +Platform |- V-F32 y:F32 -- V-Vec2 ] { @y:v-f32 v-vec2y }
+    def u-vec2y [ +Platform |- V-F32 y:U-F32 -- V-Vec2 ] { @y:v-f32 v-vec2y }
+    def v-vec2y [ +Platform |- V-F32 y:V-F32 -- V-Vec2 ] { V-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
+    def F32.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x F32 -- *g V-Vec2 ] { v-f32 >y f }
+    def F32.v-vec2y [ +Platform |- F32 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
+    def F64.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x F64 -- *g V-Vec2 ] { v-f32 >y f }
+    def F64.v-vec2y [ +Platform |- F64 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
+    def U-F32.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x U-F32 -- *g V-Vec2 ] { v-f32 >y f }
+    def U-F32.v-vec2y [ +Platform |- U-F32 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
+
+    ||| Create a vec3 shader value by taking three components from the stack.
+    def vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g v ) *xy V-F32 -- *g v ] { >z f }
+    def v-vec3 (f{.v-vec3_z}) [ ( *xy z:V-F32 -- *g V-Vec3 ) *xy V-F32 -- *g V-Vec3 ] { >z f }
+    def vec3z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:F32 -- *g v ] { >y @z:v-f32 f }
+    def u-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:U-F32 -- *g v ] { >y @z:v-f32 f }
+    def v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:V-F32 -- *g v ] { >y f }
+    def vec3yz [ +Platform |- V-F32 y:F32 z:F32 -- V-Vec3 ] { @y:v-f32 @z:v-f32 v-vec3_y_z }
+    def u-vec3_y_z [ +Platform |- V-F32 y:U-F32 z:U-F32 -- V-Vec3 ] { @y:v-f32 @z:v-f32 v-vec3_y_z }
+    def v-vec3_y_z [ +Platform |- V-F32 y:V-F32 z:V-F32 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
+    def u-vec3_yz [ +Platform |- V-F32 yz:U-Vec2 -- V-Vec3 ] { @yz:v-vec2 v-vec3_yz }
+    def v-vec3_yz  [ +Platform |- V-F32 yz:V-Vec2 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
+    def F32.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy F32 -- *g V-Vec3 ] { v-f32 >z f }
+    def F32.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x F32 z:V-F32 -- *g v ] { v-f32 >y f }
+    def F32.v-vec3_y_z [ +Platform |- F32 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
+    def F32.v-vec3_yz  [ +Platform |- F32 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
+    def F64.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy F64 -- *g V-Vec3 ] { v-f32 >z f }
+    def F64.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x F64 z:V-F32 -- *g v ] { v-f32 >y f }
+    def F64.v-vec3_y_z [ +Platform |- F64 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
+    def F64.v-vec3_yz  [ +Platform |- F64 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
+    def U-F32.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy U-F32 -- *g V-Vec3 ] { v-f32 >z f }
+    def U-F32.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x U-F32 z:V-F32 -- *g v ] { v-f32 >y f }
+    def U-F32.v-vec3_y_z [ +Platform |- U-F32 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
+    def U-F32.v-vec3_yz  [ +Platform |- U-F32 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
+
+    ||| Create a vec4 shader value by taking three components from the stack.
+    def vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g v) *xyz V-F32 -- *g v ] { >w f }
+    def v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz V-F32 -- *g V-Vec4 ] { >w f }
+    def vec4w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:F32 -- *g v ] { >z @w:v-f32 f }
+    def u-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:U-F32 -- *g v ] { >z @w:v-f32 f }
+    def v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:V-F32 -- *g v ] { >z f }
+    def vec4zw (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:F32 w:F32 -- *g v ] { >y @z:v-f32 @w:v-f32 f }
+    def u-vec4_z_w (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:U-F32 w:U-F32 -- *g v ] { >y @z:v-f32 @w:v-f32 f }
+    def v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:V-F32 w:V-F32 -- *g v ] { >y f }
+    def u-vec4_zw (f{.v-vec4_y_zw}) [ (*xy y:V-F32 zw:V-Vec2 -- *g v) *xy V-F32 zw:U-Vec2 -- *g v ] { >y @zw:v-vec2 f }
+    def v-vec4_zw (f{.v-vec4_y_zw}) [ (*xy y:V-F32 zw:V-Vec2 -- *g v) *xy V-F32 zw:V-Vec2 -- *g v ] { >y f }
+    def vec4yzw [ +Platform |- V-F32 y:F32 z:F32 w:F32 -- V-Vec4 ] { @y:v-f32 @z:v-f32 @w:v-f32 v-vec4_y_z_w }
+    def u-vec4_y_z_w [ +Platform |- V-F32 y:U-F32 z:U-F32 w:U-F32 -- V-Vec4 ] { @y:v-f32 @z:v-f32 @w:v-f32 v-vec4_y_z_w }
+    def v-vec4_y_z_w [ +Platform |- V-F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
+    def u-vec4_y_zw [ +Platform |- V-F32 y:U-F32 zw:U-Vec2 -- V-Vec4 ] { @y:v-f32 @zw:v-vec2 v-vec4_y_zw }
+    def v-vec4_y_zw [ +Platform |- V-F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
+    def u-vec4_yz_w [ +Platform |- V-F32 yz:U-Vec2 w:U-F32 -- V-Vec4 ] { @yz:v-vec2 @w:v-f32 v-vec4_yz_w }
+    def v-vec4_yz_w [ +Platform |- V-F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
+    def u-vec4_yzw [ +Platform |- V-F32 yzw:U-Vec3 -- V-Vec4 ] { @yzw:v-vec3 v-vec4_yzw }
+    def v-vec4_yzw [ +Platform |- V-F32 yzw:V-Vec3 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
+    def F32.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz F32 -- *g V-Vec4 ] { v-f32 >w f }
+    def F32.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy F32 w:V-F32 -- *g v ] { v-f32 >z f }
+    def F32.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x F32 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
+    def F32.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x F32 zw:V-Vec2 -- *g v ] { v-f32 >y f }
+    def F32.v-vec4_y_z_w [ +Platform |- F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
+    def F32.v-vec4_y_zw [ +Platform |- F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
+    def F32.v-vec4_yz_w [ +Platform |- F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
+    def F32.v-vec4_yzw [ +Platform |- F32 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
+    def F64.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz F64 -- *g V-Vec4 ] { v-f32 >w f }
+    def F64.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy F64 w:V-F32 -- *g v ] { v-f32 >z f }
+    def F64.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x F64 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
+    def F64.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x F64 zw:V-Vec2 -- *g v ] { v-f32 >y f }
+    def F64.v-vec4_y_z_w [ +Platform |- F64 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
+    def F64.v-vec4_y_zw [ +Platform |- F64 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
+    def F64.v-vec4_yz_w [ +Platform |- F64 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
+    def F64.v-vec4_yzw [ +Platform |- F64 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
+    def U-F32.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz U-F32 -- *g V-Vec4 ] { v-f32 >w f }
+    def U-F32.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy U-F32 w:V-F32 -- *g v ] { v-f32 >z f }
+    def U-F32.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x U-F32 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
+    def U-F32.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x U-F32 zw:V-Vec2 -- *g v ] { v-f32 >y f }
+    def U-F32.v-vec4_y_z_w [ +Platform |- U-F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
+    def U-F32.v-vec4_y_zw [ +Platform |- U-F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
+    def U-F32.v-vec4_yz_w [ +Platform |- U-F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
+    def U-F32.v-vec4_yzw [ +Platform |- U-F32 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
+}
+
+struct V-Vec2 {
+    VertexValue(Vec2)
+    --
+    def Lit(f) { ShaderType.Vec2 VertexValue.Lit(f) V-Vec2 }
+    def Expr(f) { ShaderType.Vec2 VertexValue.Expr(f) V-Vec2 }
+    def name; { V-Vec2 -> name; }
+
+    def smooth         [ +Platform |- V-Vec2 -- P-Vec2 ] { V-Vec2 -> smooth         P-Vec2 }
+    def flat           [ +Platform |- V-Vec2 -- P-Vec2 ] { V-Vec2 -> flat           P-Vec2 }
+    def no-perspective [ +Platform |- V-Vec2 -- P-Vec2 ] { V-Vec2 -> no-perspective P-Vec2 }
+
+    ||| Already a vec2 value.
+    inline def vec2 { }
+    inline def v-vec2 { }
+
+    ||| Convert a Vec2 into a V-Vec2.
+    def Vec2.v-vec2 [ Vec2 -- V-Vec2 ] { /Vec2 V-Vec2.Lit("vec2(" ; x> float; ","; y> float; ")";) }
+
+    ||| Specialize U-Vec2 to V-Vec2.
+    def U-Vec2.v-vec2 [ U-Vec2 -- V-Vec2 ] { U-Vec2 -> >VertexValue V-Vec2 }
+
+    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
+    def vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g v) *x V-Vec2 -- *g v ] { >yz f }
+    def v-vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g V-Vec3) *x V-Vec2 -- *g V-Vec3 ] { >yz f }
+    def vec3z [ +Platform |- V-Vec2 z:F32 -- V-Vec3 ] { @z:v-f32 v-vec3_z }
+    def u-vec3_z [ +Platform |- V-Vec2 z:U-F32 -- V-Vec3 ] { @z:v-f32 v-vec3_z }
+    def v-vec3_z [ +Platform |- V-Vec2 z:V-F32 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
+    def Vec2.v-vec3 (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g V-Vec3) *x Vec2 -- *g V-Vec3 ] { /vec2 v-f32 >z v-f32 >y f }
+    def Vec2.v-vec3_z [ +Platform |- Vec2 z:V-F32 -- V-Vec3 ] { /vec2 v-vec3_z }
+    def U-Vec2.v-vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g V-Vec3) *x U-Vec2 -- *g V-Vec3 ] { v-vec2 >yz f }
+    def U-Vec2.v-vec3_z [ +Platform |- U-Vec2 z:V-F32 -- V-Vec3 ] { v-vec2 v-vec3_z }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g v) *xy V-Vec2 -- *g v ] { >zw f }
+    def v-vec4 (f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g V-Vec4) *xy V-Vec2 -- *g V-Vec4 ] { >zw f }
+    def vec4w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:F32 -- *g v ] { >yz @w:v-f32 f }
+    def u-vec4_w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:U-F32 -- *g v ] { >yz @w:v-f32 f }
+    def v-vec4_w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:V-F32 -- *g v ] { >yz f }
+    def vec4zw [ +Platform |- V-Vec2 z:F32 w:F32 -- V-Vec4 ] { @z:v-f32 @w:v-f32 v-vec4_z_w }
+    def u-vec4_z_w [ +Platform |- V-Vec2 z:U-F32 w:U-F32 -- V-Vec4 ] { @z:v-f32 @w:v-f32 v-vec4_z_w }
+    def v-vec4_z_w [ +Platform |- V-Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
+    def u-vec4_zw [ +Platform |- V-Vec2 zw:U-Vec2 -- V-Vec4 ] { @zw:v-vec2 v-vec4_zw }
+    def v-vec4_zw [ +Platform |- V-Vec2 zw:V-Vec2 -- V-Vec4 ] { V-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
+    def Vec2.v-vec4(f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g V-Vec4 ) *xy Vec2 -- *g V-Vec4 ] { /vec2 v-f32 >w v-f32 >z f }
+    def Vec2.v-vec4_w(f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g V-Vec4 ) *xy Vec2 w:V-F32 -- *g V-Vec4 ] { /vec2 v-f32 >z v-f32 >y f }
+    def Vec2.v-vec4_z_w [ +Platform |- Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { /vec2 v-vec4_z_w }
+    def Vec2.v-vec4_zw [ +Platform |- Vec2 zw:V-Vec2 -- V-Vec4 ] { /vec2 v-vec4_zw }
+    def U-Vec2.v-vec4(f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g V-Vec4) *xy U-Vec2 -- *g V-Vec4 ] { v-vec2 >zw f }
+    def U-Vec2.v-vec4_w(f{.v-vec4_yz_w}) [ (*xy yz:V-Vec2 w:V-F32 -- *g v) *xy U-Vec2 w:V-F32 -- *g v ] { v-vec2 >yz f }
+    def U-Vec2.v-vec4_z_w [ +Platform |- U-Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { v-vec2 v-vec4_z_w }
+    def U-Vec2.v-vec4_zw [ +Platform |- U-Vec2 zw:V-Vec2 -- V-Vec4 ] { v-vec2 v-vec4_zw }
+}
+
+struct V-Vec3 {
+    VertexValue(Vec3)
+    --
+    def Lit(f) { ShaderType.Vec3 VertexValue.Lit(f) V-Vec3 }
+    def Expr(f) { ShaderType.Vec3 VertexValue.Expr(f) V-Vec3 }
+    def name; { V-Vec3 -> name; }
+
+    def smooth         [ +Platform |- V-Vec3 -- P-Vec3 ] { V-Vec3 -> smooth         P-Vec3 }
+    def flat           [ +Platform |- V-Vec3 -- P-Vec3 ] { V-Vec3 -> flat           P-Vec3 }
+    def no-perspective [ +Platform |- V-Vec3 -- P-Vec3 ] { V-Vec3 -> no-perspective P-Vec3 }
+
+    ||| Already a vec3 value.
+    inline def vec3 { }
+    inline def v-vec3 { }
+
+    ||| Convert a Vec3 into a V-Vec3.
+    def Vec3.v-vec3 [ Vec3 -- V-Vec3 ] { /Vec3 V-Vec3.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ")";) }
+
+    ||| Specialize U-Vec3 to V-Vec3.
+    def U-Vec3.v-vec3 [ U-Vec3 -- V-Vec3 ] { U-Vec3 -> >VertexValue V-Vec3 }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g v) *x V-Vec3 -- *g v ] { >yzw f }
+    def v-vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g V-Vec4) *x V-Vec3 -- *g V-Vec4 ] { >yzw f }
+    def vec4w [ +Platform |- V-Vec3 w:F32 -- V-Vec4 ] { @w:v-f32 v-vec4_w }
+    def u-vec4_w [ +Platform |- V-Vec3 w:U-F32 -- V-Vec4 ] { @w:v-f32 v-vec4_w }
+    def v-vec4_w [ +Platform |- V-Vec3 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
+    def Vec3.v-vec4 (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g V-Vec4) *x Vec3 -- *g V-Vec4 ] { /vec3 v-f32 >w v-f32 >z v-f32 >y f }
+    def Vec3.v-vec4_w [ +Platform |- Vec3 w:V-F32 -- V-Vec4 ] { /vec3 v-vec4_w }
+    def UVec3.v-vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g V-Vec4) *x U-Vec3 -- *g V-Vec4 ] { v-vec3 >yzw f }
+    def UVec3.v-vec4_w [ +Platform |- U-Vec3 w:V-F32 -- V-Vec4 ] { v-vec3 v-vec4_w }
+}
+
+struct V-Vec4 {
+    VertexValue(Vec4)
+    --
+    def Lit(f) { ShaderType.Vec4 VertexValue.Lit(f) V-Vec4 }
+    def Expr(f) { ShaderType.Vec4 VertexValue.Expr(f) V-Vec4 }
+    def name; { V-Vec4 -> name; }
+
+    def smooth         [ +Platform |- V-Vec4 -- P-Vec4 ] { V-Vec4 -> smooth         P-Vec4 }
+    def flat           [ +Platform |- V-Vec4 -- P-Vec4 ] { V-Vec4 -> flat           P-Vec4 }
+    def no-perspective [ +Platform |- V-Vec4 -- P-Vec4 ] { V-Vec4 -> no-perspective P-Vec4 }
+
+    ||| Already a vec4 value.
+    inline def vec4 { }
+    inline def v-vec4 { }
+
+    ||| Convert a Vec4 intoa a V-Vec4.
+    def Vec4.v-vec4 [ Vec4 -- V-Vec4 ] { /Vec4 V-Vec4.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ","; w> float; ")";) }
+
+    ||| Specialize U-Vec4 to V-Vec4.
+    def U-Vec4.v-vec4 [ U-Vec4 -- V-Vec4 ] { U-Vec4 -> >VertexValue V-Vec4 }
+}
+
+
+struct V-I32   { VertexValue(I32)   }
+struct V-IVec2 { VertexValue(IVec2) }
+struct V-IVec3 { VertexValue(IVec3) }
+struct V-IVec4 { VertexValue(IVec4) }
+struct V-U32   { VertexValue(U32)   }
+struct V-UVec2 { VertexValue(UVec2) }
+struct V-UVec3 { VertexValue(UVec3) }
+struct V-UVec4 { VertexValue(UVec4) }
+struct V-Bool  { VertexValue(Bool)  }
+struct V-BVec2 { VertexValue(BVec2) }
+struct V-BVec3 { VertexValue(BVec3) }
+struct V-BVec4 { VertexValue(BVec4) }
+
+struct P-F32 {
+    PixelValue(F32)
+    --
+    def Lit(f) { ShaderType.F32 PixelValue.Lit(f) P-F32 }
+    def Expr(f) { ShaderType.F32 PixelValue.Expr(f) P-F32 }
+    def name; { P-F32 -> name; }
+
+    ||| No-op, already P-F32.
+    inline def p-f32 { }
+    inline def f32 { }
+
+    ||| Convert F32 to P-F32.
+    def F32.p-f32 [ F32 -- P-F32 ] { P-F32.Lit:float; }
+
+    ||| Convert F64 to P-F32.
+    def F64.p-f32 [ F64 -- P-F32 ] { f32 p-f32 }
+
+    ||| Specialize U-F32 to P-F32.
+    def U-F32.p-f32 [ U-F32 -- P-F32 ] { U-F32 -> >PixelValue P-F32 }
+
+    ||| Create a vec2 shader value by taking two components from the stack.
+    def vec2 (f{.p-vec2y}) [ ( *x y:P-F32 -- *g v ) *x P-F32 -- *g v ] { >y f }
+    def p-vec2 (f{.p-vec2y}) [ ( *x y:P-F32 -- *g P-Vec2 ) *x P-F32 -- *g P-Vec2 ] { >y f }
+    def vec2y [ +Platform |- P-F32 y:F32 -- P-Vec2 ] { @y:p-f32 p-vec2y }
+    def u-vec2y [ +Platform |- P-F32 y:U-F32 -- P-Vec2 ] { @y:p-f32 p-vec2y }
+    def p-vec2y [ +Platform |- P-F32 y:P-F32 -- P-Vec2 ] { P-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
+    def F32.p-vec2 (f{.p-vec2y}) [ (*x y:P-F32 -- *g P-Vec2) *x F32 -- *g P-Vec2 ] { p-f32 >y f }
+    def F32.p-vec2y [ +Platform |- F32 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
+    def F64.p-vec2 (f{.p-vec2y}) [ (*x y:P-F32 -- *g P-Vec2) *x F64 -- *g P-Vec2 ] { p-f32 >y f }
+    def F64.p-vec2y [ +Platform |- F64 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
+    def U-F32.p-vec2 (f{.p-vec2y}) [ (*x y:P-F32 -- *g P-Vec2) *x U-F32 -- *g P-Vec2 ] { p-f32 >y f }
+    def U-F32.p-vec2y [ +Platform |- U-F32 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
+
+    ||| Create a vec3 shader value by taking three components from the stack.
+    def vec3 (f{.p-vec3_z}) [ (*xy z:P-F32 -- *g v ) *xy P-F32 -- *g v ] { >z f }
+    def p-vec3 (f{.p-vec3_z}) [ ( *xy z:P-F32 -- *g P-Vec3 ) *xy P-F32 -- *g P-Vec3 ] { >z f }
+    def vec3z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:F32 -- *g v ] { >y @z:p-f32 f }
+    def u-vec3_z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:U-F32 -- *g v ] { >y @z:p-f32 f }
+    def p-vec3_z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:P-F32 -- *g v ] { >y f }
+    def vec3yz [ +Platform |- P-F32 y:F32 z:F32 -- P-Vec3 ] { @y:p-f32 @z:p-f32 p-vec3_y_z }
+    def u-vec3_y_z [ +Platform |- P-F32 y:U-F32 z:U-F32 -- P-Vec3 ] { @y:p-f32 @z:p-f32 p-vec3_y_z }
+    def p-vec3_y_z [ +Platform |- P-F32 y:P-F32 z:P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
+    def u-vec3_yz [ +Platform |- P-F32 yz:U-Vec2 -- P-Vec3 ] { @yz:p-vec2 p-vec3_yz }
+    def p-vec3_yz  [ +Platform |- P-F32 yz:P-Vec2 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
+    def F32.p-vec3 (f{.p-vec3_z}) [ (*xy z:P-F32 -- *g P-Vec3) *xy F32 -- *g P-Vec3 ] { p-f32 >z f }
+    def F32.p-vec3_z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x F32 z:P-F32 -- *g v ] { p-f32 >y f }
+    def F32.p-vec3_y_z [ +Platform |- F32 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
+    def F32.p-vec3_yz  [ +Platform |- F32 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
+    def F64.p-vec3 (f{.p-vec3_z}) [ (*xy z:P-F32 -- *g P-Vec3) *xy F64 -- *g P-Vec3 ] { p-f32 >z f }
+    def F64.p-vec3_z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x F64 z:P-F32 -- *g v ] { p-f32 >y f }
+    def F64.p-vec3_y_z [ +Platform |- F64 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
+    def F64.p-vec3_yz  [ +Platform |- F64 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
+    def U-F32.p-vec3 (f{.p-vec3_z}) [ (*xy z:P-F32 -- *g P-Vec3) *xy U-F32 -- *g P-Vec3 ] { p-f32 >z f }
+    def U-F32.p-vec3_z (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g v) *x U-F32 z:P-F32 -- *g v ] { p-f32 >y f }
+    def U-F32.p-vec3_y_z [ +Platform |- U-F32 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
+    def U-F32.p-vec3_yz  [ +Platform |- U-F32 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
+
+    ||| Create a vec4 shader value by taking three components from the stack.
+    def vec4 (f{.p-vec4_w}) [ (*xyz w:P-F32 -- *g v) *xyz P-F32 -- *g v ] { >w f }
+    def p-vec4 (f{.p-vec4_w}) [ (*xyz w:P-F32 -- *g P-Vec4) *xyz P-F32 -- *g P-Vec4 ] { >w f }
+    def vec4w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:F32 -- *g v ] { >z @w:p-f32 f }
+    def u-vec4_w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:U-F32 -- *g v ] { >z @w:p-f32 f }
+    def p-vec4_w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:P-F32 -- *g v ] { >z f }
+    def vec4zw (f{.p-vec4_y_z_w}) [ (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:F32 w:F32 -- *g v ] { >y @z:p-f32 @w:p-f32 f }
+    def u-vec4_z_w (f{.p-vec4_y_z_w}) [ (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:U-F32 w:U-F32 -- *g v ] { >y @z:p-f32 @w:p-f32 f }
+    def p-vec4_z_w (f{.p-vec4_y_z_w}) [ (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:P-F32 w:P-F32 -- *g v ] { >y f }
+    def u-vec4_zw (f{.p-vec4_y_zw}) [ (*xy y:P-F32 zw:P-Vec2 -- *g v) *xy P-F32 zw:U-Vec2 -- *g v ] { >y @zw:p-vec2 f }
+    def p-vec4_zw (f{.p-vec4_y_zw}) [ (*xy y:P-F32 zw:P-Vec2 -- *g v) *xy P-F32 zw:P-Vec2 -- *g v ] { >y f }
+    def vec4yzw [ +Platform |- P-F32 y:F32 z:F32 w:F32 -- P-Vec4 ] { @y:p-f32 @z:p-f32 @w:p-f32 p-vec4_y_z_w }
+    def u-vec4_y_z_w [ +Platform |- P-F32 y:U-F32 z:U-F32 w:U-F32 -- P-Vec4 ] { @y:p-f32 @z:p-f32 @w:p-f32 p-vec4_y_z_w }
+    def p-vec4_y_z_w [ +Platform |- P-F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
+    def u-vec4_y_zw [ +Platform |- P-F32 y:U-F32 zw:U-Vec2 -- P-Vec4 ] { @y:p-f32 @zw:p-vec2 p-vec4_y_zw }
+    def p-vec4_y_zw [ +Platform |- P-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
+    def u-vec4_yz_w [ +Platform |- P-F32 yz:U-Vec2 w:U-F32 -- P-Vec4 ] { @yz:p-vec2 @w:p-f32 p-vec4_yz_w }
+    def p-vec4_yz_w [ +Platform |- P-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
+    def u-vec4_yzw [ +Platform |- P-F32 yzw:U-Vec3 -- P-Vec4 ] { @yzw:p-vec3 p-vec4_yzw }
+    def p-vec4_yzw [ +Platform |- P-F32 yzw:P-Vec3 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
+    def F32.p-vec4 (f{.p-vec4_w}) [ (*xyz w:P-F32 -- *g P-Vec4) *xyz F32 -- *g P-Vec4 ] { p-f32 >w f }
+    def F32.p-vec4_w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy F32 w:P-F32 -- *g v ] { p-f32 >z f }
+    def F32.p-vec4_z_w (f{.p-vec4_y_z_w}) [ (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x F32 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
+    def F32.p-vec4_zw (f{.p-vec4_y_zw}) [ (*x y:P-F32 zw:P-Vec2 -- *g v) *x F32 zw:P-Vec2 -- *g v ] { p-f32 >y f }
+    def F32.p-vec4_y_z_w [ +Platform |- F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
+    def F32.p-vec4_y_zw [ +Platform |- F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
+    def F32.p-vec4_yz_w [ +Platform |- F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
+    def F32.p-vec4_yzw [ +Platform |- F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
+    def F64.p-vec4 (f{.p-vec4_w}) [ (*xyz w:P-F32 -- *g P-Vec4) *xyz F64 -- *g P-Vec4 ] { p-f32 >w f }
+    def F64.p-vec4_w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy F64 w:P-F32 -- *g v ] { p-f32 >z f }
+    def F64.p-vec4_z_w (f{.p-vec4_y_z_w}) [ (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x F64 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
+    def F64.p-vec4_zw (f{.p-vec4_y_zw}) [ (*x y:P-F32 zw:P-Vec2 -- *g v) *x F64 zw:P-Vec2 -- *g v ] { p-f32 >y f }
+    def F64.p-vec4_y_z_w [ +Platform |- F64 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
+    def F64.p-vec4_y_zw [ +Platform |- F64 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
+    def F64.p-vec4_yz_w [ +Platform |- F64 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
+    def F64.p-vec4_yzw [ +Platform |- F64 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
+    def U-F32.p-vec4 (f{.p-vec4_w}) [ (*xyz w:P-F32 -- *g P-Vec4) *xyz U-F32 -- *g P-Vec4 ] { p-f32 >w f }
+    def U-F32.p-vec4_w (f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g v) *xy U-F32 w:P-F32 -- *g v ] { p-f32 >z f }
+    def U-F32.p-vec4_z_w (f{.p-vec4_y_z_w}) [ (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x U-F32 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
+    def U-F32.p-vec4_zw (f{.p-vec4_y_zw}) [ (*x y:P-F32 zw:P-Vec2 -- *g v) *x U-F32 zw:P-Vec2 -- *g v ] { p-f32 >y f }
+    def U-F32.p-vec4_y_z_w [ +Platform |- U-F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
+    def U-F32.p-vec4_y_zw [ +Platform |- U-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
+    def U-F32.p-vec4_yz_w [ +Platform |- U-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
+    def U-F32.p-vec4_yzw [ +Platform |- U-F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
+}
+
+struct P-Vec2 {
+    PixelValue(Vec2)
+    --
+    def Lit(f) { ShaderType.Vec2 PixelValue.Lit(f) P-Vec2 }
+    def Expr(f) { ShaderType.Vec2 PixelValue.Expr(f) P-Vec2 }
+    def name; { P-Vec2 -> name; }
+
+    ||| Already a vec2 value.
+    inline def vec2 { }
+    inline def p-vec2 { }
+
+    ||| Convert a Vec2 into a P-Vec2.
+    def Vec2.p-vec2 [ Vec2 -- P-Vec2 ] { /Vec2 P-Vec2.Lit("vec2(" ; x> float; ","; y> float; ")";) }
+
+    ||| Specialize U-Vec2 to P-Vec2.
+    def U-Vec2.p-vec2 [ U-Vec2 -- P-Vec2 ] { U-Vec2 -> >PixelValue P-Vec2 }
+
+    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
+    def vec3 (f{.p-vec3_yz}) [ (*x yz:P-Vec2 -- *g v) *x P-Vec2 -- *g v ] { >yz f }
+    def p-vec3 (f{.p-vec3_yz}) [ (*x yz:P-Vec2 -- *g P-Vec3) *x P-Vec2 -- *g P-Vec3 ] { >yz f }
+    def vec3z [ +Platform |- P-Vec2 z:F32 -- P-Vec3 ] { @z:p-f32 p-vec3_z }
+    def u-vec3_z [ +Platform |- P-Vec2 z:U-F32 -- P-Vec3 ] { @z:p-f32 p-vec3_z }
+    def p-vec3_z [ +Platform |- P-Vec2 z:P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
+    def Vec2.p-vec3 (f{.p-vec3_y_z}) [ (*x y:P-F32 z:P-F32 -- *g P-Vec3) *x Vec2 -- *g P-Vec3 ] { /vec2 p-f32 >z p-f32 >y f }
+    def Vec2.p-vec3_z [ +Platform |- Vec2 z:P-F32 -- P-Vec3 ] { /vec2 p-vec3_z }
+    def U-Vec2.p-vec3 (f{.p-vec3_yz}) [ (*x yz:P-Vec2 -- *g P-Vec3) *x U-Vec2 -- *g P-Vec3 ] { p-vec2 >yz f }
+    def U-Vec2.p-vec3_z [ +Platform |- U-Vec2 z:P-F32 -- P-Vec3 ] { p-vec2 p-vec3_z }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.p-vec4_zw}) [ (*xy zw:P-Vec2 -- *g v) *xy P-Vec2 -- *g v ] { >zw f }
+    def p-vec4 (f{.p-vec4_zw}) [ (*xy zw:P-Vec2 -- *g P-Vec4) *xy P-Vec2 -- *g P-Vec4 ] { >zw f }
+    def vec4w (f{.p-vec4_yz_w}) [ (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:F32 -- *g v ] { >yz @w:p-f32 f }
+    def u-vec4_w (f{.p-vec4_yz_w}) [ (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:U-F32 -- *g v ] { >yz @w:p-f32 f }
+    def p-vec4_w (f{.p-vec4_yz_w}) [ (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:P-F32 -- *g v ] { >yz f }
+    def vec4zw [ +Platform |- P-Vec2 z:F32 w:F32 -- P-Vec4 ] { @z:p-f32 @w:p-f32 p-vec4_z_w }
+    def u-vec4_z_w [ +Platform |- P-Vec2 z:U-F32 w:U-F32 -- P-Vec4 ] { @z:p-f32 @w:p-f32 p-vec4_z_w }
+    def p-vec4_z_w [ +Platform |- P-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
+    def u-vec4_zw [ +Platform |- P-Vec2 zw:U-Vec2 -- P-Vec4 ] { @zw:p-vec2 p-vec4_zw }
+    def p-vec4_zw [ +Platform |- P-Vec2 zw:P-Vec2 -- P-Vec4 ] { P-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
+    def Vec2.p-vec4(f{.p-vec4_z_w}) [ (*xy z:P-F32 w:P-F32 -- *g P-Vec4 ) *xy Vec2 -- *g P-Vec4 ] { /vec2 p-f32 >w p-f32 >z f }
+    def Vec2.p-vec4_w(f{.p-vec4_y_z_w}) [ (*xy y:P-F32 z:P-F32 w:P-F32 -- *g P-Vec4 ) *xy Vec2 w:P-F32 -- *g P-Vec4 ] { /vec2 p-f32 >z p-f32 >y f }
+    def Vec2.p-vec4_z_w [ +Platform |- Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { /vec2 p-vec4_z_w }
+    def Vec2.p-vec4_zw [ +Platform |- Vec2 zw:P-Vec2 -- P-Vec4 ] { /vec2 p-vec4_zw }
+    def U-Vec2.p-vec4(f{.p-vec4_zw}) [ (*xy zw:P-Vec2 -- *g P-Vec4) *xy U-Vec2 -- *g P-Vec4 ] { p-vec2 >zw f }
+    def U-Vec2.p-vec4_w(f{.p-vec4_yz_w}) [ (*xy yz:P-Vec2 w:P-F32 -- *g v) *xy U-Vec2 w:P-F32 -- *g v ] { p-vec2 >yz f }
+    def U-Vec2.p-vec4_z_w [ +Platform |- U-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { p-vec2 p-vec4_z_w }
+    def U-Vec2.p-vec4_zw [ +Platform |- U-Vec2 zw:P-Vec2 -- P-Vec4 ] { p-vec2 p-vec4_zw }
+}
+
+struct P-Vec3 {
+    PixelValue(Vec3)
+    --
+    def Lit(f) { ShaderType.Vec3 PixelValue.Lit(f) P-Vec3 }
+    def Expr(f) { ShaderType.Vec3 PixelValue.Expr(f) P-Vec3 }
+    def name; { P-Vec3 -> name; }
+
+    ||| Already a vec3 value.
+    inline def vec3 { }
+    inline def p-vec3 { }
+
+    ||| Convert a Vec3 into a P-Vec3.
+    def Vec3.p-vec3 [ Vec3 -- P-Vec3 ] { /Vec3 P-Vec3.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ")";) }
+
+    ||| Specialize U-Vec3 to P-Vec3.
+    def U-Vec3.p-vec3 [ U-Vec3 -- P-Vec3 ] { U-Vec3 -> >PixelValue P-Vec3 }
+
+    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
+    def vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g v) *x P-Vec3 -- *g v ] { >yzw f }
+    def p-vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g P-Vec4) *x P-Vec3 -- *g P-Vec4 ] { >yzw f }
+    def vec4w [ +Platform |- P-Vec3 w:F32 -- P-Vec4 ] { @w:p-f32 p-vec4_w }
+    def u-vec4_w [ +Platform |- P-Vec3 w:U-F32 -- P-Vec4 ] { @w:p-f32 p-vec4_w }
+    def p-vec4_w [ +Platform |- P-Vec3 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
+    def Vec3.p-vec4 (f{.p-vec4_y_z_w}) [ (*x y:P-F32 z:P-F32 w:P-F32 -- *g P-Vec4) *x Vec3 -- *g P-Vec4 ] { /vec3 p-f32 >w p-f32 >z p-f32 >y f }
+    def Vec3.p-vec4_w [ +Platform |- Vec3 w:P-F32 -- P-Vec4 ] { /vec3 p-vec4_w }
+    def UVec3.p-vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g P-Vec4) *x U-Vec3 -- *g P-Vec4 ] { p-vec3 >yzw f }
+    def UVec3.p-vec4_w [ +Platform |- U-Vec3 w:P-F32 -- P-Vec4 ] { p-vec3 p-vec4_w }
+}
+
+struct P-Vec4 {
+    PixelValue(Vec4)
+    --
+    def Lit(f) { ShaderType.Vec4 PixelValue.Lit(f) P-Vec4 }
+    def Expr(f) { ShaderType.Vec4 PixelValue.Expr(f) P-Vec4 }
+    def name; { P-Vec4 -> name; }
+
+    ||| Already a vec4 value.
+    inline def vec4 { }
+    inline def p-vec4 { }
+
+    ||| Convert a Vec4 intoa a P-Vec4.
+    def Vec4.p-vec4 [ Vec4 -- P-Vec4 ] { /Vec4 P-Vec4.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ","; w> float; ")";) }
+
+    ||| Specialize U-Vec4 to P-Vec4.
+    def U-Vec4.p-vec4 [ U-Vec4 -- P-Vec4 ] { U-Vec4 -> >PixelValue P-Vec4 }
+}
+
+struct P-I32   { PixelValue(I32)   }
+struct P-IVec2 { PixelValue(IVec2) }
+struct P-IVec3 { PixelValue(IVec3) }
+struct P-IVec4 { PixelValue(IVec4) }
+struct P-U32   { PixelValue(U32)   }
+struct P-UVec2 { PixelValue(UVec2) }
+struct P-UVec3 { PixelValue(UVec3) }
+struct P-UVec4 { PixelValue(UVec4) }
+struct P-Bool  { PixelValue(Bool)  }
+struct P-BVec2 { PixelValue(BVec2) }
+struct P-BVec3 { PixelValue(BVec3) }
+struct P-BVec4 { PixelValue(BVec4) }

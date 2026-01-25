@@ -2661,8 +2661,8 @@ inline patch F32 {
     def >F64 [ F32 -- F64 ] { prim-f32-to-f64 }
     def >Str [ F32 -- Str ] { prim-f32-to-str }
     # def >Int-unsafe [ F32 -- Int ] { prim-f32-to-int } # TODO. not implemented, and unsafe.
-    def repr; [ +Str F32 -- +Str ] { >Str ; " >F32"; }
-
+    def repr; [ +Str F32 -- +Str ] { >Str ; " f32"; }
+    def float; [ +Str |- F32 -- ] { >Str ; }
 }
 
 inline patch F64 {
@@ -2764,7 +2764,7 @@ inline patch F64 {
     # def >Int-unsafe [ F64 -- Int ] { prim-f64-to-int } # TODO. not implemented, and unsafe.
     def >Str [ F64 -- Str ] { prim-f64-to-str }
     def repr; [ +Str F64 -- +Str ] { >Str ; }
-
+    def float; [ +Str |- F64 -- ] { >Str ; }
 }
 
 struct Complex(a,b) {

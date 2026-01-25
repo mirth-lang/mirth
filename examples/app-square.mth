@@ -1,7 +1,5 @@
 module examples.app-square
 
-import std.prelude
-import std.str
 import app.platform
 import app.graphics
 
@@ -13,42 +11,25 @@ def main {
 
 	vertex-sig
 	vec3 \vposition
-	u32-as-u8x4-unorm \vcolor
+	u8x3-unorm \vcolor
 	\vsig
 
 	@vsig mesh (
-		vertex( -0.5  0.5 0.0 vec3; 0xFF00FFFF u32; ) \a
-		vertex(  0.5  0.5 0.0 vec3; 0xFFFF0000 u32; ) \b
-		vertex(  0.5 -0.5 0.0 vec3; 0xFF00FF00 u32; ) \c
-		vertex( -0.5 -0.5 0.0 vec3; 0xFF0000FF u32; ) \d
-		vertex(  0.0  0.0 0.0 vec3; 0xFFFFFFFF u32; ) \m
-		@a @b @m triangle;
-		@b @c @m triangle;
-		@c @d @m triangle;
-		@d @a @m triangle;
+		vertex( -0.5  0.5 0.0 vec3; 255 255 0   u8x3; ) \a
+		vertex(  0.5  0.5 0.0 vec3; 0   0   255 u8x3; ) \b
+		vertex(  0.5 -0.5 0.0 vec3; 0   255 0   u8x3; ) \c
+		vertex( -0.5 -0.5 0.0 vec3; 255 0   0   u8x3; ) \d
+		vertex(  0.0  0.0 0.0 vec3; 255 255 255 u8x3; ) \m
+		@m @a @b triangle;
+		@m @b @c triangle;
+		@m @c @d triangle;
+		@m @d @a triangle;
 	)
 
-	Str(
-		"#version 330 core\n" ;
-		"layout (location = 0) in vec3 in_pos;\n" ;
-		"layout (location = 1) in vec4 in_color;\n" ;
-		"out vec4 mid_color;\n" ;
-		"void main() {\n" ;
-		"  gl_Position = vec4(in_pos, 1.0);\n" ;
-		"  mid_color = in_color;\n" ;
-		"}\n" ;
-	) >vert-shader
-
-	Str(
-		"#version 330 core\n" ;
-		"in vec4 mid_color;\n" ;
-		"out vec4 FragColor;\n" ;
-		"void main() {\n" ;
-		"  FragColor = mid_color;\n" ;
-		"}\n" ;
-	) >frag-shader
-
-	+GPUShader.FromSource
+	@vsig shader (
+		@vposition 1.0 vec4 >position
+		@vcolor flat 1.0 vec4 >color
+	)
 
 	platform-loop (
 		on-key-event( @key escape? then:send-quit! )
