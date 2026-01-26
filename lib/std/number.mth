@@ -146,28 +146,28 @@ inline struct Zero {
     def half-max [ Zero half:Half -- Rat ] { >Rat half-max }
     def half-clamp [ Zero lo:Half hi:Half -- Rat ] { >Rat half-clamp }
 
-    def f32+  [ Zero f32:F32 -- F32  ] { drop f32> }
-    def f32-  [ Zero f32:F32 -- F32  ] { drop 0.0 >F32 f32- }
-    def f32*  [ Zero f32:F32 -- Zero ] { f32> drop }
-    def f32/  [ Zero f32:F32 -- Zero ] { f32> drop }
-    def f32=  [ Zero f32:F32 -- Bool ] { drop f32> 0.0 >F32 =  }
-    def f32<  [ Zero f32:F32 -- Bool ] { drop f32> 0.0 >F32 >  }
-    def f32<= [ Zero f32:F32 -- Bool ] { drop f32> 0.0 >F32 >= }
-    def f32-compare [ Zero f32:F32 -- PartialComparison ] { drop f32> 0.0 >F32 compare reverse }
-    def f32-min [ Zero f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ Zero f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ Zero y:F32 -- F32  ] { drop y> }
+    def f32-  [ Zero y:F32 -- F32  ] { drop 0.0 >F32 f32- }
+    def f32*  [ Zero y:F32 -- Zero ] { y> drop }
+    def f32/  [ Zero y:F32 -- Zero ] { y> drop }
+    def f32=  [ Zero y:F32 -- Bool ] { drop y> 0.0 >F32 =  }
+    def f32<  [ Zero y:F32 -- Bool ] { drop y> 0.0 >F32 >  }
+    def f32<= [ Zero y:F32 -- Bool ] { drop y> 0.0 >F32 >= }
+    def f32-compare [ Zero y:F32 -- PartialComparison ] { drop y> 0.0 >F32 compare reverse }
+    def f32-min [ Zero y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ Zero y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ Zero lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ Zero f64:F64 -- F64  ] { drop f64> }
-    def f64-  [ Zero f64:F64 -- F64  ] { drop 0.0 f64- }
-    def f64*  [ Zero f64:F64 -- Zero ] { f64> drop }
-    def f64/  [ Zero f64:F64 -- Zero ] { f64> drop }
-    def f64=  [ Zero f64:F64 -- Bool ] { drop f64> 0.0 =  }
-    def f64<  [ Zero f64:F64 -- Bool ] { drop f64> 0.0 >  }
-    def f64<= [ Zero f64:F64 -- Bool ] { drop f64> 0.0 >= }
-    def f64-compare [ Zero f64:F64 -- PartialComparison ] { drop f64> 0.0 compare reverse }
-    def f64-min [ Zero f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ Zero f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ Zero y:F64 -- F64  ] { drop y> }
+    def f64-  [ Zero y:F64 -- F64  ] { drop 0.0 f64- }
+    def f64*  [ Zero y:F64 -- Zero ] { y> drop }
+    def f64/  [ Zero y:F64 -- Zero ] { y> drop }
+    def f64=  [ Zero y:F64 -- Bool ] { drop y> 0.0 =  }
+    def f64<  [ Zero y:F64 -- Bool ] { drop y> 0.0 >  }
+    def f64<= [ Zero y:F64 -- Bool ] { drop y> 0.0 >= }
+    def f64-compare [ Zero y:F64 -- PartialComparison ] { drop y> 0.0 compare reverse }
+    def f64-min [ Zero y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ Zero y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ Zero lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ Zero -- Zero ] { }
@@ -322,28 +322,28 @@ inline patch Int {
     def half-max    [ Int half:Half       -- Rat      ] { >Rat half-max }
     def half-clamp  [ Int lo:Half hi:Half -- Rat      ] { >Rat half-clamp }
 
-    def f32+        [ Int f32:F32       -- F32               ] { >F32 f32+ }
-    def f32-        [ Int f32:F32       -- F32               ] { >F32 f32- }
-    def f32*        [ Int f32:F32       -- F32               ] { >F32 f32* }
-    def f32/        [ Int f32:F32       -- F32               ] { >F32 f32/ }
-    def f32=        [ Int f32:F32       -- Bool              ] { >F32 f32= }
-    def f32<        [ Int f32:F32       -- Bool              ] { >F32 f32< }
-    def f32<=       [ Int f32:F32       -- Bool              ] { >F32 f32<= }
-    def f32-compare [ Int f32:F32       -- PartialComparison ] { >F32 f32-compare }
-    def f32-min     [ Int f32:F32       -- F32               ] { >F32 f32-min }
-    def f32-max     [ Int f32:F32       -- F32               ] { >F32 f32-max }
+    def f32+        [ Int y:F32         -- F32               ] { >F32 f32+ }
+    def f32-        [ Int y:F32         -- F32               ] { >F32 f32- }
+    def f32*        [ Int y:F32         -- F32               ] { >F32 f32* }
+    def f32/        [ Int y:F32         -- F32               ] { >F32 f32/ }
+    def f32=        [ Int y:F32         -- Bool              ] { >F32 f32= }
+    def f32<        [ Int y:F32         -- Bool              ] { >F32 f32< }
+    def f32<=       [ Int y:F32         -- Bool              ] { >F32 f32<= }
+    def f32-compare [ Int y:F32         -- PartialComparison ] { >F32 f32-compare }
+    def f32-min     [ Int y:F32         -- F32               ] { >F32 f32-min }
+    def f32-max     [ Int y:F32         -- F32               ] { >F32 f32-max }
     def f32-clamp   [ Int lo:F32 hi:F32 -- F32               ] { >F32 f32-clamp }
 
-    def f64+        [ Int f64:F64       -- F64               ] { >F64 f64+ }
-    def f64-        [ Int f64:F64       -- F64               ] { >F64 f64- }
-    def f64*        [ Int f64:F64       -- F64               ] { >F64 f64* }
-    def f64/        [ Int f64:F64       -- F64               ] { >F64 f64/ }
-    def f64=        [ Int f64:F64       -- Bool              ] { >F64 f64= }
-    def f64<        [ Int f64:F64       -- Bool              ] { >F64 f64< }
-    def f64<=       [ Int f64:F64       -- Bool              ] { >F64 f64<= }
-    def f64-compare [ Int f64:F64       -- PartialComparison ] { >F64 f64-compare }
-    def f64-min     [ Int f64:F64       -- F64               ] { >F64 f64-min }
-    def f64-max     [ Int f64:F64       -- F64               ] { >F64 f64-max }
+    def f64+        [ Int y:F64         -- F64               ] { >F64 f64+ }
+    def f64-        [ Int y:F64         -- F64               ] { >F64 f64- }
+    def f64*        [ Int y:F64         -- F64               ] { >F64 f64* }
+    def f64/        [ Int y:F64         -- F64               ] { >F64 f64/ }
+    def f64=        [ Int y:F64         -- Bool              ] { >F64 f64= }
+    def f64<        [ Int y:F64         -- Bool              ] { >F64 f64< }
+    def f64<=       [ Int y:F64         -- Bool              ] { >F64 f64<= }
+    def f64-compare [ Int y:F64         -- PartialComparison ] { >F64 f64-compare }
+    def f64-min     [ Int y:F64         -- F64               ] { >F64 f64-min }
+    def f64-max     [ Int y:F64         -- F64               ] { >F64 f64-max }
     def f64-clamp   [ Int lo:F64 hi:F64 -- F64               ] { >F64 f64-clamp }
 
     def gcd [ Int Int -- Int ] { dup 0< then(on2:negate) while(dup 0>, tuck mod) drop }
@@ -576,28 +576,28 @@ inline patch Nat {
     def half-max    [ Nat half:Half         -- Rat    ] { >Rat half-max }
     def half-clamp  [ Nat lo:Half hi:Half   -- Rat    ] { >Rat half-clamp }
 
-    def f32+        [ Nat f32:F32       -- F32               ] { >F32 f32+ }
-    def f32-        [ Nat f32:F32       -- F32               ] { >F32 f32- }
-    def f32*        [ Nat f32:F32       -- F32               ] { >F32 f32* }
-    def f32/        [ Nat f32:F32       -- F32               ] { >F32 f32/ }
-    def f32=        [ Nat f32:F32       -- Bool              ] { >F32 f32= }
-    def f32<        [ Nat f32:F32       -- Bool              ] { >F32 f32< }
-    def f32<=       [ Nat f32:F32       -- Bool              ] { >F32 f32<= }
-    def f32-compare [ Nat f32:F32       -- PartialComparison ] { >F32 f32-compare }
-    def f32-min     [ Nat f32:F32       -- F32               ] { >F32 f32-min }
-    def f32-max     [ Nat f32:F32       -- F32               ] { >F32 f32-max }
+    def f32+        [ Nat y:F32         -- F32               ] { >F32 f32+ }
+    def f32-        [ Nat y:F32         -- F32               ] { >F32 f32- }
+    def f32*        [ Nat y:F32         -- F32               ] { >F32 f32* }
+    def f32/        [ Nat y:F32         -- F32               ] { >F32 f32/ }
+    def f32=        [ Nat y:F32         -- Bool              ] { >F32 f32= }
+    def f32<        [ Nat y:F32         -- Bool              ] { >F32 f32< }
+    def f32<=       [ Nat y:F32         -- Bool              ] { >F32 f32<= }
+    def f32-compare [ Nat y:F32         -- PartialComparison ] { >F32 f32-compare }
+    def f32-min     [ Nat y:F32         -- F32               ] { >F32 f32-min }
+    def f32-max     [ Nat y:F32         -- F32               ] { >F32 f32-max }
     def f32-clamp   [ Nat lo:F32 hi:F32 -- F32               ] { >F32 f32-clamp }
 
-    def f64+        [ Nat f64:F64       -- F64               ] { >F64 f64+ }
-    def f64-        [ Nat f64:F64       -- F64               ] { >F64 f64- }
-    def f64*        [ Nat f64:F64       -- F64               ] { >F64 f64* }
-    def f64/        [ Nat f64:F64       -- F64               ] { >F64 f64/ }
-    def f64=        [ Nat f64:F64       -- Bool              ] { >F64 f64= }
-    def f64<        [ Nat f64:F64       -- Bool              ] { >F64 f64< }
-    def f64<=       [ Nat f64:F64       -- Bool              ] { >F64 f64<= }
-    def f64-compare [ Nat f64:F64       -- PartialComparison ] { >F64 f64-compare }
-    def f64-min     [ Nat f64:F64       -- F64               ] { >F64 f64-min }
-    def f64-max     [ Nat f64:F64       -- F64               ] { >F64 f64-max }
+    def f64+        [ Nat y:F64         -- F64               ] { >F64 f64+ }
+    def f64-        [ Nat y:F64         -- F64               ] { >F64 f64- }
+    def f64*        [ Nat y:F64         -- F64               ] { >F64 f64* }
+    def f64/        [ Nat y:F64         -- F64               ] { >F64 f64/ }
+    def f64=        [ Nat y:F64         -- Bool              ] { >F64 f64= }
+    def f64<        [ Nat y:F64         -- Bool              ] { >F64 f64< }
+    def f64<=       [ Nat y:F64         -- Bool              ] { >F64 f64<= }
+    def f64-compare [ Nat y:F64         -- PartialComparison ] { >F64 f64-compare }
+    def f64-min     [ Nat y:F64         -- F64               ] { >F64 f64-min }
+    def f64-max     [ Nat y:F64         -- F64               ] { >F64 f64-max }
     def f64-clamp   [ Nat lo:F64 hi:F64 -- F64               ] { >F64 f64-clamp }
 
     def succ [ Nat -- Nat ] { 1+ }
@@ -748,29 +748,29 @@ inline patch Rat {
     def u8-max [ Rat u8:U8 -- Rat ] { u8> >Int max }
     def u8-clamp [ Rat lo:U8 hi:U8 -- Rat ] { @lo:>Rat @hi:>Rat rat-clamp }
 
-    def f32+ [ Rat f32:F32 -- F32 ] { >F32 f32+ }
-    def f32- [ Rat f32:F32 -- F32 ] { >F32 f32- }
-    def f32* [ Rat f32:F32 -- F32 ] { >F32 f32* }
-    def f32/ [ Rat f32:F32 -- F32 ] { >F32 f32/ }
-    def f32=  [ Rat f32:F32 -- Bool ] { >F32 f32= }
-    def f32<  [ Rat f32:F32 -- Bool ] { >F32 f32< }
-    def f32<= [ Rat f32:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ Rat f32:F32 -- PartialComparison ] { >F32 f32-compare }
-    def f32-min [ Rat f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ Rat f32:F32 -- F32 ] { >F32 f32-max }
-    def f32-clamp [ Rat lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
+    def f32+        [ Rat y:F32 -- F32 ] { >F32 f32+ }
+    def f32-        [ Rat y:F32 -- F32 ] { >F32 f32- }
+    def f32*        [ Rat y:F32 -- F32 ] { >F32 f32* }
+    def f32/        [ Rat y:F32 -- F32 ] { >F32 f32/ }
+    def f32=        [ Rat y:F32 -- Bool ] { >F32 f32= }
+    def f32<        [ Rat y:F32 -- Bool ] { >F32 f32< }
+    def f32<=       [ Rat y:F32 -- Bool ] { >F32 f32<= }
+    def f32-compare [ Rat y:F32 -- PartialComparison ] { >F32 f32-compare }
+    def f32-min     [ Rat y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max     [ Rat y:F32 -- F32 ] { >F32 f32-max }
+    def f32-clamp   [ Rat lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ Rat f64:F64 -- F64  ] { >F64 f64+ }
-    def f64-  [ Rat f64:F64 -- F64  ] { >F64 f64- }
-    def f64*  [ Rat f64:F64 -- F64  ] { >F64 f64* }
-    def f64/  [ Rat f64:F64 -- F64  ] { >F64 f64/ }
-    def f64=  [ Rat f64:F64 -- Bool ] { >F64 f64= }
-    def f64<  [ Rat f64:F64 -- Bool ] { >F64 f64< }
-    def f64<= [ Rat f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ Rat f64:F64 -- PartialComparison ] { >F64 f64-compare }
-    def f64-min [ Rat f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ Rat f64:F64 -- F64 ] { >F64 f64-max }
-    def f64-clamp [ Rat lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
+    def f64+        [ Rat y:F64 -- F64  ] { >F64 f64+ }
+    def f64-        [ Rat y:F64 -- F64  ] { >F64 f64- }
+    def f64*        [ Rat y:F64 -- F64  ] { >F64 f64* }
+    def f64/        [ Rat y:F64 -- F64  ] { >F64 f64/ }
+    def f64=        [ Rat y:F64 -- Bool ] { >F64 f64= }
+    def f64<        [ Rat y:F64 -- Bool ] { >F64 f64< }
+    def f64<=       [ Rat y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ Rat y:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64-min     [ Rat y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max     [ Rat y:F64 -- F64 ] { >F64 f64-max }
+    def f64-clamp   [ Rat lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def rat+ [ Rat rat:Rat -- Rat ] {
         /Rat >d1 >n1
@@ -985,28 +985,28 @@ inline struct Half {
     def half-max [ Half half:Half -- Half ] { half> on2:floor max >floor Half }
     def half-clamp [ Half lo:Half hi:Half -- Half ] { floor lo> hi> on2:floor clamp >floor Half }
 
-    def f32+        [ Half f32:F32 -- F32  ] { >F32 f32+ }
-    def f32-        [ Half f32:F32 -- F32  ] { >F32 f32- }
-    def f32*        [ Half f32:F32 -- F32  ] { >F32 f32* }
-    def f32/        [ Half f32:F32 -- F32  ] { >F32 f32/ }
-    def f32=        [ Half f32:F32 -- Bool ] { >F32 f32= }
-    def f32<        [ Half f32:F32 -- Bool ] { >F32 f32< }
-    def f32<=       [ Half f32:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ Half f32:F32 -- PartialComparison ] { >F32 f32-compare }
-    def f32-min     [ Half f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max     [ Half f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+        [ Half y:F32 -- F32  ] { >F32 f32+ }
+    def f32-        [ Half y:F32 -- F32  ] { >F32 f32- }
+    def f32*        [ Half y:F32 -- F32  ] { >F32 f32* }
+    def f32/        [ Half y:F32 -- F32  ] { >F32 f32/ }
+    def f32=        [ Half y:F32 -- Bool ] { >F32 f32= }
+    def f32<        [ Half y:F32 -- Bool ] { >F32 f32< }
+    def f32<=       [ Half y:F32 -- Bool ] { >F32 f32<= }
+    def f32-compare [ Half y:F32 -- PartialComparison ] { >F32 f32-compare }
+    def f32-min     [ Half y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max     [ Half y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp   [ Half lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+        [ Half f64:F64 -- F64  ] { >F64 f64+ }
-    def f64-        [ Half f64:F64 -- F64  ] { >F64 f64- }
-    def f64*        [ Half f64:F64 -- F64  ] { >F64 f64* }
-    def f64/        [ Half f64:F64 -- F64  ] { >F64 f64/ }
-    def f64=        [ Half f64:F64 -- Bool ] { >F64 f64= }
-    def f64<        [ Half f64:F64 -- Bool ] { >F64 f64< }
-    def f64<=       [ Half f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ Half f64:F64 -- PartialComparison ] { >F64 f64-compare }
-    def f64-min     [ Half f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max     [ Half f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+        [ Half y:F64 -- F64  ] { >F64 f64+ }
+    def f64-        [ Half y:F64 -- F64  ] { >F64 f64- }
+    def f64*        [ Half y:F64 -- F64  ] { >F64 f64* }
+    def f64/        [ Half y:F64 -- F64  ] { >F64 f64/ }
+    def f64=        [ Half y:F64 -- Bool ] { >F64 f64= }
+    def f64<        [ Half y:F64 -- Bool ] { >F64 f64< }
+    def f64<=       [ Half y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ Half y:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64-min     [ Half y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max     [ Half y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp   [ Half lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ Half -- Half ] { floor(negate 1-) }
@@ -1158,29 +1158,29 @@ inline patch I64 {
     def half-max [ I64 half:Half -- Rat ] { >Int half-max }
     def half-clamp [ I64 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ I64 f32:F32 -- F32  ] { >Int f32+  }
-    def f32-  [ I64 f32:F32 -- F32  ] { >Int f32-  }
-    def f32*  [ I64 f32:F32 -- F32  ] { >Int f32*  }
-    def f32/  [ I64 f32:F32 -- F32  ] { >Int f32/  }
-    def f32=  [ I64 f32:F32 -- Bool ] { >Int f32=  }
-    def f32<  [ I64 f32:F32 -- Bool ] { >Int f32<  }
-    def f32<= [ I64 f32:F32 -- Bool ] { >Int f32<= }
-    def f32-compare [ I64 f32:F32 -- PartialComparison ] { >Int f32-compare }
-    def f32-min [ I64 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ I64 f32:F32 -- F32 ] { >F32 f32-max }
-    def f32-clamp [ I64 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
+    def f32+        [ I64 y:F32 -- F32  ] { >Int f32+  }
+    def f32-        [ I64 y:F32 -- F32  ] { >Int f32-  }
+    def f32*        [ I64 y:F32 -- F32  ] { >Int f32*  }
+    def f32/        [ I64 y:F32 -- F32  ] { >Int f32/  }
+    def f32=        [ I64 y:F32 -- Bool ] { >Int f32=  }
+    def f32<        [ I64 y:F32 -- Bool ] { >Int f32<  }
+    def f32<=       [ I64 y:F32 -- Bool ] { >Int f32<= }
+    def f32-compare [ I64 y:F32 -- PartialComparison ] { >Int f32-compare }
+    def f32-min     [ I64 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max     [ I64 y:F32 -- F32 ] { >F32 f32-max }
+    def f32-clamp   [ I64 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ I64 f64:F64 -- F64  ] { >Int f64+  }
-    def f64-  [ I64 f64:F64 -- F64  ] { >Int f64-  }
-    def f64*  [ I64 f64:F64 -- F64  ] { >Int f64*  }
-    def f64/  [ I64 f64:F64 -- F64  ] { >Int f64/  }
-    def f64=  [ I64 f64:F64 -- Bool ] { >Int f64=  }
-    def f64<  [ I64 f64:F64 -- Bool ] { >Int f64<  }
-    def f64<= [ I64 f64:F64 -- Bool ] { >Int f64<= }
-    def f64-compare [ I64 f64:F64 -- PartialComparison ] { >Int f64-compare }
-    def f64-min [ I64 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ I64 f64:F64 -- F64 ] { >F64 f64-max }
-    def f64-clamp [ I64 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
+    def f64+        [ I64 y:F64 -- F64  ] { >Int f64+  }
+    def f64-        [ I64 y:F64 -- F64  ] { >Int f64-  }
+    def f64*        [ I64 y:F64 -- F64  ] { >Int f64*  }
+    def f64/        [ I64 y:F64 -- F64  ] { >Int f64/  }
+    def f64=        [ I64 y:F64 -- Bool ] { >Int f64=  }
+    def f64<        [ I64 y:F64 -- Bool ] { >Int f64<  }
+    def f64<=       [ I64 y:F64 -- Bool ] { >Int f64<= }
+    def f64-compare [ I64 y:F64 -- PartialComparison ] { >Int f64-compare }
+    def f64-min     [ I64 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max     [ I64 y:F64 -- F64 ] { >F64 f64-max }
+    def f64-clamp   [ I64 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def Min [ I64 ] { -0x8000000000000000i64 }
     def Max [ I64 ] {  0x7FFFFFFFFFFFFFFFi64 }
@@ -1373,28 +1373,28 @@ inline patch I32 {
     def half-max   [ I32 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ I32 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ I32 f32:F32 -- F32  ] { >Int f32+  }
-    def f32-  [ I32 f32:F32 -- F32  ] { >Int f32-  }
-    def f32*  [ I32 f32:F32 -- F32  ] { >Int f32*  }
-    def f32/  [ I32 f32:F32 -- F32  ] { >Int f32/  }
-    def f32=  [ I32 f32:F32 -- Bool ] { >Int f32=  }
-    def f32<  [ I32 f32:F32 -- Bool ] { >Int f32<  }
-    def f32<= [ I32 f32:F32 -- Bool ] { >Int f32<= }
-    def f32-compare [ I32 f32:F32 -- PartialComparison ] { >Int f32-compare }
-    def f32-min [ I32 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ I32 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ I32 y:F32 -- F32  ] { >Int f32+  }
+    def f32-  [ I32 y:F32 -- F32  ] { >Int f32-  }
+    def f32*  [ I32 y:F32 -- F32  ] { >Int f32*  }
+    def f32/  [ I32 y:F32 -- F32  ] { >Int f32/  }
+    def f32=  [ I32 y:F32 -- Bool ] { >Int f32=  }
+    def f32<  [ I32 y:F32 -- Bool ] { >Int f32<  }
+    def f32<= [ I32 y:F32 -- Bool ] { >Int f32<= }
+    def f32-compare [ I32 y:F32 -- PartialComparison ] { >Int f32-compare }
+    def f32-min [ I32 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ I32 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ I32 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ I32 f64:F64 -- F64  ] { >Int f64+  }
-    def f64-  [ I32 f64:F64 -- F64  ] { >Int f64-  }
-    def f64*  [ I32 f64:F64 -- F64  ] { >Int f64*  }
-    def f64/  [ I32 f64:F64 -- F64  ] { >Int f64/  }
-    def f64=  [ I32 f64:F64 -- Bool ] { >Int f64=  }
-    def f64<  [ I32 f64:F64 -- Bool ] { >Int f64<  }
-    def f64<= [ I32 f64:F64 -- Bool ] { >Int f64<= }
-    def f64-compare [ I32 f64:F64 -- PartialComparison ] { >Int f64-compare }
-    def f64-min [ I32 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ I32 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ I32 y:F64 -- F64  ] { >Int f64+  }
+    def f64-  [ I32 y:F64 -- F64  ] { >Int f64-  }
+    def f64*  [ I32 y:F64 -- F64  ] { >Int f64*  }
+    def f64/  [ I32 y:F64 -- F64  ] { >Int f64/  }
+    def f64=  [ I32 y:F64 -- Bool ] { >Int f64=  }
+    def f64<  [ I32 y:F64 -- Bool ] { >Int f64<  }
+    def f64<= [ I32 y:F64 -- Bool ] { >Int f64<= }
+    def f64-compare [ I32 y:F64 -- PartialComparison ] { >Int f64-compare }
+    def f64-min [ I32 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ I32 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ I32 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ I32 -- Int ] { >Int negate }
@@ -1554,28 +1554,28 @@ inline patch I16 {
     def half-max   [ I16 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ I16 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ I16 f32:F32 -- F32  ] { >Int f32+  }
-    def f32-  [ I16 f32:F32 -- F32  ] { >Int f32-  }
-    def f32*  [ I16 f32:F32 -- F32  ] { >Int f32*  }
-    def f32/  [ I16 f32:F32 -- F32  ] { >Int f32/  }
-    def f32=  [ I16 f32:F32 -- Bool ] { >Int f32=  }
-    def f32<  [ I16 f32:F32 -- Bool ] { >Int f32<  }
-    def f32<= [ I16 f32:F32 -- Bool ] { >Int f32<= }
-    def f32-compare [ I16 f32:F32 -- PartialComparison ] { >Int f32-compare }
-    def f32-min [ I16 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ I16 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ I16 y:F32 -- F32  ] { >Int f32+  }
+    def f32-  [ I16 y:F32 -- F32  ] { >Int f32-  }
+    def f32*  [ I16 y:F32 -- F32  ] { >Int f32*  }
+    def f32/  [ I16 y:F32 -- F32  ] { >Int f32/  }
+    def f32=  [ I16 y:F32 -- Bool ] { >Int f32=  }
+    def f32<  [ I16 y:F32 -- Bool ] { >Int f32<  }
+    def f32<= [ I16 y:F32 -- Bool ] { >Int f32<= }
+    def f32-compare [ I16 y:F32 -- PartialComparison ] { >Int f32-compare }
+    def f32-min [ I16 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ I16 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ I16 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ I16 f64:F64 -- F64  ] { >Int f64+  }
-    def f64-  [ I16 f64:F64 -- F64  ] { >Int f64-  }
-    def f64*  [ I16 f64:F64 -- F64  ] { >Int f64*  }
-    def f64/  [ I16 f64:F64 -- F64  ] { >Int f64/  }
-    def f64=  [ I16 f64:F64 -- Bool ] { >Int f64=  }
-    def f64<  [ I16 f64:F64 -- Bool ] { >Int f64<  }
-    def f64<= [ I16 f64:F64 -- Bool ] { >Int f64<= }
-    def f64-compare [ I16 f64:F64 -- PartialComparison ] { >Int f64-compare }
-    def f64-min [ I16 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ I16 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ I16 y:F64 -- F64  ] { >Int f64+  }
+    def f64-  [ I16 y:F64 -- F64  ] { >Int f64-  }
+    def f64*  [ I16 y:F64 -- F64  ] { >Int f64*  }
+    def f64/  [ I16 y:F64 -- F64  ] { >Int f64/  }
+    def f64=  [ I16 y:F64 -- Bool ] { >Int f64=  }
+    def f64<  [ I16 y:F64 -- Bool ] { >Int f64<  }
+    def f64<= [ I16 y:F64 -- Bool ] { >Int f64<= }
+    def f64-compare [ I16 y:F64 -- PartialComparison ] { >Int f64-compare }
+    def f64-min [ I16 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ I16 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ I16 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ I16 -- Int ] { >Int negate }
@@ -1734,28 +1734,28 @@ inline patch I8 {
     def half-max   [ I8 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ I8 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ I8 f32:F32 -- F32  ] { >Int f32+  }
-    def f32-  [ I8 f32:F32 -- F32  ] { >Int f32-  }
-    def f32*  [ I8 f32:F32 -- F32  ] { >Int f32*  }
-    def f32/  [ I8 f32:F32 -- F32  ] { >Int f32/  }
-    def f32=  [ I8 f32:F32 -- Bool ] { >Int f32=  }
-    def f32<  [ I8 f32:F32 -- Bool ] { >Int f32<  }
-    def f32<= [ I8 f32:F32 -- Bool ] { >Int f32<= }
-    def f32-compare [ I8 f32:F32 -- PartialComparison ] { >Int f32-compare }
-    def f32-min [ I8 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ I8 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ I8 y:F32 -- F32  ] { >Int f32+  }
+    def f32-  [ I8 y:F32 -- F32  ] { >Int f32-  }
+    def f32*  [ I8 y:F32 -- F32  ] { >Int f32*  }
+    def f32/  [ I8 y:F32 -- F32  ] { >Int f32/  }
+    def f32=  [ I8 y:F32 -- Bool ] { >Int f32=  }
+    def f32<  [ I8 y:F32 -- Bool ] { >Int f32<  }
+    def f32<= [ I8 y:F32 -- Bool ] { >Int f32<= }
+    def f32-compare [ I8 y:F32 -- PartialComparison ] { >Int f32-compare }
+    def f32-min [ I8 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ I8 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ I8 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ I8 f64:F64 -- F64  ] { >Int f64+  }
-    def f64-  [ I8 f64:F64 -- F64  ] { >Int f64-  }
-    def f64*  [ I8 f64:F64 -- F64  ] { >Int f64*  }
-    def f64/  [ I8 f64:F64 -- F64  ] { >Int f64/  }
-    def f64=  [ I8 f64:F64 -- Bool ] { >Int f64=  }
-    def f64<  [ I8 f64:F64 -- Bool ] { >Int f64<  }
-    def f64<= [ I8 f64:F64 -- Bool ] { >Int f64<= }
-    def f64-compare [ I8 f64:F64 -- PartialComparison ] { >Int f64-compare }
-    def f64-min [ I8 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ I8 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ I8 y:F64 -- F64  ] { >Int f64+  }
+    def f64-  [ I8 y:F64 -- F64  ] { >Int f64-  }
+    def f64*  [ I8 y:F64 -- F64  ] { >Int f64*  }
+    def f64/  [ I8 y:F64 -- F64  ] { >Int f64/  }
+    def f64=  [ I8 y:F64 -- Bool ] { >Int f64=  }
+    def f64<  [ I8 y:F64 -- Bool ] { >Int f64<  }
+    def f64<= [ I8 y:F64 -- Bool ] { >Int f64<= }
+    def f64-compare [ I8 y:F64 -- PartialComparison ] { >Int f64-compare }
+    def f64-min [ I8 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ I8 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ I8 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ I8 -- Int ] { >Int negate }
@@ -1915,28 +1915,28 @@ inline patch U64 {
     def half-max   [ U64 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ U64 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ U64 f32:F32 -- F32  ] { >F32 f32+  }
-    def f32-  [ U64 f32:F32 -- F32  ] { >F32 f32-  }
-    def f32*  [ U64 f32:F32 -- F32  ] { >F32 f32*  }
-    def f32/  [ U64 f32:F32 -- F32  ] { >F32 f32/  }
-    def f32=  [ U64 f32:F32 -- Bool ] { >F32 f32=  }
-    def f32<  [ U64 f32:F32 -- Bool ] { >F32 f32<  }
-    def f32<= [ U64 f32:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ U64 f32:F32 -- PartialComparison ] { >F32 f32-compare }
-    def f32-min [ U64 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ U64 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ U64 y:F32 -- F32  ] { >F32 f32+  }
+    def f32-  [ U64 y:F32 -- F32  ] { >F32 f32-  }
+    def f32*  [ U64 y:F32 -- F32  ] { >F32 f32*  }
+    def f32/  [ U64 y:F32 -- F32  ] { >F32 f32/  }
+    def f32=  [ U64 y:F32 -- Bool ] { >F32 f32=  }
+    def f32<  [ U64 y:F32 -- Bool ] { >F32 f32<  }
+    def f32<= [ U64 y:F32 -- Bool ] { >F32 f32<= }
+    def f32-compare [ U64 y:F32 -- PartialComparison ] { >F32 f32-compare }
+    def f32-min [ U64 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ U64 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ U64 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ U64 f64:F64 -- F64  ] { >F64 f64+  }
-    def f64-  [ U64 f64:F64 -- F64  ] { >F64 f64-  }
-    def f64*  [ U64 f64:F64 -- F64  ] { >F64 f64*  }
-    def f64/  [ U64 f64:F64 -- F64  ] { >F64 f64/  }
-    def f64=  [ U64 f64:F64 -- Bool ] { >F64 f64=  }
-    def f64<  [ U64 f64:F64 -- Bool ] { >F64 f64<  }
-    def f64<= [ U64 f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ U64 f64:F64 -- PartialComparison ] { >F64 f64-compare }
-    def f64-min [ U64 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ U64 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ U64 y:F64 -- F64  ] { >F64 f64+  }
+    def f64-  [ U64 y:F64 -- F64  ] { >F64 f64-  }
+    def f64*  [ U64 y:F64 -- F64  ] { >F64 f64*  }
+    def f64/  [ U64 y:F64 -- F64  ] { >F64 f64/  }
+    def f64=  [ U64 y:F64 -- Bool ] { >F64 f64=  }
+    def f64<  [ U64 y:F64 -- Bool ] { >F64 f64<  }
+    def f64<= [ U64 y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ U64 y:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64-min [ U64 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ U64 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ U64 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ U64 -- Int ] { >Int negate }
@@ -2111,28 +2111,28 @@ inline patch U32 {
     def half-max   [ U32 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ U32 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ U32 f32:F32 -- F32  ] { >U64 f32+  }
-    def f32-  [ U32 f32:F32 -- F32  ] { >U64 f32-  }
-    def f32*  [ U32 f32:F32 -- F32  ] { >U64 f32*  }
-    def f32/  [ U32 f32:F32 -- F32  ] { >U64 f32/  }
-    def f32=  [ U32 f32:F32 -- Bool ] { >U64 f32=  }
-    def f32<  [ U32 f32:F32 -- Bool ] { >U64 f32<  }
-    def f32<= [ U32 f32:F32 -- Bool ] { >U64 f32<= }
-    def f32-compare [ U32 f32:F32 -- PartialComparison ] { >U64 f32-compare }
-    def f32-min [ U32 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ U32 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ U32 y:F32 -- F32  ] { >U64 f32+  }
+    def f32-  [ U32 y:F32 -- F32  ] { >U64 f32-  }
+    def f32*  [ U32 y:F32 -- F32  ] { >U64 f32*  }
+    def f32/  [ U32 y:F32 -- F32  ] { >U64 f32/  }
+    def f32=  [ U32 y:F32 -- Bool ] { >U64 f32=  }
+    def f32<  [ U32 y:F32 -- Bool ] { >U64 f32<  }
+    def f32<= [ U32 y:F32 -- Bool ] { >U64 f32<= }
+    def f32-compare [ U32 y:F32 -- PartialComparison ] { >U64 f32-compare }
+    def f32-min [ U32 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ U32 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ U32 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ U32 f64:F64 -- F64  ] { >U64 f64+  }
-    def f64-  [ U32 f64:F64 -- F64  ] { >U64 f64-  }
-    def f64*  [ U32 f64:F64 -- F64  ] { >U64 f64*  }
-    def f64/  [ U32 f64:F64 -- F64  ] { >U64 f64/  }
-    def f64=  [ U32 f64:F64 -- Bool ] { >U64 f64=  }
-    def f64<  [ U32 f64:F64 -- Bool ] { >U64 f64<  }
-    def f64<= [ U32 f64:F64 -- Bool ] { >U64 f64<= }
-    def f64-compare [ U32 f64:F64 -- PartialComparison ] { >U64 f64-compare }
-    def f64-min [ U32 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ U32 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ U32 y:F64 -- F64  ] { >U64 f64+  }
+    def f64-  [ U32 y:F64 -- F64  ] { >U64 f64-  }
+    def f64*  [ U32 y:F64 -- F64  ] { >U64 f64*  }
+    def f64/  [ U32 y:F64 -- F64  ] { >U64 f64/  }
+    def f64=  [ U32 y:F64 -- Bool ] { >U64 f64=  }
+    def f64<  [ U32 y:F64 -- Bool ] { >U64 f64<  }
+    def f64<= [ U32 y:F64 -- Bool ] { >U64 f64<= }
+    def f64-compare [ U32 y:F64 -- PartialComparison ] { >U64 f64-compare }
+    def f64-min [ U32 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ U32 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ U32 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ U32 -- Int ] { >Int negate }
@@ -2295,28 +2295,28 @@ inline patch U16 {
     def half-max   [ U16 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ U16 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ U16 f32:F32 -- F32  ] { >U64 f32+  }
-    def f32-  [ U16 f32:F32 -- F32  ] { >U64 f32-  }
-    def f32*  [ U16 f32:F32 -- F32  ] { >U64 f32*  }
-    def f32/  [ U16 f32:F32 -- F32  ] { >U64 f32/  }
-    def f32=  [ U16 f32:F32 -- Bool ] { >U64 f32=  }
-    def f32<  [ U16 f32:F32 -- Bool ] { >U64 f32<  }
-    def f32<= [ U16 f32:F32 -- Bool ] { >U64 f32<= }
-    def f32-compare [ U16 f32:F32 -- PartialComparison ] { >U64 f32-compare }
-    def f32-min [ U16 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ U16 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ U16 y:F32 -- F32  ] { >U64 f32+  }
+    def f32-  [ U16 y:F32 -- F32  ] { >U64 f32-  }
+    def f32*  [ U16 y:F32 -- F32  ] { >U64 f32*  }
+    def f32/  [ U16 y:F32 -- F32  ] { >U64 f32/  }
+    def f32=  [ U16 y:F32 -- Bool ] { >U64 f32=  }
+    def f32<  [ U16 y:F32 -- Bool ] { >U64 f32<  }
+    def f32<= [ U16 y:F32 -- Bool ] { >U64 f32<= }
+    def f32-compare [ U16 y:F32 -- PartialComparison ] { >U64 f32-compare }
+    def f32-min [ U16 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ U16 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ U16 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ U16 f64:F64 -- F64  ] { >U64 f64+  }
-    def f64-  [ U16 f64:F64 -- F64  ] { >U64 f64-  }
-    def f64*  [ U16 f64:F64 -- F64  ] { >U64 f64*  }
-    def f64/  [ U16 f64:F64 -- F64  ] { >U64 f64/  }
-    def f64=  [ U16 f64:F64 -- Bool ] { >U64 f64=  }
-    def f64<  [ U16 f64:F64 -- Bool ] { >U64 f64<  }
-    def f64<= [ U16 f64:F64 -- Bool ] { >U64 f64<= }
-    def f64-compare [ U16 f64:F64 -- PartialComparison ] { >U64 f64-compare }
-    def f64-min [ U16 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ U16 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ U16 y:F64 -- F64  ] { >U64 f64+  }
+    def f64-  [ U16 y:F64 -- F64  ] { >U64 f64-  }
+    def f64*  [ U16 y:F64 -- F64  ] { >U64 f64*  }
+    def f64/  [ U16 y:F64 -- F64  ] { >U64 f64/  }
+    def f64=  [ U16 y:F64 -- Bool ] { >U64 f64=  }
+    def f64<  [ U16 y:F64 -- Bool ] { >U64 f64<  }
+    def f64<= [ U16 y:F64 -- Bool ] { >U64 f64<= }
+    def f64-compare [ U16 y:F64 -- PartialComparison ] { >U64 f64-compare }
+    def f64-min [ U16 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ U16 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ U16 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ U16 -- Int ] { >Int negate }
@@ -2471,28 +2471,28 @@ inline patch U8 {
     def half-max   [ U8 half:Half -- Rat  ] { >Int half-max }
     def half-clamp [ U8 lo:Half hi:Half -- Rat ] { >Int half-clamp }
 
-    def f32+  [ U8 f32:F32 -- F32  ] { >U64 f32+  }
-    def f32-  [ U8 f32:F32 -- F32  ] { >U64 f32-  }
-    def f32*  [ U8 f32:F32 -- F32  ] { >U64 f32*  }
-    def f32/  [ U8 f32:F32 -- F32  ] { >U64 f32/  }
-    def f32=  [ U8 f32:F32 -- Bool ] { >U64 f32=  }
-    def f32<  [ U8 f32:F32 -- Bool ] { >U64 f32<  }
-    def f32<= [ U8 f32:F32 -- Bool ] { >U64 f32<= }
-    def f32-compare [ U8 f32:F32 -- PartialComparison ] { >U64 f32-compare }
-    def f32-min [ U8 f32:F32 -- F32 ] { >F32 f32-min }
-    def f32-max [ U8 f32:F32 -- F32 ] { >F32 f32-max }
+    def f32+  [ U8 y:F32 -- F32  ] { >U64 f32+  }
+    def f32-  [ U8 y:F32 -- F32  ] { >U64 f32-  }
+    def f32*  [ U8 y:F32 -- F32  ] { >U64 f32*  }
+    def f32/  [ U8 y:F32 -- F32  ] { >U64 f32/  }
+    def f32=  [ U8 y:F32 -- Bool ] { >U64 f32=  }
+    def f32<  [ U8 y:F32 -- Bool ] { >U64 f32<  }
+    def f32<= [ U8 y:F32 -- Bool ] { >U64 f32<= }
+    def f32-compare [ U8 y:F32 -- PartialComparison ] { >U64 f32-compare }
+    def f32-min [ U8 y:F32 -- F32 ] { >F32 f32-min }
+    def f32-max [ U8 y:F32 -- F32 ] { >F32 f32-max }
     def f32-clamp [ U8 lo:F32 hi:F32 -- F32 ] { >F32 f32-clamp }
 
-    def f64+  [ U8 f64:F64 -- F64  ] { >U64 f64+  }
-    def f64-  [ U8 f64:F64 -- F64  ] { >U64 f64-  }
-    def f64*  [ U8 f64:F64 -- F64  ] { >U64 f64*  }
-    def f64/  [ U8 f64:F64 -- F64  ] { >U64 f64/  }
-    def f64=  [ U8 f64:F64 -- Bool ] { >U64 f64=  }
-    def f64<  [ U8 f64:F64 -- Bool ] { >U64 f64<  }
-    def f64<= [ U8 f64:F64 -- Bool ] { >U64 f64<= }
-    def f64-compare [ U8 f64:F64 -- PartialComparison ] { >U64 f64-compare }
-    def f64-min [ U8 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ U8 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ U8 y:F64 -- F64  ] { >U64 f64+  }
+    def f64-  [ U8 y:F64 -- F64  ] { >U64 f64-  }
+    def f64*  [ U8 y:F64 -- F64  ] { >U64 f64*  }
+    def f64/  [ U8 y:F64 -- F64  ] { >U64 f64/  }
+    def f64=  [ U8 y:F64 -- Bool ] { >U64 f64=  }
+    def f64<  [ U8 y:F64 -- Bool ] { >U64 f64<  }
+    def f64<= [ U8 y:F64 -- Bool ] { >U64 f64<= }
+    def f64-compare [ U8 y:F64 -- PartialComparison ] { >U64 f64-compare }
+    def f64-min [ U8 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ U8 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ U8 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ U8 -- Int ] { >Int negate }
@@ -2524,16 +2524,16 @@ inline patch U8 {
 }
 
 inline patch F32 {
-    def +       (f {.f32+       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def -       (f {.f32-       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def *       (f {.f32*       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def /       (f {.f32/       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def =       (f {.f32=       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def <       (f {.f32<       }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def <=      (f {.f32<=      }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def compare (f {.f32-compare}) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def min     (f {.f32-min    }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
-    def max     (f {.f32-max    }) [ (*z a f32:F32       -- *z b) *z a F32     -- *z b ] { >f32 f }
+    def +       (f {.f32+       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def -       (f {.f32-       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def *       (f {.f32*       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def /       (f {.f32/       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def =       (f {.f32=       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def <       (f {.f32<       }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def <=      (f {.f32<=      }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def compare (f {.f32-compare}) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def min     (f {.f32-min    }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
+    def max     (f {.f32-max    }) [ (*z a y:F32       -- *z b) *z a F32     -- *z b ] { >y f }
     def clamp   (f {.f32-clamp  }) [ (*z a lo:F32 hi:F32 -- *z b) *z a F32 F32 -- *z b ] { >hi >lo f }
 
     def int+  [ F32 int:Int -- F32  ] { int> >F32 + }
@@ -2624,28 +2624,28 @@ inline patch F32 {
     def half-max   [ F32 half:Half -- F32 ] { half> >F32 max }
     def half-clamp [ F32 lo:Half hi:Half -- F32 ] { lo> hi> on2:>F32 clamp }
 
-    def f32+  [ F32 f32:F32 -- F32 ] { f32> prim-f32-add }
-    def f32-  [ F32 f32:F32 -- F32 ] { f32> prim-f32-sub }
-    def f32*  [ F32 f32:F32 -- F32 ] { f32> prim-f32-mul }
-    def f32/  [ F32 f32:F32 -- F32 ] { f32> prim-f32-div }
-    def f32=  [ F32 f32:F32 -- Bool ] { f32> prim-f32-eq }
-    def f32<  [ F32 f32:F32 -- Bool ] { f32> prim-f32-lt }
-    def f32<= [ F32 f32:F32 -- Bool ] { f32> prim-f32-le }
-    def f32-compare [ F32 f32:F32 -- PartialComparison ] { f32> partial-compare-via-eq-lt }
-    def f32-min [ F32 f32:F32 -- F32 ] { f32> min-via-lt }
-    def f32-max [ F32 f32:F32 -- F32 ] { f32> max-via-lt }
+    def f32+  [ F32 y:F32 -- F32 ] { y> prim-f32-add }
+    def f32-  [ F32 y:F32 -- F32 ] { y> prim-f32-sub }
+    def f32*  [ F32 y:F32 -- F32 ] { y> prim-f32-mul }
+    def f32/  [ F32 y:F32 -- F32 ] { y> prim-f32-div }
+    def f32=  [ F32 y:F32 -- Bool ] { y> prim-f32-eq }
+    def f32<  [ F32 y:F32 -- Bool ] { y> prim-f32-lt }
+    def f32<= [ F32 y:F32 -- Bool ] { y> prim-f32-le }
+    def f32-compare [ F32 y:F32 -- PartialComparison ] { y> partial-compare-via-eq-lt }
+    def f32-min [ F32 y:F32 -- F32 ] { y> min-via-lt }
+    def f32-max [ F32 y:F32 -- F32 ] { y> max-via-lt }
     def f32-clamp [ F32 lo:F32 hi:F32 -- F32 ] { lo> hi> clamp-via-lt }
 
-    def f64+  [ F32 f64:F64 -- F64  ] { >F64 f64+ }
-    def f64-  [ F32 f64:F64 -- F64  ] { >F64 f64- }
-    def f64*  [ F32 f64:F64 -- F64  ] { >F64 f64* }
-    def f64/  [ F32 f64:F64 -- F64  ] { >F64 f64/ }
-    def f64=  [ F32 f64:F64 -- Bool ] { >F64 f64= }
-    def f64<  [ F32 f64:F64 -- Bool ] { >F64 f64< }
-    def f64<= [ F32 f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ F32 f64:F64 -- PartialComparison ] { >F64 f64-compare }
-    def f64-min [ F32 f64:F64 -- F64 ] { >F64 f64-min }
-    def f64-max [ F32 f64:F64 -- F64 ] { >F64 f64-max }
+    def f64+  [ F32 y:F64 -- F64  ] { >F64 f64+ }
+    def f64-  [ F32 y:F64 -- F64  ] { >F64 f64- }
+    def f64*  [ F32 y:F64 -- F64  ] { >F64 f64* }
+    def f64/  [ F32 y:F64 -- F64  ] { >F64 f64/ }
+    def f64=  [ F32 y:F64 -- Bool ] { >F64 f64= }
+    def f64<  [ F32 y:F64 -- Bool ] { >F64 f64< }
+    def f64<= [ F32 y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ F32 y:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64-min [ F32 y:F64 -- F64 ] { >F64 f64-min }
+    def f64-max [ F32 y:F64 -- F64 ] { >F64 f64-max }
     def f64-clamp [ F32 lo:F64 hi:F64 -- F64 ] { >F64 f64-clamp }
 
     def negate [ F32 -- F32 ] { 0.0 >F32 swap - }
@@ -2666,16 +2666,16 @@ inline patch F32 {
 }
 
 inline patch F64 {
-    def +       (f {.f64+       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def -       (f {.f64-       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def *       (f {.f64*       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def /       (f {.f64/       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def =       (f {.f64=       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def <       (f {.f64<       }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def <=      (f {.f64<=      }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def compare (f {.f64-compare}) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def min     (f {.f64-min    }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
-    def max     (f {.f64-max    }) [ (*z a f64:F64       -- *z b) *z a F64     -- *z b ] { >f64 f }
+    def +       (f {.f64+       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def -       (f {.f64-       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def *       (f {.f64*       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def /       (f {.f64/       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def =       (f {.f64=       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def <       (f {.f64<       }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def <=      (f {.f64<=      }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def compare (f {.f64-compare}) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def min     (f {.f64-min    }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
+    def max     (f {.f64-max    }) [ (*z a y:F64       -- *z b) *z a F64     -- *z b ] { >y f }
     def clamp   (f {.f64-clamp  }) [ (*z a lo:F64 hi:F64 -- *z b) *z a F64 F64 -- *z b ] { >hi >lo f }
 
     def int+  [ F64 int:Int -- F64  ] { int> >F64 + }
@@ -2725,28 +2725,28 @@ inline patch F64 {
     def half-max   [ F64 half:Half -- F64 ] { half> >F64 max }
     def half-clamp [ F64 lo:Half hi:Half -- F64 ] { lo> hi> on2:>F64 clamp }
 
-    def f32+  [ F64 f32:F32 -- F64  ] { f32> >F64 + }
-    def f32-  [ F64 f32:F32 -- F64  ] { f32> >F64 - }
-    def f32*  [ F64 f32:F32 -- F64  ] { f32> >F64 * }
-    def f32/  [ F64 f32:F32 -- F64  ] { f32> >F64 / }
-    def f32=  [ F64 f32:F32 -- Bool ] { f32> >F64 = }
-    def f32<  [ F64 f32:F32 -- Bool ] { f32> >F64 < }
-    def f32<= [ F64 f32:F32 -- Bool ] { f32> >F64 <= }
-    def f32-compare [ F64 f32:F32 -- PartialComparison ] { f32> >F64 compare }
-    def f32-min [ F64 f32:F32 -- F64 ] { f32> >F64 min }
-    def f32-max [ F64 f32:F32 -- F64 ] { f32> >F64 max }
+    def f32+  [ F64 y:F32 -- F64  ] { @y:>F64 f64+ }
+    def f32-  [ F64 y:F32 -- F64  ] { @y:>F64 f64- }
+    def f32*  [ F64 y:F32 -- F64  ] { @y:>F64 f64* }
+    def f32/  [ F64 y:F32 -- F64  ] { @y:>F64 f64/ }
+    def f32=  [ F64 y:F32 -- Bool ] { @y:>F64 f64= }
+    def f32<  [ F64 y:F32 -- Bool ] { @y:>F64 f64< }
+    def f32<= [ F64 y:F32 -- Bool ] { @y:>F64 f64<= }
+    def f32-compare [ F64 y:F32 -- PartialComparison ] { @y:>F64 f64-compare }
+    def f32-min [ F64 y:F32 -- F64 ] { @y:>F64 f64-min }
+    def f32-max [ F64 y:F32 -- F64 ] { @y:>F64 f64-max }
     def f32-clamp [ F64 lo:F32 hi:F32 -- F64 ] { @lo:>F64 @hi:>F64 f64-clamp }
 
-    def f64+  [ F64 f64:F64 -- F64 ] { f64> prim-f64-add }
-    def f64-  [ F64 f64:F64 -- F64 ] { f64> prim-f64-sub }
-    def f64*  [ F64 f64:F64 -- F64 ] { f64> prim-f64-mul }
-    def f64/  [ F64 f64:F64 -- F64 ] { f64> prim-f64-div }
-    def f64=  [ F64 f64:F64 -- Bool ] { f64> prim-f64-eq }
-    def f64<  [ F64 f64:F64 -- Bool ] { f64> prim-f64-lt }
-    def f64<= [ F64 f64:F64 -- Bool ] { f64> prim-f64-le }
-    def f64-compare [ F64 f64:F64 -- PartialComparison ] { f64> partial-compare-via-eq-lt }
-    def f64-min [ F64 f64:F64 -- F64 ] { f64> min-via-lt }
-    def f64-max [ F64 f64:F64 -- F64 ] { f64> max-via-lt }
+    def f64+  [ F64 y:F64 -- F64 ] { y> prim-f64-add }
+    def f64-  [ F64 y:F64 -- F64 ] { y> prim-f64-sub }
+    def f64*  [ F64 y:F64 -- F64 ] { y> prim-f64-mul }
+    def f64/  [ F64 y:F64 -- F64 ] { y> prim-f64-div }
+    def f64=  [ F64 y:F64 -- Bool ] { y> prim-f64-eq }
+    def f64<  [ F64 y:F64 -- Bool ] { y> prim-f64-lt }
+    def f64<= [ F64 y:F64 -- Bool ] { y> prim-f64-le }
+    def f64-compare [ F64 y:F64 -- PartialComparison ] { y> partial-compare-via-eq-lt }
+    def f64-min [ F64 y:F64 -- F64 ] { y> min-via-lt }
+    def f64-max [ F64 y:F64 -- F64 ] { y> max-via-lt }
     def f64-clamp [ F64 lo:F64 hi:F64 -- F64 ] { lo> hi> clamp-via-lt }
 
     def negate [ F64 -- F64 ] { 0.0 swap - }
@@ -2923,29 +2923,29 @@ struct Complex(a,b) {
         h
     }
 
-    def f32+ (f{.f32+}) [ (a1 f32:F32 -- a2) Complex(a1,b) f32:F32 -- Complex(a2,b) ] {
+    def f32+ (f{.f32+}) [ (a1 y:F32 -- a2) Complex(a1,b) y:F32 -- Complex(a2,b) ] {
         /Complex @real:f Complex
     }
-    def f32- (f{.f32-}) [ (a1 f32:F32 -- a2) Complex(a1,b) f32:F32 -- Complex(a2,b) ] {
+    def f32- (f{.f32-}) [ (a1 y:F32 -- a2) Complex(a1,b) y:F32 -- Complex(a2,b) ] {
         /Complex @real:f Complex
     }
     def f32* (f{.f32*}, g{.f32*}) [
-        (a1 f32:F32 -- a2, b1 f32:F32 -- b2)
-        Complex(a1,b1) f32:F32 -- Complex(a2,b2)
+        (a1 y:F32 -- a2, b1 y:F32 -- b2)
+        Complex(a1,b1) y:F32 -- Complex(a2,b2)
     ] {
-        @f32 >f32
+        @y >y
         /Complex @real:f @imag:g Complex
     }
     def f32/ (f{.f32/}, g{.f32/}) [
-        (a1 f32:F32 -- a2, b1 f32:F32 -- b2)
-        Complex(a1,b1) f32:F32 -- Complex(a2,b2)
+        (a1 y:F32 -- a2, b1 y:F32 -- b2)
+        Complex(a1,b1) y:F32 -- Complex(a2,b2)
     ] {
-        @f32 >f32
+        @y >y
         /Complex @real:f @imag:g Complex
     }
     def f32= (f{.f32=}, g{.0=}, h{.and}) [
-        (a f32:F32 -- c1, b -- c2, c1 c2 -- c)
-        Complex(a,b) f32:F32 -- c
+        (a y:F32 -- c1, b -- c2, c1 c2 -- c)
+        Complex(a,b) y:F32 -- c
     ] {
         /Complex
         real> f
@@ -2953,29 +2953,29 @@ struct Complex(a,b) {
         h
     }
 
-    def f64+ (f{.f64+}) [ (a1 f64:F64 -- a2) Complex(a1,b) f64:F64 -- Complex(a2,b) ] {
+    def f64+ (f{.f64+}) [ (a1 y:F64 -- a2) Complex(a1,b) y:F64 -- Complex(a2,b) ] {
         /Complex @real:f Complex
     }
-    def f64- (f{.f64-}) [ (a1 f64:F64 -- a2) Complex(a1,b) f64:F64 -- Complex(a2,b) ] {
+    def f64- (f{.f64-}) [ (a1 y:F64 -- a2) Complex(a1,b) y:F64 -- Complex(a2,b) ] {
         /Complex @real:f Complex
     }
     def f64* (f{.f64*}, g{.f64*}) [
-        (a1 f64:F64 -- a2, b1 f64:F64 -- b2)
-        Complex(a1,b1) f64:F64 -- Complex(a2,b2)
+        (a1 y:F64 -- a2, b1 y:F64 -- b2)
+        Complex(a1,b1) y:F64 -- Complex(a2,b2)
     ] {
-        @f64 >f64
+        @y >y
         /Complex @real:f @imag:g Complex
     }
     def f64/ (f{.f64/}, g{.f64/}) [
-        (a1 f64:F64 -- a2, b1 f64:F64 -- b2)
-        Complex(a1,b1) f64:F64 -- Complex(a2,b2)
+        (a1 y:F64 -- a2, b1 y:F64 -- b2)
+        Complex(a1,b1) y:F64 -- Complex(a2,b2)
     ] {
-        @f64 >f64
+        @y >y
         /Complex @real:f @imag:g Complex
     }
     def f64= (f{.f64=}, g{.0=}, h{.and}) [
-        (a f64:F64 -- c1, b -- c2, c1 c2 -- c)
-        Complex(a,b) f64:F64 -- c
+        (a y:F64 -- c1, b -- c2, c1 c2 -- c)
+        Complex(a,b) y:F64 -- c
     ] {
         /Complex
         real> f

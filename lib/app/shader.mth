@@ -287,6 +287,132 @@ data PixelValue(y) {
     }
 }
 
+patch F32 {
+    ||| Convert to single-precision float (a no-op).
+    inline def f32 [ F32 -- F32 ] { }
+
+    ||| Convert to double-precision float.
+    inline def f64 [ F32 -- F64 ] { >F64 }
+
+    ||| Build a Vec2 taking both components from the stack.
+    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F32 -- *g v ] { >y f }
+    inline def vec2y [ F32 y:F32 -- Vec2 ] { >x Vec2 }
+
+    ||| Build a Vec3 taking all three components from the stack.
+    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F32       -- *g v ] { >z f }
+    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F32 z:F32 -- *g v ] { >y f }
+    inline def vec3yz [ F32 y:F32 z:F32 -- Vec3 ] { >x Vec3 }
+
+    ||| Build a Vec4 taking all four componentns from the stack.
+    inline def vec4    ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F32             -- *g v ] { >w f }
+    inline def vec4w   ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F32       w:F32 -- *g v ] { >z f }
+    inline def vec4zw  ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F32 z:F32 w:F32 -- *g v ] { >y f }
+    inline def vec4yzw [ F32 y:F32 z:F32 w:F32 -- Vec4 ] { >x Vec4 }
+}
+
+patch F64 {
+    ||| Convert to single-precision float.
+    inline def f32 [ F64 -- F32 ] { >F32 }
+
+    ||| Convert to double-precision float (a no-op).
+    inline def f64 [ F64 -- F64 ] { }
+
+    ||| Build a Vec2 taking both components from the stack.
+    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F64 -- *g v ] { f32 >y f }
+    inline def vec2y [ F64 y:F32 -- Vec2 ] { f32 >x Vec2 }
+
+    ||| Build a Vec3 taking all three components from the stack.
+    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F64       -- *g v ] { f32 >z f }
+    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F64 z:F32 -- *g v ] { f32 >y f }
+    inline def vec3yz [ F64 y:F32 z:F32 -- Vec3 ] { f32 >x Vec3 }
+
+    ||| Build a Vec4 taking all four componentns from the stack.
+    inline def vec4    ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F64             -- *g v ] { f32 >w f }
+    inline def vec4w   ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F64       w:F32 -- *g v ] { f32 >z f }
+    inline def vec4zw  ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F64 z:F32 w:F32 -- *g v ] { f32 >y f }
+    inline def vec4yzw [ F64 y:F32 z:F32 w:F32 -- Vec4 ] { f32 >x Vec4 }
+}
+
+struct Vec2 {
+    x:F32 y:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec2 [ Vec2 -- F32 F32 ] { /Vec2 x> y> }
+
+    ||| Already a Vec2, so do nothing.
+    inline def vec2 [ Vec2 -- Vec2 ] { }
+
+    ||| Build a Vec3 taking all three components from the stack. The Vec2 provides two components.
+    inline def vec3  ( f{.vec3yz} ) [ ( *x y:F32 z:F32 -- *g v ) *x Vec2 -- *g v ] { /vec2 >z >y f }
+    inline def vec3z [ Vec2 z:F32 -- Vec3 ] { /Vec2 Vec3 }
+
+    ||| Build a Vec4 taking all four components from the stack. The Vec2 provides two components.
+    inline def vec4   ( f{.vec4zw } ) [ ( *xy       z:F32 w:F32 -- *g v ) *xy Vec2       -- *g v ] { /vec2 >w >z f }
+    inline def vec4w  ( f{.vec4yzw} ) [ ( *x  y:F32 z:F32 w:F32 -- *g v ) *x  Vec2 w:F32 -- *g v ] { /vec2 >z >y f }
+    inline def vec4zw [ Vec2 z:F32 w:F32 -- Vec4 ] { /Vec2 Vec4 }
+
+    ||| Componentwise vector addition.
+    def +(f{.vec2+}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
+    def vec2+ [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:+ @x:+ Vec2 }
+
+    ||| Componentwise vector subtraction.
+    def -(f{.vec2-}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
+    def vec2- [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:- @x:- Vec2 }
+
+    ||| Vector multiplication. It is either componentwise, vector-scalar, or matrix-vector (TODO).
+    def *(f{.vec2*}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
+    def vec2* [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:* @x:* Vec2 }
+    def f32* [ Vec2 y:F32 -- Vec2 ] { /vec2 dip(@y *) y> * vec2 }
+    def f64* [ Vec2 y:F64 -- Vec2 ] { @y:f32 f32* }
+    def F32.vec2* [ F32 y:Vec2 -- Vec2 ] { dup y> /Vec2 @y:* @x:* Vec2 }
+    def F64.vec2* [ F64 y:Vec2 -- Vec2 ] { f32 vec2* }
+
+    ||| Vector division.
+    def /(f{.vec2/}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
+    def vec2/ [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:/ @x:/ Vec2 }
+    def f32/ [ Vec2 y:F32 -- Vec2 ] { /vec2 dip(@y /) y> / vec2 }
+    def f64/ [ Vec2 y:F64 -- Vec2 ] { @y:f32 f32/ }
+
+}
+
+struct Vec3 {
+    x:F32 y:F32 z:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec3 [ Vec3 -- F32 F32 F32 ] { /Vec3 x> y> z> }
+
+    ||| Already a Vec3, so do nothing.
+    inline def vec3 [ Vec3 -- Vec3 ] { }
+
+    ||| Build a Vec4 taking all four components from the stack. The Vec3 provides three components.
+    inline def vec4  ( f{.vec4yzw} ) [ ( *x y:F32 z:F32 w:F32 -- *g v ) *x Vec3 -- *g v ] { /vec3 >w >z >y f }
+    inline def vec4w [ Vec3 w:F32 -- Vec4 ] { /Vec3 Vec4 }
+}
+
+struct Vec4 {
+    x:F32 y:F32 z:F32 w:F32
+    --
+    ||| Pop the vector components onto the stack.
+    inline def /vec4 [ Vec4 -- F32 F32 F32 F32 ] { /Vec4 x> y> z> w> }
+
+    ||| Already a Vec4, so do nothing.
+    inline def vec4 [ Vec4 -- Vec4 ] { }
+}
+
+struct IVec2 { x:I32 y:I32 -- }
+struct IVec3 { x:I32 y:I32 z:I32 -- }
+struct IVec4 { x:I32 y:I32 z:I32 w:I32 -- }
+
+struct UVec2 { x:U32 y:U32 -- }
+struct UVec3 { x:U32 y:U32 z:U32 -- }
+struct UVec4 { x:U32 y:U32 z:U32 w:U32 -- }
+
+struct BVec2 { U8 -- }
+struct BVec3 { U8 -- }
+struct BVec4 { U8 -- }
+
+
+
 ||| A uniform float shader value, meaning it is available at all stages and invariant with respect to vertices/fragments/etc.
 ||| This can represent a uniform input, a float literal, or any value derived only from uniform inputs & literals.
 struct U-F32 {
@@ -398,6 +524,11 @@ struct U-Vec2 {
     def Vec2.u-vec4_w(f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4 ) *xy Vec2 w:U-F32 -- *g U-Vec4 ] { /vec2 u-f32 >z u-f32 >y f }
     def Vec2.u-vec4_z_w [ +Platform |- Vec2 z:U-F32 w:U-F32 -- U-Vec4 ] { /vec2 u-vec4_z_w }
     def Vec2.u-vec4_zw [ +Platform |- Vec2 zw:U-Vec2 -- U-Vec4 ] { /vec2 u-vec4_zw }
+
+    ||| Projection / Swizzle
+    def x  [ +Platform |- U-Vec2 -- U-F32  ] { U-F32.Expr(name; ".x" ;) }
+    def y  [ +Platform |- U-Vec2 -- U-F32  ] { U-F32.Expr(name; ".y" ;) }
+    def yx [ +Platform |- U-Vec2 -- U-Vec2 ] { U-Vec2.Expr(name; ".yx";) }
 }
 
 struct U-Vec3 {
@@ -421,6 +552,22 @@ struct U-Vec3 {
     def u-vec4_w [ +Platform |- U-Vec3 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
     def Vec3.u-vec4 (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4) *x Vec3 -- *g U-Vec4 ] { /vec3 u-f32 >w u-f32 >z u-f32 >y f }
     def Vec3.u-vec4_w [ +Platform |- Vec3 w:U-F32 -- U-Vec4 ] { /vec3 u-vec4_w }
+
+    ||| Projection / Swizzle
+    def x   [ +Platform |- U-Vec3 -- U-F32  ] { U-F32.Expr(name; ".x";) }
+    def y   [ +Platform |- U-Vec3 -- U-F32  ] { U-F32.Expr(name; ".y";) }
+    def z   [ +Platform |- U-Vec3 -- U-F32  ] { U-F32.Expr(name; ".z";) }
+    def xy  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".xy";) }
+    def xz  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".xz";) }
+    def yx  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".yx";) }
+    def yz  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".yz";) }
+    def zx  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".zx";) }
+    def zy  [ +Platform |- U-Vec3 -- U-Vec2 ] { U-Vec2.Expr(name; ".zy";) }
+    def xzy [ +Platform |- U-Vec3 -- U-Vec3 ] { U-Vec3.Expr(name; ".xzy";) }
+    def yxz [ +Platform |- U-Vec3 -- U-Vec3 ] { U-Vec3.Expr(name; ".yxz";) }
+    def yzx [ +Platform |- U-Vec3 -- U-Vec3 ] { U-Vec3.Expr(name; ".yzz";) }
+    def zxy [ +Platform |- U-Vec3 -- U-Vec3 ] { U-Vec3.Expr(name; ".zxy";) }
+    def zyx [ +Platform |- U-Vec3 -- U-Vec3 ] { U-Vec3.Expr(name; ".zyx";) }
 }
 
 struct U-Vec4 {
@@ -436,6 +583,46 @@ struct U-Vec4 {
 
     ||| Convert a Vec4 into a U-Vec4.
     def Vec4.u-vec4 [ Vec4 -- U-Vec4 ] { /Vec4 U-Vec4.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ","; w> float; ")";) }
+
+    ||| Projection / Swizzle
+    def x    [ +Platform |- U-Vec4 -- U-F32  ] { U-F32.Expr(name; ".x";) }
+    def y    [ +Platform |- U-Vec4 -- U-F32  ] { U-F32.Expr(name; ".y";) }
+    def z    [ +Platform |- U-Vec4 -- U-F32  ] { U-F32.Expr(name; ".z";) }
+    def xy   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".xy";) }
+    def xz   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".xz";) }
+    def yx   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".yx";) }
+    def yz   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".yz";) }
+    def zx   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".zx";) }
+    def zy   [ +Platform |- U-Vec4 -- U-Vec2 ] { U-Vec2.Expr(name; ".zy";) }
+    def xzy  [ +Platform |- U-Vec4 -- U-Vec3 ] { U-Vec3.Expr(name; ".xzy";) }
+    def yxz  [ +Platform |- U-Vec4 -- U-Vec3 ] { U-Vec3.Expr(name; ".yxz";) }
+    def yzx  [ +Platform |- U-Vec4 -- U-Vec3 ] { U-Vec3.Expr(name; ".yzz";) }
+    def zxy  [ +Platform |- U-Vec4 -- U-Vec3 ] { U-Vec3.Expr(name; ".zxy";) }
+    def zyx  [ +Platform |- U-Vec4 -- U-Vec3 ] { U-Vec3.Expr(name; ".zyx";) }
+    def xyzw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xyzw";) }
+    def xywz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xywz";) }
+    def xzyw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xzyw";) }
+    def xzwy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xzwy";) }
+    def xwyz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xwyz";) }
+    def xwzy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".xwzy";) }
+    def yxzw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".yxzw";) }
+    def yxwz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".yxwz";) }
+    def yzxw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".yzxw";) }
+    def yzwx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".yzwx";) }
+    def ywxz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".ywxz";) }
+    def ywzx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".ywzx";) }
+    def zxyw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zxyw";) }
+    def zxwy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zxwy";) }
+    def zyxw [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zyxw";) }
+    def zywx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zywx";) }
+    def zwxy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zwxy";) }
+    def zwyx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".zwyx";) }
+    def wxyz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wxyz";) }
+    def wxzy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wxzy";) }
+    def wyxz [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wyxz";) }
+    def wyzx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wyzx";) }
+    def wzxy [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wzxy";) }
+    def wzyx [ +Platform |- U-Vec4 -- U-Vec4 ] { U-Vec4.Expr(name; ".wzyx";) }
 }
 
 struct U-I32   { UniformValue(I32)   }
@@ -609,6 +796,11 @@ struct V-Vec2 {
     def U-Vec2.v-vec4_w(f{.v-vec4_yz_w}) [ (*xy yz:V-Vec2 w:V-F32 -- *g v) *xy U-Vec2 w:V-F32 -- *g v ] { v-vec2 >yz f }
     def U-Vec2.v-vec4_z_w [ +Platform |- U-Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { v-vec2 v-vec4_z_w }
     def U-Vec2.v-vec4_zw [ +Platform |- U-Vec2 zw:V-Vec2 -- V-Vec4 ] { v-vec2 v-vec4_zw }
+
+    ||| Projection / Swizzle
+    def x  [ +Platform |- V-Vec2 -- V-F32  ] { V-F32.Expr(name; ".x" ;) }
+    def y  [ +Platform |- V-Vec2 -- V-F32  ] { V-F32.Expr(name; ".y" ;) }
+    def yx [ +Platform |- V-Vec2 -- V-Vec2 ] { V-Vec2.Expr(name; ".yx";) }
 }
 
 struct V-Vec3 {
@@ -642,6 +834,22 @@ struct V-Vec3 {
     def Vec3.v-vec4_w [ +Platform |- Vec3 w:V-F32 -- V-Vec4 ] { /vec3 v-vec4_w }
     def UVec3.v-vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g V-Vec4) *x U-Vec3 -- *g V-Vec4 ] { v-vec3 >yzw f }
     def UVec3.v-vec4_w [ +Platform |- U-Vec3 w:V-F32 -- V-Vec4 ] { v-vec3 v-vec4_w }
+
+    ||| Projection / Swizzle
+    def x   [ +Platform |- V-Vec3 -- V-F32  ] { V-F32.Expr(name; ".x";) }
+    def y   [ +Platform |- V-Vec3 -- V-F32  ] { V-F32.Expr(name; ".y";) }
+    def z   [ +Platform |- V-Vec3 -- V-F32  ] { V-F32.Expr(name; ".z";) }
+    def xy  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".xy";) }
+    def xz  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".xz";) }
+    def yx  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".yx";) }
+    def yz  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".yz";) }
+    def zx  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".zx";) }
+    def zy  [ +Platform |- V-Vec3 -- V-Vec2 ] { V-Vec2.Expr(name; ".zy";) }
+    def xzy [ +Platform |- V-Vec3 -- V-Vec3 ] { V-Vec3.Expr(name; ".xzy";) }
+    def yxz [ +Platform |- V-Vec3 -- V-Vec3 ] { V-Vec3.Expr(name; ".yxz";) }
+    def yzx [ +Platform |- V-Vec3 -- V-Vec3 ] { V-Vec3.Expr(name; ".yzz";) }
+    def zxy [ +Platform |- V-Vec3 -- V-Vec3 ] { V-Vec3.Expr(name; ".zxy";) }
+    def zyx [ +Platform |- V-Vec3 -- V-Vec3 ] { V-Vec3.Expr(name; ".zyx";) }
 }
 
 struct V-Vec4 {
@@ -664,6 +872,46 @@ struct V-Vec4 {
 
     ||| Specialize U-Vec4 to V-Vec4.
     def U-Vec4.v-vec4 [ U-Vec4 -- V-Vec4 ] { U-Vec4 -> >VertexValue V-Vec4 }
+
+    ||| Projection / Swizzle
+    def x    [ +Platform |- V-Vec4 -- V-F32  ] { V-F32.Expr(name; ".x";) }
+    def y    [ +Platform |- V-Vec4 -- V-F32  ] { V-F32.Expr(name; ".y";) }
+    def z    [ +Platform |- V-Vec4 -- V-F32  ] { V-F32.Expr(name; ".z";) }
+    def xy   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".xy";) }
+    def xz   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".xz";) }
+    def yx   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".yx";) }
+    def yz   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".yz";) }
+    def zx   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".zx";) }
+    def zy   [ +Platform |- V-Vec4 -- V-Vec2 ] { V-Vec2.Expr(name; ".zy";) }
+    def xzy  [ +Platform |- V-Vec4 -- V-Vec3 ] { V-Vec3.Expr(name; ".xzy";) }
+    def yxz  [ +Platform |- V-Vec4 -- V-Vec3 ] { V-Vec3.Expr(name; ".yxz";) }
+    def yzx  [ +Platform |- V-Vec4 -- V-Vec3 ] { V-Vec3.Expr(name; ".yzz";) }
+    def zxy  [ +Platform |- V-Vec4 -- V-Vec3 ] { V-Vec3.Expr(name; ".zxy";) }
+    def zyx  [ +Platform |- V-Vec4 -- V-Vec3 ] { V-Vec3.Expr(name; ".zyx";) }
+    def xyzw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xyzw";) }
+    def xywz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xywz";) }
+    def xzyw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xzyw";) }
+    def xzwy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xzwy";) }
+    def xwyz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xwyz";) }
+    def xwzy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".xwzy";) }
+    def yxzw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".yxzw";) }
+    def yxwz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".yxwz";) }
+    def yzxw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".yzxw";) }
+    def yzwx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".yzwx";) }
+    def ywxz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".ywxz";) }
+    def ywzx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".ywzx";) }
+    def zxyw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zxyw";) }
+    def zxwy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zxwy";) }
+    def zyxw [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zyxw";) }
+    def zywx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zywx";) }
+    def zwxy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zwxy";) }
+    def zwyx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".zwyx";) }
+    def wxyz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wxyz";) }
+    def wxzy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wxzy";) }
+    def wyxz [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wyxz";) }
+    def wyzx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wyzx";) }
+    def wzxy [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wzxy";) }
+    def wzyx [ +Platform |- V-Vec4 -- V-Vec4 ] { V-Vec4.Expr(name; ".wzyx";) }
 }
 
 
@@ -781,6 +1029,293 @@ struct P-F32 {
     def U-F32.p-vec4_y_zw [ +Platform |- U-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
     def U-F32.p-vec4_yz_w [ +Platform |- U-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
     def U-F32.p-vec4_yzw [ +Platform |- U-F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
+
+    ||| Get the negation of this number. Equal to multiplying by -1.
+    def negate [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("-"; name;) }
+
+    ||| Get the multiplicative inverse of this number.
+    def inv [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("1.0/"; name;) }
+
+    ||| Addition.
+    def + (f{.pf32+}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32+ [ +Platform |- P-F32 y:  F32 -- P-F32 ] { @y:p-f32 pf32+ }
+    def        f64+ [ +Platform |- P-F32 y:  F64 -- P-F32 ] { @y:p-f32 pf32+ }
+    def       uf32+ [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32+ }
+    def       pf32+ [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr(name; "+"; y> name;) }
+    def   F32.pf32+ [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32+ }
+    def   F64.pf32+ [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32+ }
+    def U-F32.pf32+ [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32+ }
+
+    ||| Subtraction.
+    def - (f{.pf32+}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32- [ +Platform |- P-F32 y:  F32 -- P-F32 ] { @y:p-f32 pf32- }
+    def        f64- [ +Platform |- P-F32 y:  F64 -- P-F32 ] { @y:p-f32 pf32- }
+    def       uf32- [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32- }
+    def       pf32- [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr(name; "-"; y> name;) }
+    def   F32.pf32- [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32- }
+    def   F64.pf32- [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32- }
+    def U-F32.pf32- [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32- }
+
+    ||| Multiplication.
+    def *  (f{.pf32*}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32* [ +Platform |- P-F32 y:  F32 -- P-F32 ] { @y:p-f32 pf32* }
+    def        f64* [ +Platform |- P-F32 y:  F64 -- P-F32 ] { @y:p-f32 pf32* }
+    def       uf32* [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32* }
+    def       pf32* [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr(name; "*"; y> name;) }
+    def   F32.pf32* [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+    def   F64.pf32* [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+    def U-F32.pf32* [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+
+    ||| Division.
+    def /  (f{.pf32/}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32/ [ +Platform |- P-F32 y:  F32 -- P-F32 ] { @y:p-f32 pf32* }
+    def        f64/ [ +Platform |- P-F32 y:  F64 -- P-F32 ] { @y:p-f32 pf32* }
+    def       uf32/ [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32* }
+    def       pf32/ [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr(name; "/"; y> name;) }
+    def   F32.pf32/ [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+    def   F64.pf32/ [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+    def U-F32.pf32/ [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32* }
+
+    ||| Equality.
+    def = (f{.pf32=}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32= [ +Platform |- P-F32 y:  F32 -- P-Bool ] { @y:p-f32 pf32= }
+    def        f64= [ +Platform |- P-F32 y:  F64 -- P-Bool ] { @y:p-f32 pf32= }
+    def       uf32= [ +Platform |- P-F32 y:U-F32 -- P-Bool ] { @y:p-f32 pf32= }
+    def       pf32= [ +Platform |- P-F32 y:P-F32 -- P-Bool ] { P-Bool.Expr(name; "=="; y> name;) }
+    def   F32.pf32= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32= }
+    def   F64.pf32= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32= }
+    def U-F32.pf32= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32= }
+
+    ||| Less than.
+    def < (f{.pf32/}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32< [ +Platform |- P-F32 y:  F32 -- P-Bool ] { @y:p-f32 pf32< }
+    def        f64< [ +Platform |- P-F32 y:  F64 -- P-Bool ] { @y:p-f32 pf32< }
+    def       uf32< [ +Platform |- P-F32 y:U-F32 -- P-Bool ] { @y:p-f32 pf32< }
+    def       pf32< [ +Platform |- P-F32 y:P-F32 -- P-Bool ] { P-Bool.Expr(name; "<"; y> name;) }
+    def   F32.pf32< [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32< }
+    def   F64.pf32< [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32< }
+    def U-F32.pf32< [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32< }
+
+    ||| Less than or equal.
+    def <= (f{.pf32/}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32<= [ +Platform |- P-F32 y:  F32 -- P-Bool ] { @y:p-f32 pf32<= }
+    def        f64<= [ +Platform |- P-F32 y:  F64 -- P-Bool ] { @y:p-f32 pf32<= }
+    def       uf32<= [ +Platform |- P-F32 y:U-F32 -- P-Bool ] { @y:p-f32 pf32<= }
+    def       pf32<= [ +Platform |- P-F32 y:P-F32 -- P-Bool ] { P-Bool.Expr(name; "<="; y> name;) }
+    def   F32.pf32<= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32<= }
+    def   F64.pf32<= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32<= }
+    def U-F32.pf32<= [ +Platform |-   F32 y:P-F32 -- P-Bool ] { p-f32 pf32<= }
+
+    ||| Convert degrees to radians.
+    def radians [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("radians("; name; ")";) }
+
+    ||| Convert radians to degrees.
+    def degrees [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("degrees("; name; ")";) }
+
+    ||| Trigonometric sine.
+    def sin [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("sin("; name; ")";) }
+
+    ||| Trigonometric cosine.
+    def cos [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("cos("; name; ")";) }
+
+    ||| Trigonometric tangent.
+    def tan [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("tan("; name; ")";) }
+
+    ||| Arc sine, returns an angle in the range [pi/2, pi/2].
+    def asin [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("asin("; name; ")";) }
+
+    ||| Arc cosine, returns an angle in the range [0, pi].
+    def acos [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("acos("; name; ")";) }
+
+    ||| Arc tangent from two sides, returns an angle in the range [-pi, pi]
+    ||| that matches the <b>y</b> and <b>x</b> coordinates given from the origin (given in that order).
+    ||| In other words, when <b>x</b> is nonzero, <b>y x atan2 tan</b> is equal to <b>y x /</b>.
+    ||| Undefined if <b>x</b> and <b>y</b> are both zero.
+    def atan2 (f{.pf32-atan2}) [ (*a x:P-F32 -- *b v) *a P-F32 -- *b v ] { >x f }
+    def        f32-atan2 [ +Platform |- P-F32 x:  F32 -- P-F32 ] { @x:p-f32 pf32-atan2 }
+    def       uf32-atan2 [ +Platform |- P-F32 x:U-F32 -- P-F32 ] { @x:p-f32 pf32-atan2 }
+    def       pf32-atan2 [ +Platform |- P-F32 x:P-F32 -- P-F32 ] { P-F32.Expr("atan("; name; ","; x> name; ")";) }
+    def   F32.pf32-atan2 [ +Platform |-   F32 x:P-F32 -- P-F32 ] { p-f32 pf32-atan2 }
+    def U-F32.pf32-atan2 [ +Platform |- U-F32 x:P-F32 -- P-F32 ] { p-f32 pf32-atan2 }
+
+    ||| Arc tangent from tangent, returns an angle in the range [-pi/2, pi/2]
+    ||| such that <b>atan tan</b> is the identity function.
+    def atan [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("atan("; name; ")";) }
+
+    ||| Hyperbolic sine function.
+    def sinh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("sinh("; name; ")";) }
+
+    ||| Hyperbolic cosine function.
+    def cosh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("cosh("; name; ")";) }
+
+    ||| Hyperbolic tangent function.
+    def tanh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("tanh("; name; ")";) }
+
+    ||| Arc hyperbolic sine, the inverse of sinh.
+    def asinh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("asinh("; name; ")";) }
+
+    ||| Arc hyperbolic cosine, the inverse of cosh. Undefined if input < 1.
+    def acosh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("acosh("; name; ")";) }
+
+    ||| Arc hyperbolic tangent, the inverse of tanh. Undefined if |input| >= 1.
+    def atanh [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("atanh("; name; ")";) }
+
+    ||| Raise one number to the power of another.
+    def pow (f{.pf32-pow}) [ (*x y:P-F32 -- *y v) *x P-F32 -- *y v ] { >y f }
+    def        f32-pow [ +Platform |- P-F32 y:F32   -- P-F32 ] { @y:p-f32 pf32-pow }
+    def        f64-pow [ +Platform |- P-F32 y:F64   -- P-F32 ] { @y:p-f32 pf32-pow }
+    def       uf32-pow [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32-pow }
+    def       pf32-pow [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr("pow("; name; ","; y> name; ")";) }
+    def   F32.pf32-pow [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32-pow }
+    def   F64.pf32-pow [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32-pow }
+    def U-F32.pf32-pow [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32-pow }
+
+    ||| Natural exponential function, e^x.
+    def exp [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("exp("; name; ")";) }
+
+    ||| Natural logarithm function. Defined only for positive inputs.
+    def log [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("log("; name; ")";) }
+
+    ||| Binary exponential function, 2^x.
+    def exp2 [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("exp2("; name; ")";) }
+
+    ||| Binary logarithm function. Defined only for positive inputs.
+    def log2 [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("log2("; name; ")";) }
+
+    ||| Square root. Defined only for numbers &gt;= 0.
+    def sqrt [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("sqrt("; name; ")";) }
+
+    ||| Inverse square root. Defined only for numbers &gt; 0.
+    def invsqrt [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("inversesqrt("; name; ")";) }
+
+    ||| Absolute value.
+    def abs [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("abs("; name; ")";) }
+
+    ||| Sign function: return 1.0 if positive, 0.0 if zero, and -1.0 if negative.
+    def sign [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("sign("; name; ")";) }
+
+    ||| Round down to nearest integer in the direction of negative infinity.
+    def floor [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("floor("; name; ")";) }
+
+    ||| Round towards zero.
+    def trunc [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("trunc("; name; ")";) }
+
+    ||| Round to nearest integer. In case of a tie, the result is implementation defined.
+    def round [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("round("; name; ")";) }
+
+    ||| Round to nearest integer, prefering even integers in case of a tie.
+    def round-even [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("roundEven("; name; ")";) }
+
+    ||| Round up to nearest integer in the direction of positive infinity.
+    def ceil [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("ceil("; name; ")";) }
+
+    ||| Return fractional offset from nearest integer down. Equal to <b>dup floor -</b>.
+    def fract [ +Platform |- P-F32 -- P-F32 ] { P-F32.Expr("fract("; name; ")";) }
+
+    ||| Return fractional modulus from division.
+    def mod (f{.pf32-mod}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32-mod [ +Platform |- P-F32 y:F32   -- P-F32 ] { @y:p-f32 pf32-mod }
+    def        f64-mod [ +Platform |- P-F32 y:F64   -- P-F32 ] { @y:p-f32 pf32-mod }
+    def       uf32-mod [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32-mod }
+    def       pf32-mod [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr("mod("; name; ","; y> name; ")";) }
+    def   F32.pf32-mod [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32-mod }
+    def   F64.pf32-mod [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32-mod }
+    def U-F32.pf32-mod [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32-mod }
+
+    ||| Return lesser of two numbers.
+    def min (f{.pf32-min}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32-min [ +Platform |- P-F32 y:F32   -- P-F32 ] { @y:p-f32 pf32-min }
+    def        f64-min [ +Platform |- P-F32 y:F64   -- P-F32 ] { @y:p-f32 pf32-min }
+    def       uf32-min [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32-min }
+    def       pf32-min [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr("min("; name; ","; y> name; ")";) }
+    def   F32.pf32-min [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32-min }
+    def   F64.pf32-min [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32-min }
+    def U-F32.pf32-min [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32-min }
+
+    ||| Return greater of two numbers.
+    def max (f{.pf32-max}) [ (*a y:P-F32 -- *b v) *a P-F32 -- *b v ] { >y f }
+    def        f32-max [ +Platform |- P-F32 y:F32   -- P-F32 ] { @y:p-f32 pf32-max }
+    def        f64-max [ +Platform |- P-F32 y:F64   -- P-F32 ] { @y:p-f32 pf32-max }
+    def       uf32-max [ +Platform |- P-F32 y:U-F32 -- P-F32 ] { @y:p-f32 pf32-max }
+    def       pf32-max [ +Platform |- P-F32 y:P-F32 -- P-F32 ] { P-F32.Expr("max("; name; ","; y> name; ")";) }
+    def   F32.pf32-max [ +Platform |-   F32 y:P-F32 -- P-F32 ] { p-f32 pf32-max }
+    def   F64.pf32-max [ +Platform |-   F64 y:P-F32 -- P-F32 ] { p-f32 pf32-max }
+    def U-F32.pf32-max [ +Platform |- U-F32 y:P-F32 -- P-F32 ] { p-f32 pf32-max }
+
+    ||| Return value between two bounds.
+    def clamp (f{.pf32hi-clamp}) [ (*a hi:P-F32 -- *b v) *a P-F32 -- *b v ] { >hi f }
+    def        f32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:  F32 -- *b v] { >lo @hi:p-f32 f }
+    def        f64hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:  F64 -- *b v] { >lo @hi:p-f32 f }
+    def       uf32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:U-F32 -- *b v] { >lo @hi:p-f32 f }
+    def       pf32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:P-F32 -- *b v] { >lo f }
+    def   F32.pf32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def   F64.pf32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def U-F32.pf32hi-clamp (f{.pf32-clamp}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def        f32-clamp [ +Platform |- P-F32 lo:  F32 hi:  F32 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def        f64-clamp [ +Platform |- P-F32 lo:  F64 hi:  F64 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def       uf32-clamp [ +Platform |- P-F32 lo:U-F32 hi:U-F32 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def       pf32-clamp [ +Platform |- P-F32 lo:P-F32 hi:P-F32 -- P-F32 ] { P-F32.Expr("clamp("; name; ","; lo> name; ","; hi> name; ")";) }
+    def   F32.pf32-clamp [ +Platform |-   F32 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+    def   F64.pf32-clamp [ +Platform |-   F32 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+    def U-F32.pf32-clamp [ +Platform |-   F32 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+
+    ||| Return linear blend of two values.
+    def mix (f{.pf32-mix}) [ (*xy a:P-F32 -- *g v) *xy P-F32 -- *g v ] { >a f }
+    def        f32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x P-F32 a:  F32 -- *g v ] { >y @a:p-f32 f }
+    def        f64-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x P-F32 a:  F64 -- *g v ] { >y @a:p-f32 f }
+    def       uf32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x P-F32 a:U-F32 -- *g v ] { >y @a:p-f32 f }
+    def       pf32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x P-F32 a:P-F32 -- *g v ] { >y f }
+    def   F32.pf32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x   F32 a:P-F32 -- *g v ] { p-f32 >y f }
+    def   F64.pf32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x   F64 a:P-F32 -- *g v ] { p-f32 >y f }
+    def U-F32.pf32-mix (f{.pf32-pf32-mix}) [ (*x y:P-F32 a:P-F32 -- *g v) *x U-F32 a:P-F32 -- *g v ] { p-f32 >y f }
+    def         f32-f32-mix [ +Platform |- P-F32 y:  F32 a:  F32 -- P-F32 ] { @y:p-f32 @a:p-f32 pf32-pf32-mix }
+    def         f64-f64-mix [ +Platform |- P-F32 y:  F64 a:  F64 -- P-F32 ] { @y:p-f32 @a:p-f32 pf32-pf32-mix }
+    def       uf32-uf32-mix [ +Platform |- P-F32 y:U-F32 a:U-F32 -- P-F32 ] { @y:p-f32 @a:p-f32 pf32-pf32-mix }
+    def       pf32-pf32-mix [ +Platform |- P-F32 y:P-F32 a:P-F32 -- P-F32 ] { P-F32.Expr("mix("; name; ","; y> name; ","; a> name; ")";) }
+    def   F32.pf32-pf32-mix [ +Platform |-   F32 y:P-F32 a:P-F32 -- P-F32 ] { p-f32 pf32-pf32-mix }
+    def   F64.pf32-pf32-mix [ +Platform |-   F64 y:P-F32 a:P-F32 -- P-F32 ] { p-f32 pf32-pf32-mix }
+    def U-F32.pf32-pf32-mix [ +Platform |- U-F32 y:P-F32 a:P-F32 -- P-F32 ] { p-f32 pf32-pf32-mix }
+
+    ||| Step function, returns 0.0 if less than edge, otherwise 1.0.
+    ||| Note we take arguments in a different order from GLSL, with the edge coming last.
+    def step (f{.pf32-step}) [ (*x edge:P-F32 -- *g v) *x P-F32 -- *g v ] { >edge f }
+    def        f32-step [ +Platform |- P-F32 edge:  F32 -- P-F32 ] { @edge:p-f32 pf32-step }
+    def        f64-step [ +Platform |- P-F32 edge:  F64 -- P-F32 ] { @edge:p-f32 pf32-step }
+    def       uf32-step [ +Platform |- P-F32 edge:U-F32 -- P-F32 ] { @edge:p-f32 pf32-step }
+    def       pf32-step [ +Platform |- P-F32 edge:P-F32 -- P-F32 ] { P-F32.Expr("step("; edge> name; ","; name; ")";) }
+    def   F32.pf32-step [ +Platform |-   F32 edge:P-F32 -- P-F32 ] { p-f32 pf32-step }
+    def   F64.pf32-step [ +Platform |-   F64 edge:P-F32 -- P-F32 ] { p-f32 pf32-step }
+    def U-F32.pf32-step [ +Platform |- U-F32 edge:P-F32 -- P-F32 ] { p-f32 pf32-step }
+
+    ||| Smooth step function, returns 0.0 if less than edge1, 1.0 if greater than edge2, and something smooth in between.
+    ||| Note we put edge1 and edge2 on top of the stack, instead of below.
+    def smoothstep (f{.pf32hi-smoothstep}) [ (*x hi:P-F32 -- *g v) *x P-F32 -- *g v ] { >hi f }
+    def        f32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:  F32 -- *b v] { >lo @hi:p-f32 f }
+    def        f64hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:  F64 -- *b v] { >lo @hi:p-f32 f }
+    def       uf32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:U-F32 -- *b v] { >lo @hi:p-f32 f }
+    def       pf32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a P-F32 hi:P-F32 -- *b v] { >lo f }
+    def   F32.pf32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def   F64.pf32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def U-F32.pf32hi-smoothstep (f{.pf32-smoothstep}) [ (*a lo:P-F32 hi:P-F32 -- *b v) *a   F32 hi:P-F32 -- *b v] { p-f32 >lo f }
+    def        f32-smoothstep [ +Platform |- P-F32 lo:  F32 hi:  F32 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def        f64-smoothstep [ +Platform |- P-F32 lo:  F64 hi:  F64 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def       uf32-smoothstep [ +Platform |- P-F32 lo:U-F32 hi:U-F32 -- P-F32 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def       pf32-smoothstep [ +Platform |- P-F32 lo:P-F32 hi:P-F32 -- P-F32 ] { P-F32.Expr("smoothstep("; lo> name; ","; hi> name; ","; name; ")";) }
+    def   F32.pf32-smoothstep [ +Platform |-   F32 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+    def   F64.pf32-smoothstep [ +Platform |-   F64 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+    def U-F32.pf32-smoothstep [ +Platform |- U-F32 lo:P-F32 hi:P-F32 -- P-F32 ] { p-f32 pf32-clamp }
+
+    ||| Returns true if it's float is a NaN value.
+    def is-nan [ +Platform |- P-F32 -- P-Bool ] { P-Bool.Expr("isnan("; name; ")";) }
+
+    ||| Returns true if it's float is a positive or negative infinity.
+    def is-inf [ +Platform |- P-F32 -- P-Bool ] { P-Bool.Expr("isinf("; name; ")";) }
+
+    ||| Return the bit representation of the float as an I32 value.
+    def i32-bits [ +Platform |- P-F32 -- P-I32 ] { P-I32.Expr("floatBitsToInt("; name; ")";) }
+
+    ||| Return the bit representation of the float as a U32 value.
+    def u32-bits [ +Platform |- P-F32 -- P-U32 ] { P-U32.Expr("floatBitsToUint("; name; ")";) }
 }
 
 struct P-Vec2 {
@@ -830,6 +1365,365 @@ struct P-Vec2 {
     def U-Vec2.p-vec4_w(f{.p-vec4_yz_w}) [ (*xy yz:P-Vec2 w:P-F32 -- *g v) *xy U-Vec2 w:P-F32 -- *g v ] { p-vec2 >yz f }
     def U-Vec2.p-vec4_z_w [ +Platform |- U-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { p-vec2 p-vec4_z_w }
     def U-Vec2.p-vec4_zw [ +Platform |- U-Vec2 zw:P-Vec2 -- P-Vec4 ] { p-vec2 p-vec4_zw }
+
+    ||| Projection / Swizzle
+    def x  [ +Platform |- P-Vec2 -- P-F32  ] { P-F32.Expr(name; ".x" ;) }
+    def y  [ +Platform |- P-Vec2 -- P-F32  ] { P-F32.Expr(name; ".y" ;) }
+    def yx [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; ".yx";) }
+
+    ||| Vector addition. This is componentwise addition between vectors
+    ||| with the same number of components. When applied to a scalar and
+    ||| vector, the scalar is distributed to each component.
+    def + (f{.pvec2+}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2+ [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2+ }
+    def        uvec2+ [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2+ }
+    def        pvec2+ [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "+"; y> name;) }
+    def   Vec2.pvec2+ [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2+ }
+    def U-Vec2.pvec2+ [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2+ }
+    def          f32+ [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32+ }
+    def          f64+ [ +Platform |- P-Vec2 y:  F64  -- P-Vec2 ] { @y:p-f32 pf32+ }
+    def         uf32+ [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32+ }
+    def         pf32+ [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr(name; "+"; y> name;) }
+    def    F32.pvec2+ [ +Platform |-    F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2+ }
+    def    F64.pvec2+ [ +Platform |-    F64 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2+ }
+    def  U-F32.pvec2+ [ +Platform |-  U-F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2+ }
+    def  P-F32.pvec2+ [ +Platform |-  P-F32 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "+"; y> name;) }
+
+    ||| Vector subtraction. This is componentwise subtraction between
+    ||| with the same number of components. When applied to a scalar and
+    ||| vector, the scalar is distributed to each component.
+    def - (f{.pvec2-}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2- [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2- }
+    def        uvec2- [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2- }
+    def        pvec2- [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "-"; y> name;) }
+    def   Vec2.pvec2- [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2- }
+    def U-Vec2.pvec2- [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2- }
+    def          f32- [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32- }
+    def          f64- [ +Platform |- P-Vec2 y:  F64  -- P-Vec2 ] { @y:p-f32 pf32- }
+    def         uf32- [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32- }
+    def         pf32- [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr(name; "-"; y> name;) }
+    def    F32.pvec2- [ +Platform |-    F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2- }
+    def    F64.pvec2- [ +Platform |-    F64 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2- }
+    def  U-F32.pvec2- [ +Platform |-  U-F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2- }
+    def  P-F32.pvec2- [ +Platform |-  P-F32 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "-"; y> name;) }
+
+    ||| Multiplication. There's three cases of interest to consider:
+    ||| - componentwise multiplication between vectors of the same length.
+    ||| - multiplication of a vector and a scalar (and vice versa).
+    ||| - multiplication of a vector and a matrix (and vice versa).
+    ||| Note that dot product and cross product are separate operations.
+    def * (f{.pvec2*}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2* [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2* }
+    def        uvec2* [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2* }
+    def        pvec2* [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "*"; y> name;) }
+    def   Vec2.pvec2* [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2* }
+    def U-Vec2.pvec2* [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2* }
+    def          f32* [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32* }
+    def          f64* [ +Platform |- P-Vec2 y:  F64  -- P-Vec2 ] { @y:p-f32 pf32* }
+    def         uf32* [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32* }
+    def         pf32* [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr(name; "*"; y> name;) }
+    def    F32.pvec2* [ +Platform |-    F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2* }
+    def    F64.pvec2* [ +Platform |-    F64 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2* }
+    def  U-F32.pvec2* [ +Platform |-  U-F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2* }
+    def  P-F32.pvec2* [ +Platform |-  P-F32 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "*"; y> name;) }
+    # TODO: matrices
+
+    ||| Componentwise division. When used on a vector and a scalar, the scalar
+    ||| is applied to each component.
+    def / (f{.pvec2/}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2/ [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2/ }
+    def        uvec2/ [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2/ }
+    def        pvec2/ [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "/"; y> name;) }
+    def   Vec2.pvec2/ [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2/ }
+    def U-Vec2.pvec2/ [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2/ }
+    def          f32/ [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32/ }
+    def          f64/ [ +Platform |- P-Vec2 y:  F64  -- P-Vec2 ] { @y:p-f32 pf32/ }
+    def         uf32/ [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32/ }
+    def         pf32/ [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr(name; "/"; y> name;) }
+    def    F32.pvec2/ [ +Platform |-    F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2/ }
+    def    F64.pvec2/ [ +Platform |-    F64 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2/ }
+    def  U-F32.pvec2/ [ +Platform |-  U-F32 y:P-Vec2 -- P-Vec2 ] { p-f32 pvec2/ }
+    def  P-F32.pvec2/ [ +Platform |-  P-F32 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr(name; "/"; y> name;) }
+
+    ||| Componentwise equality testing. Returns a vector of booleans.
+    def = (f{.pvec2=}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2= [ +Platform |- P-Vec2 y:  Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2= }
+    def        uvec2= [ +Platform |- P-Vec2 y:U-Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2= }
+    def        pvec2= [ +Platform |- P-Vec2 y:P-Vec2 -- P-BVec2 ] { P-BVec2.Expr("equal("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2= [ +Platform |-   Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2= }
+    def U-Vec2.pvec2= [ +Platform |- U-Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2= }
+
+    ||| Componentwise less than. Returns a vector of booleans.
+    def < (f{.pvec2<}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2< [ +Platform |- P-Vec2 y:  Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2< }
+    def        uvec2< [ +Platform |- P-Vec2 y:U-Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2< }
+    def        pvec2< [ +Platform |- P-Vec2 y:P-Vec2 -- P-BVec2 ] { P-BVec2.Expr("lessThan("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2< [ +Platform |-   Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2< }
+    def U-Vec2.pvec2< [ +Platform |- U-Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2< }
+
+    ||| Componentwise less than. Returns a vector of booleans.
+    def <= (f{.pvec2<=}) [ (*x y:P-Vec2 -- *y) *x P-Vec2 -- *y ] { >y f }
+    def         vec2<= [ +Platform |- P-Vec2 y:  Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2<= }
+    def        uvec2<= [ +Platform |- P-Vec2 y:U-Vec2 -- P-BVec2 ] { @y:p-vec2 pvec2<= }
+    def        pvec2<= [ +Platform |- P-Vec2 y:P-Vec2 -- P-BVec2 ] { P-BVec2.Expr("lessThanEqual("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2<= [ +Platform |-   Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2<= }
+    def U-Vec2.pvec2<= [ +Platform |- U-Vec2 y:P-Vec2 -- P-BVec2 ] { p-vec2 pvec2<= }
+
+    ||| Componentwise degree to radians conversion.
+    def radians [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("radians("; name; ")";) }
+
+    ||| Componentwise radians to degrees conversion.
+    def degrees [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("degrees("; name; ")";) }
+
+    ||| Componentwise trigonometric sine.
+    def sin [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("sin("; name; ")";) }
+
+    ||| Componentwise trigonometric cosine.
+    def cos [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("cos("; name; ")";) }
+
+    ||| Componentwise trigonometric tangent.
+    def tan [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("tan("; name; ")";) }
+
+    ||| Componentwise trigonometric arc sine.
+    def asin [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("asin("; name; ")";) }
+
+    ||| Componentwise trigonometric arc cosine.
+    def acos [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("acos("; name; ")";) }
+
+    ||| Componentwise trigonometric arc tangent with two inputs (y,x) to angle.
+    def atan2 (f{.pvec2-atan2}) [ (*a x:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >x f }
+    def         vec2-atan2 [ +Platform |- P-Vec2 x:  Vec2 -- P-Vec2 ] { @x:p-vec2 pvec2-atan2 }
+    def        uvec2-atan2 [ +Platform |- P-Vec2 x:U-Vec2 -- P-Vec2 ] { @x:p-vec2 pvec2-atan2 }
+    def        pvec2-atan2 [ +Platform |- P-Vec2 x:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("atan("; name; ","; x> name; ")";) }
+    def   Vec2.pvec2-atan2 [ +Platform |-   Vec2 x:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-atan2 }
+    def U-Vec2.pvec2-atan2 [ +Platform |- U-Vec2 x:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-atan2 }
+
+    ||| Componentwise trigonometric arc tangent from slope to angle.
+    def atan [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("atan("; name; ")";) }
+
+    ||| Componentwise hyperbolic sine.
+    def sinh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("sinh("; name; ")";) }
+
+    ||| Componentwise hyperbolic cosine.
+    def cosh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("cosh("; name; ")";) }
+
+    ||| Componentwise hyperbolic tangent.
+    def tanh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("tanh("; name; ")";) }
+
+    ||| Componentwise hyperbolic arc sine.
+    def asinh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("asinh("; name; ")";) }
+
+    ||| Componentwise hyperbolic arc cosine.
+    def acosh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("acosh("; name; ")";) }
+
+    ||| Componentwise hyperbolic arc tangent.
+    def atanh [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("atanh("; name; ")";) }
+
+    ||| Componentwise "power of" (x^y).
+    def pow (f{.pvec2-pow}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >y f }
+    def         vec2-pow [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-pow }
+    def        uvec2-pow [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-pow }
+    def        pvec2-pow [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("pow("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-pow [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-pow }
+    def U-Vec2.pvec2-pow [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-pow }
+
+    ||| Componentwise natural exponential, e^x.
+    def exp [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("exp("; name; ")";) }
+
+    ||| Componentwise natural logarithm.
+    def log [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("log("; name; ")";) }
+
+    ||| Componentwise binary exponential, 2^x.
+    def exp2 [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("exp("; name; ")";) }
+
+    ||| Componentwise binary logarithm.
+    def log2 [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("log("; name; ")";) }
+
+    ||| Componentwise square root.
+    def sqrt [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("sqrt("; name; ")";) }
+
+    ||| Componentwise inverse square root.
+    def invsqrt [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("inversesqrt("; name; ")";) }
+
+    ||| Componentwise absolute value.
+    def abs [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("abs("; name; ")";) }
+
+    ||| Componentwise sign function.
+    def sign [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("sign("; name; ")";) }
+
+    ||| Componentwise floor function (round toward negative infinity).
+    def floor [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("floor("; name; ")";) }
+
+    ||| Componentwise round toward zero.
+    def trunc [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("trunc("; name; ")";) }
+
+    ||| Componentwise round to nearest.
+    def round [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("round("; name; ")";) }
+
+    ||| Componentwise round to nearest (prefer even integer if tied).
+    def round-even [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("roundEven("; name; ")";) }
+
+    ||| Componentwise ceiling function (round toward positive infinity).
+    def ceil [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("ceil("; name; ")";) }
+
+    ||| Componentwise fraction function (equivalent to <b>dup floor -</b>).
+    def fract [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("fract("; name; ")";) }
+
+    ||| Componentwise fractional modulo. Can be used with a scalar divisor,
+    ||| which will be applied to every component.
+    def mod (f{.pvec2-mod}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >y f }
+    def         vec2-mod [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-mod }
+    def        uvec2-mod [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-mod }
+    def        pvec2-mod [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("mod("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-mod [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-mod }
+    def U-Vec2.pvec2-mod [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-mod }
+    def          f32-mod [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32-mod }
+    def         uf32-mod [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32-mod }
+    def         pf32-mod [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr("mod("; name; ","; y> name; ")";) }
+
+    ||| Componentwise minimum. Can be used with a scalar limit,
+    ||| which will be applied to every component.
+    def min (f{.pvec2-min}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >y f }
+    def         vec2-min [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-min }
+    def        uvec2-min [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-min }
+    def        pvec2-min [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("min("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-min [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-min }
+    def U-Vec2.pvec2-min [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-min }
+    def          f32-min [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32-min }
+    def         uf32-min [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32-min }
+    def         pf32-min [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr("min("; name; ","; y> name; ")";) }
+
+    ||| Componentwise minimum. Can be used with a scalar limit,
+    ||| which will be applied to every component.
+    def max (f{.pvec2-max}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >y f }
+    def         vec2-max [ +Platform |- P-Vec2 y:  Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-max }
+    def        uvec2-max [ +Platform |- P-Vec2 y:U-Vec2 -- P-Vec2 ] { @y:p-vec2 pvec2-max }
+    def        pvec2-max [ +Platform |- P-Vec2 y:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("max("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-max [ +Platform |-   Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-max }
+    def U-Vec2.pvec2-max [ +Platform |- U-Vec2 y:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-max }
+    def          f32-max [ +Platform |- P-Vec2 y:  F32  -- P-Vec2 ] { @y:p-f32 pf32-max }
+    def         uf32-max [ +Platform |- P-Vec2 y:U-F32  -- P-Vec2 ] { @y:p-f32 pf32-max }
+    def         pf32-max [ +Platform |- P-Vec2 y:P-F32  -- P-Vec2 ] { P-Vec2.Expr("max("; name; ","; y> name; ")";) }
+
+    ||| Return value between two bounds.
+    def clamp (f{.pvec2hi-clamp}) [ (*a hi:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >hi f }
+    def         vec2hi-clamp (f{.pvec2-clamp}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:  Vec2 -- *b v] { >lo @hi:p-vec2 f }
+    def        uvec2hi-clamp (f{.pvec2-clamp}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:U-Vec2 -- *b v] { >lo @hi:p-vec2 f }
+    def        pvec2hi-clamp (f{.pvec2-clamp}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:P-Vec2 -- *b v] { >lo f }
+    def   Vec2.pvec2hi-clamp (f{.pvec2-clamp}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a   Vec2 hi:P-Vec2 -- *b v] { p-vec2 >lo f }
+    def U-Vec2.pvec2hi-clamp (f{.pvec2-clamp}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a U-Vec2 hi:P-Vec2 -- *b v] { p-vec2 >lo f }
+    def           vec2-clamp [ +Platform |- P-Vec2 lo:  Vec2 hi:  Vec2 -- P-Vec2 ] { @lo:p-vec2 @hi:p-vec2 pvec2-clamp }
+    def          uvec2-clamp [ +Platform |- P-Vec2 lo:U-Vec2 hi:U-Vec2 -- P-Vec2 ] { @lo:p-vec2 @hi:p-vec2 pvec2-clamp }
+    def          pvec2-clamp [ +Platform |- P-Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("clamp("; name; ","; lo> name; ","; hi> name; ")";) }
+    def     Vec2.pvec2-clamp [ +Platform |-   Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-clamp }
+    def   U-Vec2.pvec2-clamp [ +Platform |- U-Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-clamp }
+    def            f32-clamp [ +Platform |- P-Vec2 lo:   F32 hi:   F32 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def            f64-clamp [ +Platform |- P-Vec2 lo:   F64 hi:   F64 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def           uf32-clamp [ +Platform |- P-Vec2 lo: U-F32 hi: U-F32 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def           pf32-clamp [ +Platform |- P-Vec2 lo: P-F32 hi: P-F32 -- P-Vec2 ] { P-Vec2.Expr("clamp("; name; ","; lo> name; ","; hi> name; ")";) }
+
+    ||| Returns a lniear blend of two vectors. If the blend factor is a vector, it
+    ||| applies componentwise. If it's a scalar, it applies to all components.
+    def mix (f{.pvec2-mix}) [ (*a a:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >a f }
+    def         vec2-mix (f{.pvec2-pvec2-mix}) [ (*a y:P-Vec2 a:P-Vec2 -- *b v) *a P-Vec2 a:  Vec2 -- *b v ] { >y @a:p-vec2 f }
+    def        uvec2-mix (f{.pvec2-pvec2-mix}) [ (*a y:P-Vec2 a:P-Vec2 -- *b v) *a P-Vec2 a:U-Vec2 -- *b v ] { >y @a:p-vec2 f }
+    def        pvec2-mix (f{.pvec2-pvec2-mix}) [ (*a y:P-Vec2 a:P-Vec2 -- *b v) *a P-Vec2 a:P-Vec2 -- *b v ] { >y f }
+    def   Vec2.pvec2-mix (f{.pvec2-pvec2-mix}) [ (*a y:P-Vec2 a:P-Vec2 -- *b v) *a   Vec2 a:P-Vec2 -- *b v ] { p-vec2 >y f }
+    def U-Vec2.pvec2-mix (f{.pvec2-pvec2-mix}) [ (*a y:P-Vec2 a:P-Vec2 -- *b v) *a U-Vec2 a:P-Vec2 -- *b v ] { p-vec2 >y f }
+    def          vec2-vec2-mix [ +Platform |- P-Vec2 y:  Vec2 a:  Vec2 -- P-Vec2 ] { @y:p-vec2 @a:p-vec2 pvec2-pvec2-mix }
+    def        uvec2-uvec2-mix [ +Platform |- P-Vec2 y:U-Vec2 a:U-Vec2 -- P-Vec2 ] { @y:p-vec2 @a:p-vec2 pvec2-pvec2-mix }
+    def        pvec2-pvec2-mix [ +Platform |- P-Vec2 y:P-Vec2 a:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("mix("; name; ","; y> name; ","; a> name; ")";) }
+    def   Vec2.pvec2-pvec2-mix [ +Platform |-   Vec2 y:P-Vec2 a:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-pvec2-mix }
+    def U-Vec2.pvec2-pvec2-mix [ +Platform |-   Vec2 y:P-Vec2 a:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-pvec2-mix }
+    def         f32-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a P-Vec2 a:  F32 -- *b v ] { >y @a:p-f32 f }
+    def         f64-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a P-Vec2 a:  F64 -- *b v ] { >y @a:p-f32 f }
+    def        uf32-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a P-Vec2 a:U-F32 -- *b v ] { >y @a:p-f32 f }
+    def        pf32-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a P-Vec2 a:P-F32 -- *b v ] { >y f }
+    def   Vec2.pf32-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a   Vec2 a:P-F32 -- *b v ] { p-vec2 >y f }
+    def U-Vec2.pf32-mix (f{.pvec2-pf32-mix}) [ (*a y:P-Vec2 a:P-F32 -- *b v) *a U-Vec2 a:P-F32 -- *b v ] { p-vec2 >y f }
+    def          vec2-f32-mix [ +Platform |- P-Vec2 y:  Vec2 a:  F32 -- P-Vec2 ] { @y:p-vec2 @a:p-f32 pvec2-pf32-mix }
+    def        uvec2-uf32-mix [ +Platform |- P-Vec2 y:U-Vec2 a:U-F32 -- P-Vec2 ] { @y:p-vec2 @a:p-f32 pvec2-pf32-mix }
+    def        pvec2-pf32-mix [ +Platform |- P-Vec2 y:P-Vec2 a:P-F32 -- P-Vec2 ] { P-Vec2.Expr("mix("; name; ","; y> name; ","; a> name; ")";) }
+    def   Vec2.pvec2-pf32-mix [ +Platform |-   Vec2 y:P-Vec2 a:P-F32 -- P-Vec2 ] { p-vec2 pvec2-pf32-mix }
+    def U-Vec2.pvec2-pf32-mix [ +Platform |-   Vec2 y:P-Vec2 a:P-F32 -- P-Vec2 ] { p-vec2 pvec2-pf32-mix }
+
+    ||| Componentwise step function. The edge parameter can be a scalar.
+    def step (f{.pvec2-step}) [ (*a edge:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >edge f }
+    def         vec2-step [ +Platform |- P-Vec2 edge:  Vec2 -- P-Vec2 ] { @edge:p-vec2 pvec2-step }
+    def        uvec2-step [ +Platform |- P-Vec2 edge:U-Vec2 -- P-Vec2 ] { @edge:p-vec2 pvec2-step }
+    def        pvec2-step [ +Platform |- P-Vec2 edge:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("step("; edge> name; ","; name; ")";) }
+    def   Vec2.pvec2-step [ +Platform |-   Vec2 edge:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-step }
+    def U-Vec2.pvec2-step [ +Platform |- U-Vec2 edge:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-step }
+    def          f32-step [ +Platform |- P-Vec2 edge:  F32  -- P-Vec2 ] { @edge:p-f32 pf32-step }
+    def          f64-step [ +Platform |- P-Vec2 edge:  F64  -- P-Vec2 ] { @edge:p-f32 pf32-step }
+    def         uf32-step [ +Platform |- P-Vec2 edge:U-F32  -- P-Vec2 ] { @edge:p-f32 pf32-step }
+    def         pf32-step [ +Platform |- P-Vec2 edge:P-F32  -- P-Vec2 ] { P-Vec2.Expr("step("; edge> name; ","; name; ")";) }
+    def    Vec2.pf32-step [ +Platform |-   Vec2 edge:P-F32  -- P-Vec2 ] { p-vec2 pf32-step }
+    def  U-Vec2.pf32-step [ +Platform |- U-Vec2 edge:P-F32  -- P-Vec2 ] { p-vec2 pf32-step }
+
+    ||| Componentwise smoothstep function. The bounds can be scalar.
+    def smoothstep (f{.pvec2-step}) [ (*a hi:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >hi f }
+    def         vec2hi-smoothstep (f{.pvec2-smoothstep}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:  Vec2 -- *b v] { >lo @hi:p-vec2 f }
+    def        uvec2hi-smoothstep (f{.pvec2-smoothstep}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:U-Vec2 -- *b v] { >lo @hi:p-vec2 f }
+    def        pvec2hi-smoothstep (f{.pvec2-smoothstep}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a P-Vec2 hi:P-Vec2 -- *b v] { >lo f }
+    def   Vec2.pvec2hi-smoothstep (f{.pvec2-smoothstep}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a   Vec2 hi:P-Vec2 -- *b v] { p-vec2 >lo f }
+    def U-Vec2.pvec2hi-smoothstep (f{.pvec2-smoothstep}) [ (*a lo:P-Vec2 hi:P-Vec2 -- *b v) *a U-Vec2 hi:P-Vec2 -- *b v] { p-vec2 >lo f }
+    def           vec2-smoothstep [ +Platform |- P-Vec2 lo:  Vec2 hi:  Vec2 -- P-Vec2 ] { @lo:p-vec2 @hi:p-vec2 pvec2-clamp }
+    def          uvec2-smoothstep [ +Platform |- P-Vec2 lo:U-Vec2 hi:U-Vec2 -- P-Vec2 ] { @lo:p-vec2 @hi:p-vec2 pvec2-clamp }
+    def          pvec2-smoothstep [ +Platform |- P-Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("smoothstep("; lo> name; ","; hi> name; ","; name; ")";) }
+    def     Vec2.pvec2-smoothstep [ +Platform |-   Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-clamp }
+    def   U-Vec2.pvec2-smoothstep [ +Platform |- U-Vec2 lo:P-Vec2 hi:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2-clamp }
+    def            f32-smoothstep [ +Platform |- P-Vec2 lo:   F32 hi:   F32 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def            f64-smoothstep [ +Platform |- P-Vec2 lo:   F64 hi:   F64 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def           uf32-smoothstep [ +Platform |- P-Vec2 lo: U-F32 hi: U-F32 -- P-Vec2 ] { @lo:p-f32 @hi:p-f32 pf32-clamp }
+    def           pf32-smoothstep [ +Platform |- P-Vec2 lo: P-F32 hi: P-F32 -- P-Vec2 ] { P-Vec2.Expr("smoothstep("; lo> name; ","; hi> name; ","; name; ")";) }
+
+    ||| Componentwise is-nan.
+    def is-nan [ +Platform |- P-Vec2 -- P-BVec2 ] { P-BVec2.Expr("isnan("; name; ")";) }
+
+    ||| Componentwise is-inf.
+    def is-inf [ +Platform |- P-Vec2 -- P-BVec2 ] { P-BVec2.Expr("isinf("; name; ")";) }
+
+    ||| Return the bit representation of the float as an I32 value, componentwise.
+    def i32-bits [ +Platform |- P-Vec2 -- P-IVec2 ] { P-IVec2.Expr("floatBitsToInt("; name; ")";) }
+
+    ||| Return the bit representation of the float as a U32 value.
+    def u32-bits [ +Platform |- P-Vec2 -- P-UVec2 ] { P-UVec2.Expr("floatBitsToUint("; name; ")";) }
+
+    ||| Get length of vector.
+    def length [ +Platform |- P-Vec2 -- P-F32 ] { P-F32.Expr("length("; name; ")";) }
+
+    ||| Get distance between two points as vectors.
+    def distance (f{.pvec2-distance}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ]  { >y f }
+    def         vec2-distance [ +Platform |- P-Vec2 y:  Vec2 -- P-F32 ] { @y:p-vec2 pvec2-distance }
+    def        uvec2-distance [ +Platform |- P-Vec2 y:U-Vec2 -- P-F32 ] { @y:p-vec2 pvec2-distance }
+    def        pvec2-distance [ +Platform |- P-Vec2 y:P-Vec2 -- P-F32 ] { P-F32.Expr("distance("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-distance [ +Platform |-   Vec2 y:P-Vec2 -- P-F32 ] { p-vec2 pvec2-distance }
+    def U-Vec2.pvec2-distance [ +Platform |- U-Vec2 y:P-Vec2 -- P-F32 ] { p-vec2 pvec2-distance }
+
+    ||| Get the dot product between two vectors with the same number of components.
+    def dot (f{.pvec2-dot}) [ (*a y:P-Vec2 -- *b v) *a P-Vec2 -- *b v ]  { >y f }
+    def         vec2-dot [ +Platform |- P-Vec2 y:  Vec2 -- P-F32 ] { @y:p-vec2 pvec2-dot }
+    def        uvec2-dot [ +Platform |- P-Vec2 y:U-Vec2 -- P-F32 ] { @y:p-vec2 pvec2-dot }
+    def        pvec2-dot [ +Platform |- P-Vec2 y:P-Vec2 -- P-F32 ] { P-F32.Expr("dot("; name; ","; y> name; ")";) }
+    def   Vec2.pvec2-dot [ +Platform |-   Vec2 y:P-Vec2 -- P-F32 ] { p-vec2 pvec2-dot }
+    def U-Vec2.pvec2-dot [ +Platform |- U-Vec2 y:P-Vec2 -- P-F32 ] { p-vec2 pvec2-dot }
+
+    ||| Normalize vector, i.e. return a vector with the same direction but with length 1.
+    def normalize [ +Platform |- P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("normalize("; name; ")";) }
+
+    ||| Negate third vector if the top two vectors have a non-negative dot product.
+    def face-forward (f{.pvec2-faceforward}) [ (*a nref:P-Vec2 -- *b v) *a P-Vec2 -- *b v ] { >nref f }
+    def         vec2-face-forward (f{.pvec2i-faceforward}) [ (*a i:P-Vec2 nref:P-Vec2 -- *b v) *a P-Vec2 nref:  Vec2 -- *b v ] { >i @nref:p-vec2 f }
+    def        uvec2-face-forward (f{.pvec2i-faceforward}) [ (*a i:P-Vec2 nref:P-Vec2 -- *b v) *a P-Vec2 nref:U-Vec2 -- *b v ] { >i @nref:p-vec2 f }
+    def        pvec2-face-forward (f{.pvec2i-faceforward}) [ (*a i:P-Vec2 nref:P-Vec2 -- *b v) *a P-Vec2 nref:P-Vec2 -- *b v ] { >i f }
+    def   Vec2.pvec2-face-forward (f{.pvec2i-faceforward}) [ (*a i:P-Vec2 nref:P-Vec2 -- *b v) *a   Vec2 nref:P-Vec2 -- *b v ] { p-vec2 >i f }
+    def U-Vec2.pvec2-face-forward (f{.pvec2i-faceforward}) [ (*a i:P-Vec2 nref:P-Vec2 -- *b v) *a U-Vec2 nref:P-Vec2 -- *b v ] { p-vec2 >i f }
+    def         vec2i-face-forward [ +Platform |- P-Vec2 i:  Vec2 nref:  Vec2 -- P-Vec2 ] { @i:p-vec2 @nref:p-vec2 pvec2i-face-forward }
+    def        uvec2i-face-forward [ +Platform |- P-Vec2 i:U-Vec2 nref:U-Vec2 -- P-Vec2 ] { @i:p-vec2 @nref:p-vec2 pvec2i-face-forward }
+    def        pvec2i-face-forward [ +Platform |- P-Vec2 i:P-Vec2 nref:P-Vec2 -- P-Vec2 ] { P-Vec2.Expr("faceforward("; name; ","; i> name; ","; nref> name; ")";) }
+    def   Vec2.pvec2i-face-forward [ +Platform |-   Vec2 i:P-Vec2 nref:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2i-face-forward }
+    def U-Vec2.pvec2i-face-forward [ +Platform |- U-Vec2 i:P-Vec2 nref:P-Vec2 -- P-Vec2 ] { p-vec2 pvec2i-face-forward }
 }
 
 struct P-Vec3 {
@@ -859,6 +1753,30 @@ struct P-Vec3 {
     def Vec3.p-vec4_w [ +Platform |- Vec3 w:P-F32 -- P-Vec4 ] { /vec3 p-vec4_w }
     def UVec3.p-vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g P-Vec4) *x U-Vec3 -- *g P-Vec4 ] { p-vec3 >yzw f }
     def UVec3.p-vec4_w [ +Platform |- U-Vec3 w:P-F32 -- P-Vec4 ] { p-vec3 p-vec4_w }
+
+    ||| Projection / Swizzle
+    def x   [ +Platform |- P-Vec3 -- P-F32  ] { P-F32.Expr(name; ".x";) }
+    def y   [ +Platform |- P-Vec3 -- P-F32  ] { P-F32.Expr(name; ".y";) }
+    def z   [ +Platform |- P-Vec3 -- P-F32  ] { P-F32.Expr(name; ".z";) }
+    def xy  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".xy";) }
+    def xz  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".xz";) }
+    def yx  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".yx";) }
+    def yz  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".yz";) }
+    def zx  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".zx";) }
+    def zy  [ +Platform |- P-Vec3 -- P-Vec2 ] { P-Vec2.Expr(name; ".zy";) }
+    def xzy [ +Platform |- P-Vec3 -- P-Vec3 ] { P-Vec3.Expr(name; ".xzy";) }
+    def yxz [ +Platform |- P-Vec3 -- P-Vec3 ] { P-Vec3.Expr(name; ".yxz";) }
+    def yzx [ +Platform |- P-Vec3 -- P-Vec3 ] { P-Vec3.Expr(name; ".yzz";) }
+    def zxy [ +Platform |- P-Vec3 -- P-Vec3 ] { P-Vec3.Expr(name; ".zxy";) }
+    def zyx [ +Platform |- P-Vec3 -- P-Vec3 ] { P-Vec3.Expr(name; ".zyx";) }
+
+    ||| Multiple Dispatch Operators
+    def + (f{.pv3+}) [ (*x pv3:P-Vec3 -- *y) *x P-Vec3 -- *y ] { >pv3 f }
+    def - (f{.pv3-}) [ (*x pv3:P-Vec3 -- *y) *x P-Vec3 -- *y ] { >pv3 f }
+    def * (f{.pv3*}) [ (*x pv3:P-Vec3 -- *y) *x P-Vec3 -- *y ] { >pv3 f }
+    def / (f{.pv3/}) [ (*x pv3:P-Vec3 -- *y) *x P-Vec3 -- *y ] { >pv3 f }
+    def = (f{.pv3=}) [ (*x pv3:P-Vec3 -- *y) *x P-Vec3 -- *y ] { >pv3 f }
+
 }
 
 struct P-Vec4 {
@@ -877,17 +1795,136 @@ struct P-Vec4 {
 
     ||| Specialize U-Vec4 to P-Vec4.
     def U-Vec4.p-vec4 [ U-Vec4 -- P-Vec4 ] { U-Vec4 -> >PixelValue P-Vec4 }
+
+    ||| Projection / Swizzle
+    def x    [ +Platform |- P-Vec4 -- P-F32  ] { P-F32.Expr(name; ".x";) }
+    def y    [ +Platform |- P-Vec4 -- P-F32  ] { P-F32.Expr(name; ".y";) }
+    def z    [ +Platform |- P-Vec4 -- P-F32  ] { P-F32.Expr(name; ".z";) }
+    def xy   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".xy";) }
+    def xz   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".xz";) }
+    def yx   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".yx";) }
+    def yz   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".yz";) }
+    def zx   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".zx";) }
+    def zy   [ +Platform |- P-Vec4 -- P-Vec2 ] { P-Vec2.Expr(name; ".zy";) }
+    def xzy  [ +Platform |- P-Vec4 -- P-Vec3 ] { P-Vec3.Expr(name; ".xzy";) }
+    def yxz  [ +Platform |- P-Vec4 -- P-Vec3 ] { P-Vec3.Expr(name; ".yxz";) }
+    def yzx  [ +Platform |- P-Vec4 -- P-Vec3 ] { P-Vec3.Expr(name; ".yzz";) }
+    def zxy  [ +Platform |- P-Vec4 -- P-Vec3 ] { P-Vec3.Expr(name; ".zxy";) }
+    def zyx  [ +Platform |- P-Vec4 -- P-Vec3 ] { P-Vec3.Expr(name; ".zyx";) }
+    def xyzw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xyzw";) }
+    def xywz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xywz";) }
+    def xzyw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xzyw";) }
+    def xzwy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xzwy";) }
+    def xwyz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xwyz";) }
+    def xwzy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".xwzy";) }
+    def yxzw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".yxzw";) }
+    def yxwz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".yxwz";) }
+    def yzxw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".yzxw";) }
+    def yzwx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".yzwx";) }
+    def ywxz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".ywxz";) }
+    def ywzx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".ywzx";) }
+    def zxyw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zxyw";) }
+    def zxwy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zxwy";) }
+    def zyxw [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zyxw";) }
+    def zywx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zywx";) }
+    def zwxy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zwxy";) }
+    def zwyx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".zwyx";) }
+    def wxyz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wxyz";) }
+    def wxzy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wxzy";) }
+    def wyxz [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wyxz";) }
+    def wyzx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wyzx";) }
+    def wzxy [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wzxy";) }
+    def wzyx [ +Platform |- P-Vec4 -- P-Vec4 ] { P-Vec4.Expr(name; ".wzyx";) }
+
+    ||| Multiple Dispatch Operators
+    def + (f{.pv4+}) [ (*x pv4:P-Vec4 -- *y) *x P-Vec4 -- *y ] { >pv4 f }
+    def - (f{.pv4-}) [ (*x pv4:P-Vec4 -- *y) *x P-Vec4 -- *y ] { >pv4 f }
+    def * (f{.pv4*}) [ (*x pv4:P-Vec4 -- *y) *x P-Vec4 -- *y ] { >pv4 f }
+    def / (f{.pv4/}) [ (*x pv4:P-Vec4 -- *y) *x P-Vec4 -- *y ] { >pv4 f }
+    def = (f{.pv4=}) [ (*x pv4:P-Vec4 -- *y) *x P-Vec4 -- *y ] { >pv4 f }
 }
 
-struct P-I32   { PixelValue(I32)   }
-struct P-IVec2 { PixelValue(IVec2) }
-struct P-IVec3 { PixelValue(IVec3) }
-struct P-IVec4 { PixelValue(IVec4) }
-struct P-U32   { PixelValue(U32)   }
-struct P-UVec2 { PixelValue(UVec2) }
-struct P-UVec3 { PixelValue(UVec3) }
-struct P-UVec4 { PixelValue(UVec4) }
-struct P-Bool  { PixelValue(Bool)  }
-struct P-BVec2 { PixelValue(BVec2) }
-struct P-BVec3 { PixelValue(BVec3) }
-struct P-BVec4 { PixelValue(BVec4) }
+struct P-I32 {
+    PixelValue(I32)
+    --
+    def Lit(f)  { ShaderType.I32 PixelValue.Lit(f)  P-I32 }
+    def Expr(f) { ShaderType.I32 PixelValue.Expr(f) P-I32 }
+    def name; { P-I32 -> name; }
+}
+struct P-IVec2 {
+    PixelValue(IVec2)
+    --
+    def Lit(f)  { ShaderType.IVec2 PixelValue.Lit(f)  P-IVec2 }
+    def Expr(f) { ShaderType.IVec2 PixelValue.Expr(f) P-IVec2 }
+    def name; { P-IVec2 -> name; }
+}
+struct P-IVec3 {
+    PixelValue(IVec3)
+    --
+    def Lit(f)  { ShaderType.IVec3 PixelValue.Lit(f)  P-IVec3 }
+    def Expr(f) { ShaderType.IVec3 PixelValue.Expr(f) P-IVec3 }
+    def name; { P-IVec3 -> name; }
+}
+struct P-IVec4 {
+    PixelValue(IVec4)
+    --
+    def Lit(f)  { ShaderType.IVec4 PixelValue.Lit(f)  P-IVec4 }
+    def Expr(f) { ShaderType.IVec4 PixelValue.Expr(f) P-IVec4 }
+    def name; { P-IVec4 -> name; }
+}
+struct P-U32   {
+    PixelValue(U32)
+    --
+    def Lit(f)  { ShaderType.U32 PixelValue.Lit(f)  P-U32 }
+    def Expr(f) { ShaderType.U32 PixelValue.Expr(f) P-U32 }
+    def name; { P-U32 -> name; }
+}
+struct P-UVec2 {
+    PixelValue(UVec2)
+    --
+    def Lit(f)  { ShaderType.UVec2 PixelValue.Lit(f)  P-UVec2 }
+    def Expr(f) { ShaderType.UVec2 PixelValue.Expr(f) P-UVec2 }
+    def name; { P-UVec2 -> name; }
+}
+struct P-UVec3 {
+    PixelValue(UVec3)
+    --
+    def Lit(f)  { ShaderType.UVec3 PixelValue.Lit(f)  P-UVec3 }
+    def Expr(f) { ShaderType.UVec3 PixelValue.Expr(f) P-UVec3 }
+    def name; { P-UVec3 -> name; }
+}
+struct P-UVec4 {
+    PixelValue(UVec4)
+    --
+    def Lit(f)  { ShaderType.UVec4 PixelValue.Lit(f)  P-UVec4 }
+    def Expr(f) { ShaderType.UVec4 PixelValue.Expr(f) P-UVec4 }
+    def name; { P-UVec4 -> name; }
+}
+struct P-Bool  {
+    PixelValue(Bool)
+    --
+    def Lit(f)  { ShaderType.Bool PixelValue.Lit(f)  P-Bool }
+    def Expr(f) { ShaderType.Bool PixelValue.Expr(f) P-Bool }
+    def name; { P-Bool -> name; }
+}
+struct P-BVec2 {
+    PixelValue(BVec2)
+    --
+    def Lit(f)  { ShaderType.BVec2 PixelValue.Lit(f)  P-BVec2 }
+    def Expr(f) { ShaderType.BVec2 PixelValue.Expr(f) P-BVec2 }
+    def name; { P-BVec2 -> name; }
+}
+struct P-BVec3 {
+    PixelValue(BVec3)
+    --
+    def Lit(f)  { ShaderType.BVec3 PixelValue.Lit(f)  P-BVec3 }
+    def Expr(f) { ShaderType.BVec3 PixelValue.Expr(f) P-BVec3 }
+    def name; { P-BVec3 -> name; }
+}
+struct P-BVec4 {
+    PixelValue(BVec4)
+    --
+    def Lit(f)  { ShaderType.BVec4 PixelValue.Lit(f)  P-BVec4 }
+    def Expr(f) { ShaderType.BVec4 PixelValue.Expr(f) P-BVec4 }
+    def name; { P-BVec4 -> name; }
+}

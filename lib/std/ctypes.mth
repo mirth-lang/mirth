@@ -181,23 +181,23 @@ inline patch CInt {
     def rat<= [ CInt rat:Rat -- Bool ] { >Rat rat<= }
     def rat-compare [ CInt rat:Rat -- Comparison ] { >Rat rat-compare }
 
-    def f32+  [ CInt f32:F32 -- F32  ] { >F32 f32+  }
-    def f32-  [ CInt f32:F32 -- F32  ] { >F32 f32-  }
-    def f32*  [ CInt f32:F32 -- F32  ] { >F32 f32*  }
-    def f32/  [ CInt f32:F32 -- F32  ] { >F32 f32/  }
-    def f32=  [ CInt f32:F32 -- Bool ] { >F32 f32=  }
-    def f32<  [ CInt f32:F32 -- Bool ] { >F32 f32<  }
-    def f32<= [ CInt f32:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ CInt f32:F32 -- PartialComparison ] { >F32 f32-compare }
+    def f32+  [ CInt y:F32 -- F32  ] { >F32 f32+  }
+    def f32-  [ CInt y:F32 -- F32  ] { >F32 f32-  }
+    def f32*  [ CInt y:F32 -- F32  ] { >F32 f32*  }
+    def f32/  [ CInt y:F32 -- F32  ] { >F32 f32/  }
+    def f32=  [ CInt y:F32 -- Bool ] { >F32 f32=  }
+    def f32<  [ CInt y:F32 -- Bool ] { >F32 f32<  }
+    def f32<= [ CInt y:F32 -- Bool ] { >F32 f32<= }
+    def f32-compare [ CInt y:F32 -- PartialComparison ] { >F32 f32-compare }
 
-    def f64+  [ CInt f64:F64 -- F64  ] { >F64 f64+  }
-    def f64-  [ CInt f64:F64 -- F64  ] { >F64 f64-  }
-    def f64*  [ CInt f64:F64 -- F64  ] { >F64 f64*  }
-    def f64/  [ CInt f64:F64 -- F64  ] { >F64 f64/  }
-    def f64=  [ CInt f64:F64 -- Bool ] { >F64 f64=  }
-    def f64<  [ CInt f64:F64 -- Bool ] { >F64 f64<  }
-    def f64<= [ CInt f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ CInt f64:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64+  [ CInt y:F64 -- F64  ] { >F64 f64+  }
+    def f64-  [ CInt y:F64 -- F64  ] { >F64 f64-  }
+    def f64*  [ CInt y:F64 -- F64  ] { >F64 f64*  }
+    def f64/  [ CInt y:F64 -- F64  ] { >F64 f64/  }
+    def f64=  [ CInt y:F64 -- Bool ] { >F64 f64=  }
+    def f64<  [ CInt y:F64 -- Bool ] { >F64 f64<  }
+    def f64<= [ CInt y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ CInt y:F64 -- PartialComparison ] { >F64 f64-compare }
 
     def repr; [ CInt +Str -- +Str ] { CInt -> repr; " CInt"; }
     def int;  [ CInt +Str -- +Str ] { >Int int; }
@@ -260,23 +260,23 @@ inline patch CUInt {
     def rat<= [ CUInt rat:Rat -- Bool ] { >Rat rat<= }
     def rat-compare [ CInt rat:Rat -- Comparison ] { >Rat rat-compare }
 
-    def f32+  [ CUInt f32:F32 -- F32  ] { >F32 f32+  }
-    def f32-  [ CUInt f32:F32 -- F32  ] { >F32 f32-  }
-    def f32*  [ CUInt f32:F32 -- F32  ] { >F32 f32*  }
-    def f32/  [ CUInt f32:F32 -- F32  ] { >F32 f32/  }
-    def f32=  [ CUInt f32:F32 -- Bool ] { >F32 f32=  }
-    def f32<  [ CUInt f32:F32 -- Bool ] { >F32 f32<  }
-    def f32<= [ CUInt f32:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ CUInt f32:F32 -- PartialComparison ] { >F32 f32-compare }
+    def f32+  [ CUInt y:F32 -- F32  ] { >F32 f32+  }
+    def f32-  [ CUInt y:F32 -- F32  ] { >F32 f32-  }
+    def f32*  [ CUInt y:F32 -- F32  ] { >F32 f32*  }
+    def f32/  [ CUInt y:F32 -- F32  ] { >F32 f32/  }
+    def f32=  [ CUInt y:F32 -- Bool ] { >F32 f32=  }
+    def f32<  [ CUInt y:F32 -- Bool ] { >F32 f32<  }
+    def f32<= [ CUInt y:F32 -- Bool ] { >F32 f32<= }
+    def f32-compare [ CUInt y:F32 -- PartialComparison ] { >F32 f32-compare }
 
-    def f64+  [ CUInt f64:F64 -- F64  ] { >F64 f64+  }
-    def f64-  [ CUInt f64:F64 -- F64  ] { >F64 f64-  }
-    def f64*  [ CUInt f64:F64 -- F64  ] { >F64 f64*  }
-    def f64/  [ CUInt f64:F64 -- F64  ] { >F64 f64/  }
-    def f64=  [ CUInt f64:F64 -- Bool ] { >F64 f64=  }
-    def f64<  [ CUInt f64:F64 -- Bool ] { >F64 f64<  }
-    def f64<= [ CUInt f64:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ CUInt f64:F64 -- PartialComparison ] { >F64 f64-compare }
+    def f64+  [ CUInt y:F64 -- F64  ] { >F64 f64+  }
+    def f64-  [ CUInt y:F64 -- F64  ] { >F64 f64-  }
+    def f64*  [ CUInt y:F64 -- F64  ] { >F64 f64*  }
+    def f64/  [ CUInt y:F64 -- F64  ] { >F64 f64/  }
+    def f64=  [ CUInt y:F64 -- Bool ] { >F64 f64=  }
+    def f64<  [ CUInt y:F64 -- Bool ] { >F64 f64<  }
+    def f64<= [ CUInt y:F64 -- Bool ] { >F64 f64<= }
+    def f64-compare [ CUInt y:F64 -- PartialComparison ] { >F64 f64-compare }
 
     def repr; [ CUInt +Str -- +Str ] { CUInt -> repr; " CUInt"; }
     def int;  [ CUInt +Str -- +Str ] { >Nat int; }
