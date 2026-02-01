@@ -1,18 +1,19 @@
 module examples.app-square
 
-import app.platform
+import app.window
 import app.graphics
+import app.shader
 
 def main {
 	500 >width
 	500 >height
 	"examples/app-square.mth" >title
-	+Platform.Init
+	create-window!
 
-	vertex-sig
-	vec3 \vposition
-	u8x3-unorm \vcolor
-	\vsig
+	vertex-sig (
+		vec3; >vposition
+		u8x3-unorm; >vcolor
+	) \vsig
 
 	@vsig mesh (
 		vertex( -0.5  0.5 0.0 vec3; 255 255 0   u8x3; ) \a
@@ -27,17 +28,16 @@ def main {
 	)
 
 	@vsig shader (
-		@vposition 1.0 vec4 >position
-		@vcolor flat 1.0 vec4 >color
+		@vposition in 1.0 vec4 position;
+		@vcolor in smooth 1.0 vec4 color;
 	)
 
-	platform-loop (
-		on-key-event( @key escape? then:send-quit! )
-		0.1 0.2 0.4 rgb clear!
-		draw-mesh!
+	window-loop (
+		on-key-event( @key escape? then:quit! )
+		present (
+			0.1 0.2 0.4 rgb clear!
+			use-shader!
+			draw-mesh!
+		)
 	)
-
-	delete-mesh!
-	delete-shader!
-	quit!
 }

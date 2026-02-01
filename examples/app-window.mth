@@ -2,19 +2,20 @@ module examples.app-window
 
 import std.prelude
 import std.world
-import app.platform
+import app.window
+import app.color
 
 def main {
 	500 >width
 	500 >height
 	"examples/app-window.mth" >title
-	+Platform.Init
+	create-window!
 
-	platform-loop (
+	window-loop (
 		on-key-event( @key escape? then:send-quit! )
-		0.3 0.1 0.9 rgb clear!
+		present(
+			Color.Azul clear!
+		)
 	)
-
-	quit!
 }
 

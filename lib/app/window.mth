@@ -1,0 +1,331 @@
+module app.window
+
+import std.prelude
+import std.world
+import std.posix
+import std.buffer
+import std.maybe
+import std.ctypes
+
+import app.glfw
+import app.opengl
+import app.graphics
+import app.shader
+import app.color
+
+struct +Window {
+    +GLFW +GL GLFWwindow
+    +eventbuf:+Buffer
+    window-time:F64
+    glfw-time:Maybe(F64)
+    --
+
+    def Init [ +World |- width:Int height:Int title:Str -- +Window ] {
+        glfwInit
+
+        GLFW_CONTEXT_VERSION_MAJOR >hint 3 >CInt >value glfwWindowHint
+        GLFW_CONTEXT_VERSION_MINOR >hint 3 >CInt >value glfwWindowHint
+        GLFW_OPENGL_PROFILE >hint GLFW_OPENGL_CORE_PROFILE >value glfwWindowHint
+
+        0x2000 Size +Buffer.New >+eventbuf
+
+        @width:>CInt
+        @height:>CInt
+        GLFWmonitor.Null >monitor
+        GLFWwindow.Null >share
+        title> with-cstr( >title
+            glfwCreateWindow
+        )
+        !window(
+            glfwMakeContextCurrent
+            @+eventbuf:base glfwSetWindowUserPointer
+            @+eventbuf:base >CPtr unsafe:eventbuf_reset
+            unsafe:prepare_glfw_callbacks
+        )
+
+        0.0 >window-time
+        None >glfw-time
+        +Window
+    }
+    def +World.create-window! { +Window.Init }
+    def destroy-window! [ +World |- +Window -- ] {
+        +Window -> >window glfwDestroyWindow glfwTerminate
+        ldrop
+    }
+
+    def quit! [ *x +World +Window -- *y ] {
+        destroy-window!
+        0 posix-exit!
+    }
+
+    def +gpu(f) [ (+GPU |- *a -- *b) +Window |- *a -- *b ] {
+        +Window -> +GPU f /+GPU +Window
+    }
+
+    def unsafe-glfw(f) [ ( +Unsafe +GLFW +GL window:GLFWwindow |- *x -- *y ) +Window |- *x -- *y ] {
+        +Window -> !window:unsafe(f) +Window
+    }
+
+    def window-position [ +Window |- -- x:Int y:Int ] {
+        unsafe-glfw (
+            0 >CInt as-ref( >xpos
+                0 >CInt as-ref( >ypos
+                    glfwGetWindowPos
+                ) >Int >y
+            ) >Int >x
+        )
+    }
+
+    def window-position! [ +Window |- x:Int y:Int -- ] {
+        unsafe-glfw (
+            x> >CInt >xpos
+            y> >CInt >ypos
+            glfwSetWindowPos
+        )
+    }
+
+    def window-size [ +Window |- width:Int height:Int ] {
+        unsafe-glfw (
+            0 >CInt as-ref( >width
+                0 >CInt as-ref( >height
+                    glfwGetWindowSize
+                ) >Int >height
+            ) >Int >width
+        )
+    }
+
+    def window-size! [ +Window |- width:Int height:Int -- ] {
+        unsafe-glfw (
+            @width:>CInt
+            @height:>CInt
+            glfwSetWindowSize
+        )
+    }
+
+    def window-title [ +Window |- Str ] {
+        unsafe-glfw (
+            glfwGetWindowTitle
+            Str.CloneCStr
+        )
+    }
+
+    def window-title! [ +Window |- Str -- ] {
+        unsafe-glfw (
+            with-cstr:glfwSetWindowTitle
+        )
+    }
+
+    def framebuffer-size [ +Window |- width:Int height:Int ] {
+        unsafe-glfw (
+            0 >CInt as-ref( >width
+                0 >CInt as-ref( >height
+                    glfwGetFramebufferSize
+                ) >Int >height
+            ) >Int >width
+        )
+    }
+
+    def window-content-scale [ +Window |- xscale:F32 yscale:F32 ] {
+        unsafe-glfw (
+            0.0 >F32 as-ref( >xscale
+                0.0 >F32 as-ref ( >yscale
+                    glfwGetWindowContentScale
+                ) >yscale
+            ) >xscale
+        )
+    }
+
+    def window-loop(f) [ (*x +World +Window |-) *x +World +Window -- *y ] {
+        until(
+            unsafe-glfw:glfwWindowShouldClose GLFW_TRUE =,
+            +eventbuf:base >CPtr unsafe:eventbuf_reset
+            unsafe-glfw:glfwPollEvents
+            f
+        )
+        quit!
+    }
+
+    ||| Send state to quit the window.
+    def send-quit! [ +Window |- ] {
+        GLFW_TRUE unsafe-glfw:glfwSetWindowShouldClose
+    }
+
+    def on-key-event(f) [ ( *x +Window key:Key scancode:U16 action:KeyAction |- ) *x +Window |- ] {
+        0u16 while(
+            drop +eventbuf:base >CPtr unsafe:eventbuf_next_key dup 0>,
+            dup 1u + +eventbuf:u16@ >Int >I64-unsafe Key.from-enum-value-unsafe \key
+            dup 2u + +eventbuf:u16@ \scancode
+            dup 3u + +eventbuf:u16@ >Int >I64-unsafe KeyAction.from-enum-value-unsafe \action
+            drop f 0u16
+        )
+        drop
+    }
+
+    def update(f) [ (+Window dt:F64 |- *x -- *x) +Window |- *x -- *x ] {
+        unsafe-glfw:glfwGetTime \new-glfw-time
+        glfw-time if?(
+            \old-glfw-time
+            @new-glfw-time @old-glfw-time - >dt f dt> window-time:+
+            @new-glfw-time Some glfw-time!,
+
+            @new-glfw-time Some glfw-time!
+        )
+    }
+
+    def present(f) [ ( *a +GPURenderPass([],Color) -- *b +GPURenderPass(*v,Color) ) +Window |- *a -- *b ] {
+        +gpu(+GPURenderPass.Default f +GPURenderPass.finish!)
+        unsafe-glfw:glfwSwapBuffers
+    }
+
+    def unsafe-gl(f) { +gpu:unsafe-gl(f) }
+
+    def mesh(f) [ (+Mesh(*v) |- *a -- *b) +Window |- *a VertexSig(*v) -- *b +GPUMesh(*v) ] { +gpu:mesh(f) }
+    def shader(f) [
+        (*x |- +Shader(*v, position:[] color:[]) -- +Shader(*v, position:[Vec4] color:[*c]))
+        *x +World +Window |- VertexSig(*v) -- +GPUShader(*v,*c)
+    ] {
+        +gpu:shader(f)
+    }
+
+    def vertex-sig { +gpu:vertex-sig }
+    def vertex-sig(f) { +gpu:vertex-sig(f) }
+}
+
+
+external {
+    prepare_glfw_callbacks [ +Unsafe +GLFW window:GLFWwindow |- ]
+    eventbuf_reset [ +Unsafe |- CPtr(U16) -- ]
+    eventbuf_next_key [ +Unsafe |- CPtr(U16) -- U16 ]
+    "#define EB_SIZE 0"
+    "#define EB_KEY0 1"
+    "#define EB_KEY1 2"
+    "#define EB_DATA 16"
+    "#define EB_LAST 0x1000"
+    "static uint16_t eb_alloc(uint16_t* eb, uint16_t n) {"
+    "   if (!eb) return 0;"
+    "   if (eb[EB_SIZE] + n <= EB_LAST) {"
+    "       uint16_t r = eb[EB_SIZE];"
+    "       eb[EB_SIZE] += n;"
+    "       return r;"
+    "   }"
+    "   return 0;"
+    "}"
+    "extern void* glfwGetWindowUserPointer(void* window);"
+    "extern void glfwSetKeyCallback(void* window, FNPTR);"
+    "static void my_glfw_key_callback(void* window, int key, int scancode, int action, int mods) {"
+    "   uint16_t* eb = glfwGetWindowUserPointer(window);"
+    "   uint16_t ke = eb_alloc(eb,5);"
+    "   if (!ke) return;"
+    "   eb[ke] = 0;"
+    "   eb[ke+1] = key;"
+    "   eb[ke+2] = scancode;"
+    "   eb[ke+3] = action;"
+    "   eb[ke+4] = mods;"
+    "   if (eb[EB_KEY1]) { eb[eb[EB_KEY1]] = ke; }"
+    "   eb[EB_KEY1] = ke;"
+    "   if (!eb[EB_KEY0]) eb[EB_KEY0] = ke;"
+    "}"
+    "void prepare_glfw_callbacks (void* window) {"
+    "   glfwSetKeyCallback(window, (FNPTR)my_glfw_key_callback);"
+    "}"
+    "void eventbuf_reset (uint16_t* eb) {"
+    "   memset(eb, 0, EB_DATA*2);"
+    "   eb[EB_SIZE] = EB_DATA;"
+    "}"
+    "uint16_t eventbuf_next_key (uint16_t* eb) {"
+    "   uint16_t ke = eb[EB_KEY0];"
+    "   if (ke) {"
+    "       if (eb[EB_KEY1] == ke) eb[EB_KEY1] = 0;"
+    "       eb[EB_KEY0] = eb[ke];"
+    "       eb[ke] = 0;"
+    "   }"
+    "   return ke;"
+    "}"
+}
+
+||| Keyboard keys. This is based on GLFW key api, which is based on US layout keyboards.
+data Key {
+    32 Space
+    39 Tick
+    44 Comma
+    45 Minus
+    46 Period
+    47 Slash
+    48 D0 D1 D2 D3 D4 D5 D6 D7 D8 D9
+    59 Semicolon
+    61 Equal
+    65 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+    91 LSquare
+    92 Backslash
+    93 RSquare
+    96 Backtick
+    161 World1
+    162 World2
+    256 Escape
+    257 Enter
+    258 Tab
+    259 Backspace
+    260 Insert
+    261 Delete
+    262 Right
+    263 Left
+    264 Down
+    265 Up
+    266 PageUp
+    267 PageDown
+    268 Home
+    269 End
+    280 CapsLock
+    281 ScrollLock
+    282 NumLock
+    283 PrintScreen
+    284 Pause
+    290 F1  F2  F3  F4  F5  F6  F7  F8  F9  F10 F11 F12
+    302 F13 F14 F15 F16 F17 F18 F19 F20 F21 F22 F23 F24 F25
+    320 KP0 KP1 KP2 KP3 KP4 KP5 KP6 KP7 KP8 KP9
+    330 KPDecimal
+    331 KPDivide
+    332 KPMultiply
+    333 KPSubtract
+    334 KPAdd
+    335 KPEnter
+    336 KPEqual
+    340 LeftShift
+    341 LeftControl
+    342 LeftAlt
+    343 LeftSuper
+    344 RightShift
+    345 RightControl
+    346 RightAlt
+    347 RightSuper
+    348 Menu
+    --
+    def = [ Key Key -- Bool ] { both:enum-value = }
+    def < [ Key Key -- Bool ] { both:enum-value < }
+    def escape? { Key.Escape = }
+
+    def >CInt [ Key -- CInt ] { enum-value >CInt }
+
+    ||| Get layout-specific name for a printable key.
+    ||| Scancode is used as backup if key is unknown.
+    def layout-name [ +Window scancode:U16 |- Key -- Maybe(Str) ] {
+        >CInt >key
+        0 >CInt >scancode
+        unsafe-glfw(
+            glfwGetKeyName dup null? if(
+                drop None,
+                Str.CloneCStr Some
+            )
+        )
+    }
+}
+
+data KeyAction {
+    0 Release
+    1 Press
+    2 Repeat
+    --
+    def release? { Release -> True, _ -> drop False }
+    def press?   { Press   -> True, _ -> drop False }
+    def repeat?  { Repeat  -> True, _ -> drop False }
+}

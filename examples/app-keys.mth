@@ -3,17 +3,16 @@ module examples.app-keys
 
 import std.prelude
 import std.world
-import app.platform
-import app.graphics
+import app.window
+import app.color
 
 def main {
 	500 >width
 	500 >height
-	"examples/app-window.mth" >title
-	+Platform.Init
-	+Renderer.Init
+	"examples/app-keys.mth" >title
+	create-window!
 
-	platform-loop (
+	window-loop (
 		on-key-event(
 			@key escape? then:send-quit!
 			print(
@@ -28,14 +27,7 @@ def main {
 			)
 		)
 
-		0.3 0.1 0.9 rgb clear!
-
-		# 1.0 >x 1.0 >y 1.0 >w 1.0 >h
-		# rgb >color
-		# fill-rect!
+		Color.Blue-Purple clear!
 	)
-
-	destroy-renderer!
-	quit!
 }
 

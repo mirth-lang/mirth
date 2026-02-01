@@ -201,3 +201,5 @@ bin/app-square: bin/app-square.c
 	$(CC) -o bin/app-square bin/app-square.c `pkg-config --libs glfw3`
 bin/app-fractal: bin/app-fractal.c
 	$(CC) -o bin/app-fractal bin/app-fractal.c `pkg-config --libs glfw3`
+bin/app-animation: bin/app-animation.c
+	$(CC) -o bin/app-animation bin/app-animation.c `pkg-config --libs glfw3`

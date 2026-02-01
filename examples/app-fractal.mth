@@ -1,18 +1,18 @@
 module examples.app-fractal
 
 import std.prelude
-import app.platform
+import app.window
 import app.graphics
 
 def main {
 	500 >width
 	500 >height
 	"examples/app-fractal.mth" >title
-	+Platform.Init
+	+Window.Init
 
-	vertex-sig
-	vec2 \vposition
-	\vsig
+	vertex-sig (
+		vec2; >vposition
+	) \vsig
 
 	@vsig mesh (
 		vertex( -1.0 -1.0 vec2; ) \a
@@ -24,24 +24,23 @@ def main {
 	)
 
 	@vsig shader (
-		@vposition 1.0 1.0 vec4 >position
-		@vposition smooth
-		1.5 * -0.66 0.0 vec2 + \c
+		@vposition in dup
+		1.0 1.0 vec4 position;
+		smooth 1.5 * -0.66 0.0 vec2 + \c
 		@c 23u repeat(
 			\v
 			@v @v x *
 			@v yx -1.0 1.0 vec2 * @v y * +
 			@c +
 		)
-	 	dup length 1.0 vec4 >color
+	 	dup length 1.0 vec4 color;
 	)
 
-	platform-loop (
-		on-key-event( @key escape? then:send-quit! )
-		draw-mesh!
+	window-loop (
+		on-key-event( @key escape? then:quit! )
+		present (
+			use-shader!
+			draw-mesh!
+		)
 	)
-
-	delete-mesh!
-	delete-shader!
-	quit!
 }

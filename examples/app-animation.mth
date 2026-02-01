@@ -1,0 +1,56 @@
+module examples.app-animation
+
+import std.prelude
+import app.window
+import app.graphics
+import app.shader
+
+def main {
+	500 >width
+	500 >height
+	"examples/app-animation.mth" >title
+	+Window.Init
+
+	Uniform.F32 >utime
+
+	vertex-sig (
+		vec2; >vposition
+	) \vsig
+
+	@vsig mesh (
+		vertex( -1.0 -1.0 vec2; ) \a
+		vertex( -1.0 +1.0 vec2; ) \b
+		vertex( +1.0 +1.0 vec2; ) \c
+		vertex( +1.0 -1.0 vec2; ) \d
+		@a @b @c triangle;
+		@a @c @d triangle;
+	)
+
+	@vsig shader (
+		@vposition in dup 1 1 vec4 position;
+		smooth 1.5 * -0.66 0.0 vec2 + \c
+		@utime in p-f32 0.2 * cos negate 1.0 + 10.0 * \t
+		@c 31u repeat(
+			\v
+			@v @v x *
+			@v yx -1 1 vec2 * @v y * +
+			@c +
+
+			@v swap @t 0.0 1.0 clamp mix
+			@t 1.0 - !t
+		) \v
+		@v @v length 1.0 vec4 color;
+	)
+
+	0.0 \time
+
+	window-loop (
+		on-key-event( @key escape? then:quit! )
+		update( @dt @time:+ )
+		present (
+			use-shader!
+			@time f32 @utime send!
+			draw-mesh!
+		)
+	)
+}
