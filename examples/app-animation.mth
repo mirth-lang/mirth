@@ -44,10 +44,10 @@ def main {
 
 	0.0 \time
 
-	window-loop (
+	window-loop(
 		on-key-event( @key escape? then:quit! )
-		update( @dt @time:+ )
-		present (
+		update( @time @dt + !time )
+		present(
 			use-shader!
 			@time f32 @utime send!
 			draw-mesh!

@@ -26,8 +26,9 @@ def main {
 				"layout=" ; @key layout-name unwrap("<unprintable>") ;
 			)
 		)
-
-		Color.Blue-Purple clear!
+		present (
+			Color.Blue-Purple clear!
+		)
 	)
 }
 
