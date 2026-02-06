@@ -109,6 +109,8 @@ table +Mirth |- Table {
     def constructor-fields [ +Mirth |- Table -- List(Field) ] {
         inline-fields filter:and1(is-raw? not, default not)
     }
+
+    def < [ +Mirth |- Table Table -- Bool ] { on2:index < }
 }
 
 table +Mirth |- Field {

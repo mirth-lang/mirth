@@ -25,6 +25,12 @@ data Tycon {
     def table? [ Tycon -- Maybe(Table)    ] { Table -> Some, _ -> drop None }
     def prim?  [ Tycon -- Maybe(PrimType) ] { Prim  -> Some, _ -> drop None }
 
+    def is-resource? [ +Mirth |- Tycon -- Bool ] {
+        { Data -> is-resource? }
+        { Prim -> is-resource? }
+        { Table -> drop No }
+    }
+
     def name [ +Mirth |- Tycon -- Name ] {
         { Data -> name }
         { Table -> name }
@@ -55,6 +61,20 @@ data Tycon {
         { Data  -> swap match { Data  -> swap =, _ -> drop2 False } }
         { Table -> swap match { Table -> swap =, _ -> drop2 False } }
         { Prim  -> swap match { Prim  -> swap =, _ -> drop2 False } }
+    }
+
+    def < [ +Mirth |- Tycon Tycon -- Bool ] {
+        dup2 on2:enum-value compare match {
+            { LT -> drop2 Yes }
+            { EQ ->
+                match {
+                    { Data  -> swap match { Data  -> swap <, _ -> impossible! } }
+                    { Table -> swap match { Table -> swap <, _ -> impossible! } }
+                    { Prim  -> swap match { Prim  -> swap <, _ -> impossible! } }
+                }
+            }
+            { GT -> drop2 No }
+        }
     }
 
     def >Type [ Tycon -- Type ] {

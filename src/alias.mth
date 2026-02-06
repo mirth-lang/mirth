@@ -68,7 +68,7 @@ def elab-alias! [ +Mirth Token |- ] {
                 RejectedDef.WrongArity
             ) drop
             filter-qualifiers
-            L0 filter-roots
+            None filter-roots
         )
         unwrap( panic-diagnostics! )
         match(

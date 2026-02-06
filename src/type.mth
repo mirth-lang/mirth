@@ -492,6 +492,7 @@ data PrimType {
     World
     Debug
     --
+
     def is-resource? [ PrimType -- Bool ] {
         { World -> True }
         { Debug -> True }
@@ -538,7 +539,9 @@ data PrimType {
     }
 
     def >Int [ PrimType -- Int ] { enum-value >Int }
-    def = [ PrimType PrimType -- Bool ] { both(>Int) = }
+    def = [ PrimType PrimType -- Bool ] { on2:enum-value = }
+    def < [ PrimType PrimType -- Bool ] { on2:enum-value < }
+
     def unify! [ +Mirth |- PrimType PrimType -- Type ] {
         dup2 = if(drop Type.Prim, both(Type.Prim) unify-failed!)
     }
@@ -578,6 +581,7 @@ data PrimType {
     def full-type [ +Mirth |- PrimType -- Type/Resource ] {
         sip:applied-type is-resource? if(Resource Right, Left)
     }
+
 }
 
 def +Mirth.def-prim-type! [ +Mirth |- PrimType List(Str) -- ] {
@@ -979,6 +983,46 @@ data StackType {
             }
         )
         drop tycons>
+    }
+
+    def peel-top-resource-tycon? [ +Mirth |- Tycon StackType -- Maybe(StackType) ] {
+        expand match {
+            { With -> \rty \stk
+                @rty >Type tycon? has(over =) if(
+                    @stk Some nip,
+                    @stk peel-top-resource-tycon? map(@rty StackType.With)
+                )
+            }
+            { Cons -> \ty peel-top-resource-tycon? map(@ty StackType.Cons) }
+            { ConsLabel -> \lbl \ty peel-top-resource-tycon? map(@ty @lbl StackType.ConsLabel) }
+            { WithLabel -> \lbl \ty peel-top-resource-tycon? map(@ty @lbl StackType.WithLabel) }
+            { _ -> drop2 None }
+        }
+    }
+
+    def peel-top-value-tycon? [ +Mirth |- Tycon StackType -- Maybe(StackType) ] {
+        expand match {
+            { Cons -> \ty \stk @ty tycon? if?(=, drop No) if(@stk Some, None) }
+            { With -> \ty peel-top-value-tycon? map(@ty StackType.With) }
+            { ConsLabel -> \lbl \ty peel-top-value-tycon? map(@ty @lbl StackType.ConsLabel) }
+            { WithLabel -> \lbl \ty peel-top-value-tycon? map(@ty @lbl StackType.WithLabel) }
+            { _ -> drop2 None }
+        }
+    }
+
+    def peel-top-tycon? [ +Mirth |- Tycon StackType -- Maybe(StackType) ] {
+        over is-resource? if(peel-top-resource-tycon?, peel-top-value-tycon?)
+    }
+
+    def serves-namespace? [ +Mirth |- Namespace StackType -- Bool ] {
+        \stk match {
+            { Root -> No }
+            { Package -> drop No }
+            { Module -> drop No }
+            { Word -> drop No }
+            { Tycon -> @stk peel-top-tycon? some? }
+            { Stack -> @stk Some swap reverse-for(\ty bind(@ty swap peel-top-tycon?)) some? }
+        }
     }
 
     ||| Get the top namespaces associated with the stack, for the purposes of name dispatch.

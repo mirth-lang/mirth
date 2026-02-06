@@ -3,6 +3,7 @@ module std.array
 import std.prelude
 import std.str
 import std.maybe
+import std.either
 
 ||| An array of values, tightly packed in linear memory.
 patch Array {
@@ -185,9 +186,7 @@ patch Array {
     }
 
     ||| Sort the array by some key function.
-    def sort-by(key, lt{<}) [
-        *x |- (a -- b, b b -- Bool) Array(a) -- Array(a)
-    ] {
+    def sort-by(key, lt{<}) [ *x |- (a -- b, b b -- Bool) Array(a) -- Array(a) ] {
         sort(on2:key lt)
     }
 
@@ -225,18 +224,69 @@ patch Array {
     }
 
     ||| Iterate over every element of the array.
-    def for(f) [ *x |- (a --) Array(a) -- ] {
+    |||
+    ||| Also provides the current index <b>i</b> as a stack label.
+    ||| You can manipulate <b>i</b> to skip or repeat parts of the array.
+    |||
+    ||| Note when manipulating <b>i</b>: Since we are iterating upwards,
+    ||| the index <b>i</b> should be set to one index lower than the
+    ||| index of the next iteration. It should be set to any number
+    ||| greater or equal to the length the array, to stop iterating.
+    def for(f) [ (*x i:Nat |- a --) *x |- Array(a) -- ] {
         \array
-        @array len count(@array get f)
+        0u \i
+        while (
+            @i @array len <,
+            @i @array get f
+            @i:1+
+        )
     }
 
     ||| Iterate over every element of the array, with a second action
-    ||| to perform between every element. AKA fence-post iteration.
-    def for(f,g) [ *x |- (a --, --) Array(a) --] {
+    ||| to perform between each iteration. AKA fence-post iteration.
+    |||
+    ||| Also provides the current index <b>i</b> as a stack label.
+    ||| You can manipulate <b>i</b> to skip or repeat parts of the array.
+    |||
+    ||| Note when manipulating <b>i</b>: Since we are iterating upwards,
+    ||| the index <b>i</b> should be set to one index lower than the
+    ||| index of the next iteration. It should be set to any number
+    ||| greater or equal to the length the array, to stop iterating.
+    |||
+    ||| In addition, <b>g</b> is always performed between iterations of
+    ||| <b>f</b>. It has access to the previous <b>i</b> under the
+    ||| label <b>previ</b>, and the next i as <b>nexti</b>.
+    ||| Changing <b>previ</b> and <b>nexti</b> does not affect the iteration.
+    def for(f,g) [ (*x i:Nat |- a --, *x previ:Nat nexti:Nat |- --) *x |- Array(a) --] {
         \array
-        @array len count(
-            dup 0> then(dip:g)
-            @array get f
+        Yes \first
+        0u \i
+        0u \previ
+        while(
+            @i @array len <,
+            @first if(No !first, @i \nexti g)
+            @i !previ
+            @i @array get f
+            @i:1+
+        )
+    }
+
+    ||| Iterate over every element of the array in reverse.
+    |||
+    ||| Also provides the current index <b>i</b> as a stack label.
+    ||| You can manipulate <b>i</b> to skip or repeat parts of the array.
+    |||
+    ||| Note when manipulating <b>i</b>: Since we are iterating downwards,
+    ||| the index <b>i</b> should be set to one index higher than the
+    ||| index of the next iteration, and should be set to 0 to stop
+    ||| the iterations.
+    def reverse-for(f) [ (*x i:Nat |- a --) *x |- Array(a) -- ] {
+        \array
+        @array len \i
+        while(
+            @i 0 >,
+            @i:pred
+            @i @array get f
         )
     }
 
@@ -244,6 +294,78 @@ patch Array {
     ||| to each element of the original array.
     def map(f) [ *x |- (a -- b) Array(a) -- Array(b) ] {
         Array(for(f ;))
+    }
+
+    ||| Create an array containing only the elements from mapping.
+    def filter-some(p) [ *x |- (a -- Maybe(b)) Array(a) -- Array(b) ] {
+        Array(for(p then?(;)))
+    }
+
+    ||| Create an array containing only the elements that
+    ||| validate a predicate.
+    def filter(p) [ *x |- (a -- Bool) Array(a) -- Array(a) ] {
+        Array(for(dup p if(;, drop)))
+    }
+
+    ||| Partition array elements into two arrays, based on whether the
+    ||| function returns <b>Left</b> or <b>Right</b>.
+    def partition-either(p) [ *x |- (a -- Either(b,c)) Array(a) -- Array(b) Array(c) ] {
+        Array.Nil >bs
+        Array.Nil >cs
+        for(p for(@bs:push, @cs:push))
+        bs> cs>
+    }
+
+    ||| Partition array elements into two arrays, based on whether the
+    ||| predicate returns <b>True</b> or <b>False</b>. The rightmost
+    ||| array is the one that carries the true.
+    def partition(p) [ *x |- (a -- Bool) Array(a) -- Array(a) Array(a) ] {
+        partition-either(dup p if(Right, Left))
+    }
+
+    ||| Split an array into two pieces -- the largest prefix where each
+    ||| element makes the predicate false, and the rest of the array.
+    def split-at(p) [ *x |- (a -- Bool) Array(a) -- Array(a) Array(a) ] {
+        dup find-index(p) if?(swap split, Array.Nil)
+    }
+
+    ||| Return the first <b>Some</b> value obtained via the predicate <b>p</b>,
+    ||| otherwise return <b>None</b>. Note that <b>p</b> has access to the
+    ||| current index via label <b>i</b>. You can use this to , or to jump
+    ||| around the array as desired.
+    def find-some(p) [ (*x i:Nat |- a -- Maybe(b)) *x |- Array(a) -- Maybe(b) ] {
+        \array
+        @array len \n
+        0u \i
+        None \result
+        while(
+            @result none? @i @n < and,
+            @i @array get p !result @i:1+
+        )
+        @result
+    }
+
+    ||| Find the first index at which a predicate <b>p</b> returns <b>True</b>.
+    ||| Returns <b>None</b> if the predicate returns <b>False</b> throughout.
+    def find-index(p) [ (*x i:Nat |- a -- Bool) *x |- Array(a) -- Maybe(Nat) ] {
+        find-some(p if(@i Some, None))
+    }
+
+    ||| Return the first value that satisfies predicate.
+    def find(p) [ (*x i:Nat |- a -- Bool) *x |- Array(a) -- Maybe(a) ] {
+        find-some(dup dip(p) swap if(Some, drop None))
+    }
+
+    ||| Does any element of the array satisfy predicate?
+    ||| This returns <b>No</b> if the array is empty.
+    def any(p) [ (*x i:Nat |- a -- Bool) *x |- Array(a) -- Bool ] {
+        find-index(p) some?
+    }
+
+    ||| Do all elements of the array satisfy predicate?
+    ||| This returns <b>Yes</b> if the array is empty.
+    def all(p) [ (*x i:Nat |- a -- Bool) *x |- Array(a) -- Bool ] {
+        find-index(p not) none?
     }
 
     ||| Emit a text representation for the array.

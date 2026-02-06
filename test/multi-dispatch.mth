@@ -1,0 +1,51 @@
+module test.multi-dispatch
+
+import std.prelude
+import std.world
+
+struct +A { -- def rdrop { /+A } }
+struct +B { -- def rdrop { /+B } }
+
+patch [ Int Int ] { def foo { drop2 "[ Int Int ].foo" } }
+patch [ Int Nat ] { def foo { drop2 "[ Int Nat ].foo" } }
+patch [ Nat Int ] { def foo { drop2 "[ Nat Int ].foo" } }
+patch [ Nat Nat ] { def foo { drop2 "[ Nat Nat ].foo" } }
+
+patch [ +A +A ] { def bar [ +A +A -- Str ] { rdrop2 "[ +A +A ].bar" } }
+patch [ +A +B ] { def bar [ +A +B -- Str ] { rdrop2 "[ +A +B ].bar" } }
+patch [ +B +B ] { def bar [ +B +B -- Str ] { rdrop2 "[ +B +B ].bar" } }
+
+patch [ +A Int ] { def baz [ +A Int -- Str ] { rdrop drop "[ +A Int ].baz" } }
+patch [ +A Nat ] { def baz [ +A Nat -- Str ] { rdrop drop "[ +A Nat ].baz" } }
+patch [ +B Int ] { def baz [ +B Int -- Str ] { rdrop drop "[ +B Int ].baz" } }
+patch [ +B Nat ] { def baz [ +B Nat -- Str ] { rdrop drop "[ +B Nat ].baz" } }
+
+def main {
+	10  20  foo print
+	10  20u foo print
+	10u 20  foo print
+	10u 20u foo print
+
+	+A +A bar print
+	+A +B bar print
+	+B +A bar print # yields the same as `+A +B bar` because resources tycons commute in namespaces
+	+B +B bar print
+
+	+A 10  baz print
+	+A 10u baz print
+	+B 10  baz print
+	+B 10u baz print
+}
+
+# mirth-test # pout # [ Int Int ].foo
+# mirth-test # pout # [ Int Nat ].foo
+# mirth-test # pout # [ Nat Int ].foo
+# mirth-test # pout # [ Nat Nat ].foo
+# mirth-test # pout # [ +A +A ].bar
+# mirth-test # pout # [ +A +B ].bar
+# mirth-test # pout # [ +A +B ].bar
+# mirth-test # pout # [ +B +B ].bar
+# mirth-test # pout # [ +A Int ].baz
+# mirth-test # pout # [ +A Nat ].baz
+# mirth-test # pout # [ +B Int ].baz
+# mirth-test # pout # [ +B Nat ].baz

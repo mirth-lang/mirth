@@ -121,6 +121,8 @@ table +Mirth |- Data {
 
     def >Tycon [ Data -- Tycon ] { Tycon.Data }
     def >Namespace [ Data -- Namespace ] { >Tycon >Namespace }
+
+    def < [ +Mirth |- Data Data -- Bool ] { on2:index < }
 }
 
 patch +Mirth {

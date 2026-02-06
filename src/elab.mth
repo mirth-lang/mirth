@@ -201,7 +201,7 @@ struct +TypeElab {
             filter(dup rdip:defines-a-type?, RejectedDef.WrongSort)
             filter-arity
             filter-qualifiers
-            L0 filter-roots
+            None filter-roots
         ) if? (
             match {
                 { Data -> sip:applied-type params }
@@ -342,7 +342,7 @@ data RejectedDef {
     WrongQualifier     [ Def ]
     WrongConstructor   [ Def ]
     MethodNotAvailable [ Def ]
-    MethodWrongType    [ Def List(Namespace) ]
+    MethodWrongType    [ Def StackType ]
 }
 
 struct +ResolveDef {
@@ -415,19 +415,28 @@ struct +ResolveDef {
         )
     }
 
-    def filter-roots [ +Mirth +ResolveDef |- List(Namespace) -- ] {
-        !namespaces(name/dname match {
+    def filter-roots [ +Mirth +ResolveDef |- Maybe(StackType) -- ] {
+        \stackty
+        name/dname match {
             { Left ->
                 >name
                 filter(
-                    dup rdip:qname-hard namespace @namespaces member
+                    @stackty has(over qname-hard namespace swap serves-namespace?)
                     or(token over rdip:def-is-imported-at-token?),
                     dup rdip:qname-hard namespace match(
                         Tycon ->
                             drop @name rdip:can-be-relative? if(
-                                @namespaces empty? if(
+                                @stackty if?(
+                                    RejectedDef.MethodWrongType,
                                     RejectedDef.MethodNotAvailable,
-                                    @namespaces RejectedDef.MethodWrongType
+                                ),
+                                RejectedDef.NotImported
+                            ),
+                        Stack ->
+                            drop @name rdip:can-be-relative? if(
+                                @stackty if?(
+                                    RejectedDef.MethodWrongType,
+                                    RejectedDef.MethodNotAvailable,
                                 ),
                                 RejectedDef.NotImported
                             ),
@@ -439,10 +448,11 @@ struct +ResolveDef {
 
             { Right ->
                 dup is-relative? and(ignore-last-name not) if(
-                    filter(dup2 rdip:qname-hard climb-up-dname? has(@namespaces member),
-                        @namespaces empty? if(
-                            RejectedDef.MethodNotAvailable,
-                            @namespaces RejectedDef.MethodWrongType
+                    filter(dup2 rdip:qname-hard climb-up-dname?
+                        has(@stackty has(dip:dup serves-namespace?) nip),
+                        @stackty if?(
+                            RejectedDef.MethodWrongType,
+                            RejectedDef.MethodNotAvailable
                         )
                     ),
                     filter(dup2 rdip:qname-hard climb-up-dname? has(
@@ -450,8 +460,7 @@ struct +ResolveDef {
                     ), RejectedDef.NotImported)
                 ) drop
             }
-        })
-        drop
+        }
     }
 
     def end! [ +Mirth |- +ResolveDef -- Maybe(Def) ] {
@@ -487,8 +496,9 @@ struct +ResolveDef {
     }
 
     def resolve-def-unknown [ +Mirth |- +ResolveDef -- ] {
+        name/dname left:last-name \name
         token Str(rdip:rejected match(
-            Nil -> "Unknown " ; rdip:sort ; " name, possibly a misspelling." ;,
+            Nil -> "Unknown "; rdip:sort ; " \""; @name name; "\"" ;,
             Cons ->
                 match(
                     Nil -> match(
@@ -506,39 +516,35 @@ struct +ResolveDef {
                         WrongConstructor ->
                             "Constructor is for a different type: " ; rdip_:qname; ,
                         MethodWrongType ->
-                            swap "Method "; rdip_:qname;
-                            " does not match ["; for(rdip_:name;, " ";) "]"; ,
+                            "Current stack is ["; stack; "] but ";
+                            @name name; " is defined for: "; qname-hard namespace name; ,
                         MethodNotAvailable ->
                             "Method is not available for current stack: " ; rdip_:qname; ,
                     ),
-                    _ -> cons "Multiple definitions for name, but none are suitable:" ;
-                        L0 >namespaces
-                        dup filter-some:match(
-                            MethodWrongType -> @namespaces(drop id) Some,
-                            _ -> drop None
+                    _ -> cons "No definition for \""; @name name; "\": ";
+                        None \stackty
+                        "" \separator
+                        partition-either( match{ MethodWrongType -> Some !stackty Right, _ -> Left } )
+                        >Nest? for (
+                            @separator ;
+                            "current stack is ";
+                            @stackty if?("["; stack; "]";, "unknown";)
+                            " but "; @name name; " is defined for:"; for(" "; qname-hard namespace name;)
+                            ", " !separator
                         )
-                        " " >separator
-                        >Nest? for(
-                            separator> ; "Method "; rdip:name/dname left(last-name) rdip_:name;
-                            " is for different type – expected one of"; for(" "; rdip:rdip:qname-hard namespace rdip_:qname;)
-                            " but got ["; @namespaces for(rdip_:name;, " ";) "]";
-                            ", " >separator
-                        )
-                        namespaces> drop
-                        filter-some:match(MethodWrongType -> drop drop None, _ -> Some)
-                        for(separator> ; match(
-                            WrongSort -> rdip_:qname; " is not a " ; rdip:sort ; ,
-                            NotVisible -> rdip_:qname; " is not visible in current scope" ; ,
-                            NotImported -> rdip_:qname; " is not imported in current scope" ; ,
-                            WrongArity -> rdip2:qname-hard dup rdip_:qname; " expects " ; arity int; " arguments" ; ,
-                            WrongQualifier -> rdip_:qname; " doesn't match the given qualified name" ; ,
-                            WrongConstructor -> rdip_:qname; " is constructor for a different type" ; ,
+                        for(@separator ; match(
+                            WrongSort -> qname; " is not a " ; sort ; ,
+                            NotVisible -> qname; " is not visible in current scope" ; ,
+                            NotImported -> qname; " is not imported in current scope" ; ,
+                            WrongArity -> qname-hard dup qname; " expects " ; arity int; " arguments" ; ,
+                            WrongQualifier -> qname; " doesn't match the given qualified name" ; ,
+                            WrongConstructor -> qname; " is constructor for a different type" ; ,
                             MethodWrongType -> impossible!,
-                            MethodNotAvailable -> rdip_:qname; " is not available for current stack" ; ,
-                        ) ", " >separator)
-                        separator> drop
+                            MethodNotAvailable -> qname; " is not available for current stack" ; ,
+                        ) ", " !separator)
+                        "." ;
                 )
-        )) rdip:emit-error! +ResolveDef.rdrop
+        )) emit-error! +ResolveDef.rdrop
     }
 }
 
@@ -571,27 +577,29 @@ def Def.punning? [ +Mirth |- Def -- Bool ] {
 def def-is-imported-at-token? [ +Mirth |- Token Def -- Bool ] {
     # TODO: implement finer grained control over what is imported.
     #   https://github.com/mirth-lang/mirth/issues/243
-    dup qname-hard namespace match(
-        Root -> drop2 True,
-        Package -> drop3 True,
-        Module -> nip module-visible-from-token?,
-        Tycon -> dip:swap tycon-is-visible-at-token? if(punning?, drop False),
-        Word -> drop3 False
-    )
+    dup qname-hard namespace match {
+        { Root -> drop2 True }
+        { Package -> drop3 True }
+        { Module -> nip module-visible-from-token? }
+        { Tycon -> dip:swap tycon-is-visible-at-token? if(punning?, drop False) }
+        { Stack -> drop3 False }
+        { Word -> drop3 False }
+    }
 }
 
 def tycon-is-visible-at-token? [ +Mirth |- Token Tycon -- Bool ] {
-    Data -> head? if?(.module module-visible-from-token?, drop True),
-    Table -> head .module module-visible-from-token?,
-    Prim -> drop2 True
+    { Data -> head? if?(.module module-visible-from-token?, drop True) }
+    { Table -> head .module module-visible-from-token? }
+    { Prim -> drop2 True }
 }
 
 def namespace-is-imported-at-token? [ +Mirth |- Token Namespace -- Bool ] {
-    Root -> drop True,
-    Package -> drop2 True,
-    Module -> module-visible-from-token?,
-    Tycon -> qname-hard namespace namespace-is-imported-at-token?,
-    Word -> drop2 False
+    { Root -> drop True }
+    { Package -> drop2 True }
+    { Module -> module-visible-from-token? }
+    { Tycon -> qname-hard namespace namespace-is-imported-at-token? }
+    { Stack -> any(dip:dup qname-hard namespace namespace-is-imported-at-token?) nip }
+    { Word -> drop2 False }
 }
 
 def QName.climb-up-name? [ +Mirth |- Name QName -- List(Namespace) ] {
@@ -1150,9 +1158,9 @@ struct +AB {
             filter-qualifiers
             token rdip:can-be-relative-name-or-dname? if(
                 @+ab:ab-type@ rdip:top-types-are-fine? then(
-                    @+ab:ab-type@ rdip:top-namespaces filter-roots
+                    @+ab:ab-type@ Some filter-roots
                 ),
-                L0 filter-roots
+                None filter-roots
             )
         ) +ab> match (
             None -> elab-atom-failed!,
@@ -1606,10 +1614,10 @@ def elab-pattern-atom! [ +Mirth +Pattern |- Token -- ] {
             filter-arity
             filter-qualifiers
             @+pat:pattern mid rdip:top-types-are-fine? then(
-                @+pat:pattern mid rdip:top-namespaces
+                @+pat:pattern mid \stk
                 token rdip:name? if(
-                    filter(dup2 rdip:qname-hard namespace swap member, RejectedDef.WrongConstructor) drop,
-                    filter-roots
+                    filter(dup rdip:qname-hard namespace @stk serves-namespace?, RejectedDef.WrongConstructor),
+                    @stk Some filter-roots
                 )
             )
         ) +pat> bind(tag?) match(
@@ -1880,26 +1888,73 @@ def elab-inline! [ +World +Mirth Token |- ] {
     )
 }
 
+struct PatchSyntax {
+    patch-head: Token
+    patch-body: Token
+}
+
+||| Parse a patch declaration. This takes on the form:
+|||
+|||     patch Namespace { Decl* }
+def parse-patch! [ +Mirth Token |- PatchSyntax ] {
+    dup args-0
+    succ
+    dup or1(name/dname? bool, lsquare? bool) else("Expected a type or stack namespace." emit-fatal-error!)
+    dup name/dname? then(dup args-0)
+    dup lsquare? then(dup args-1 run-tokens for(dup name/dname? else("Expected type name." emit-fatal-error!) drop))
+    dup >patch-head
+    next dup lcurly? else("Expected { ... }" emit-fatal-error!)
+    dup >patch-body
+    next PatchSyntax
+}
+
+# def [ Int Int ].+
+# def [ F64 F64 ].+ { prim-f64-add }
+# def [ F32 F32 ].+ { prim-f32-add }
+# def [ I64 I64 ].+ { prim-i64-add }
+# def [ I32 I32 ].+ { prim-i32-add }
+# def [ I16 I16 ].+ { prim-i16-add }
+# def [ I8  I8  ].+ { prim-i8-add  }
+# def [ U64 U64 ].+ { prim-u64-add }
+# def [ U32 U32 ].+ { prim-u32-add }
+# def [ U16 U16 ].+ { prim-u16-add }
+# def [ U8  U8  ].+ { prim-u8-add  }
+# def [ I64 I32 ].+ { i64 + }
+
 ||| Elaborate a patch declaration. This is a way to add definitions in a
 ||| particular namespace.
 |||
 |||     patch Namespace { Decl* }
 def elab-patch! [ +World +Mirth Token |- ] {
-    dup args-0
-    succ dup args-0
-    dup name/dname? else?("Expected a type constructor." emit-fatal-error!)
-    dip:dup PropLabel.DefiningNamespace prop2(
-        >name/dname
-        False >ignore-last-name
-        dup resolve-def-namespace
-        else?("Cannot compute patch namespace." emit-fatal-error!)
-        tuck tycon? bind:prim? bind:typedef if?(
-            tuck dip:Some head?!
-            Def.Type register-defining-token,
-            drop
+    parse-patch! /PatchSyntax
+
+    patch-head> PropLabel.DefiningNamespace prop(
+        dup lsquare? if(args-1 run-tokens, L1)
+        map(
+            dup name/dname? else?("Expected a type name." emit-fatal-error!) >name/dname
+            False >ignore-last-name
+            dup resolve-def-namespace
+            else?("Cannot compute patch namespace." emit-fatal-error!)
+            pack2
+        )
+        dup single? if?(
+            nip unpack2
+            tuck tycon? bind:prim? bind:typedef if?(
+                tuck dip:Some head?!
+                Def.Type register-defining-token,
+                drop
+            ),
+
+            Array.Nil >tycons
+            for(
+                unpack2
+                tycon? else?("Expected type names only in stack namespace." emit-fatal-error!)
+                nip @tycons:push
+            )
+            tycons> Namespace.Stack
         )
     ) Some with-defining-namespace (
-        succ elab-decl-block!
+        patch-body> elab-decl-block! drop
     )
 }
 
@@ -2119,7 +2174,7 @@ def resolve-def-namespace [ +Mirth |- Token name/dname:Name/DName ignore-last-na
     resolve-def(
         filter-sort(dup rdip:as-def-namespace? >Bool)
         filter-qualifiers
-        L0 filter-roots
+        None filter-roots
     )
     bind(as-def-namespace?)
 }

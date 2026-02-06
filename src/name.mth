@@ -127,14 +127,27 @@ data Namespace {
     Module [ Module ]
     Tycon [ Tycon ]
     Word [ Word ]
+    Stack [ Array(Tycon) ] # length >= 2
     --
 
-    def =  [ +Mirth |- Namespace Namespace -- Bool ] {
+    def = [ +Mirth |- Namespace Namespace -- Bool ] {
         { Root -> match(Root -> True, _ -> drop False) }
         { Package -> swap match(Package -> swap =, _ -> drop2 False) }
         { Module -> swap match(Module -> swap =, _ -> drop2 False) }
         { Tycon -> swap match(Tycon -> swap =, _ -> drop2 False) }
         { Word -> swap match(Word -> swap =, _ -> drop2 False) }
+        { Stack ->
+            swap match {
+                { Stack ->
+                    partition:is-resource? >rs >vs
+                    partition:is-resource? >rs >vs
+
+                    vs> vs> =
+                    if(rs> sort rs> sort =, rs> rs> drop2 No)
+                }
+                { _ -> drop2 No }
+            }
+        }
     }
 
     def compare [ +Mirth Namespace Namespace -- +Mirth Comparison ] {
@@ -147,6 +160,7 @@ data Namespace {
         { Module -> qname Some }
         { Tycon -> qname-hard Some }
         { Word -> qname-hard Some }
+        { Stack -> drop None }
     }
 
     def package? [ +Mirth Namespace -- +Mirth Maybe(Package) ] {
@@ -155,6 +169,7 @@ data Namespace {
         { Module -> package Some }
         { Tycon -> qname-hard namespace package? }
         { Word -> drop None }
+        { Stack -> drop None }
     }
 
     def module? [ +Mirth Namespace -- +Mirth Maybe(Module) ] {
@@ -163,6 +178,7 @@ data Namespace {
         { Module -> Some }
         { Tycon -> qname-hard namespace module? }
         { Word -> drop None }
+        { Stack -> drop None }
     }
 
     def tycon? [ Namespace -- Maybe(Tycon) ] {
@@ -171,6 +187,16 @@ data Namespace {
         { Module -> drop None }
         { Tycon -> Some }
         { Word -> drop None }
+        { Stack -> drop None }
+    }
+
+    def stack? [ Namespace -- Maybe(Array(Tycon)) ] {
+        { Root -> None }
+        { Package -> drop None }
+        { Module -> drop None }
+        { Tycon -> drop None }
+        { Word -> drop None }
+        { Stack -> Some }
     }
 
     def enclosing-tycon? [ +Mirth |- Namespace -- Maybe(Tycon) ] {
@@ -179,6 +205,7 @@ data Namespace {
         { Module -> drop None }
         { Tycon -> Some }
         { Word -> namespace-hard enclosing-tycon? }
+        { Stack -> drop None }
     }
 
     def Prim [ +Mirth -- +Mirth Namespace ] {
@@ -191,6 +218,7 @@ data Namespace {
         { Module -> rdip:name name; }
         { Tycon -> rdip:name name; }
         { Word -> rdip:name name; }
+        { Stack -> "[ "; for(name name;, " ";) " ]"; }
     }
 
     def qname; [ +Mirth +Str Namespace -- +Mirth +Str ] {
@@ -199,6 +227,7 @@ data Namespace {
         { Module -> rdip:qname qname; }
         { Tycon -> rdip:qname-hard qname; }
         { Word -> rdip:qname-hard qname; }
+        { Stack -> "[ "; for(qname-hard qname;, " ";) " ]"; }
     }
 
     def mangled [ +Mirth Namespace -- +Mirth Str ] { str:mangled; }
@@ -208,6 +237,7 @@ data Namespace {
         { Module -> rdip:qname mangled; }
         { Tycon -> rdip:qname-hard mangled; }
         { Word -> rdip:qname-hard mangled; }
+        { Stack -> "ZB"; dup len int; "_"; for(qname-hard mangled;) }
     }
 
     def names; [ +Mirth +Lister(Name) |- Namespace -- ] {
@@ -216,6 +246,7 @@ data Namespace {
         { Module -> qname names; }
         { Tycon -> qname-hard names; }
         { Word -> qname-hard names; }
+        { Stack -> for(qname-hard names;) }
     }
 }
 
