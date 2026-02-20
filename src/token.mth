@@ -459,7 +459,7 @@ table +Mirth |- Token {
         Token.alloc-none! >anchor
         @location @anchor location!
 
-        @end index >Int @start index >Int - >Nat-clamp 1+ repeat(
+        @end index @start index - nat 1+ repeat(
             @location Token.alloc-none! location!
         )
 
@@ -468,10 +468,10 @@ table +Mirth |- Token {
         @start >src
         while(@src index @end index <,
             @src value map-token-ref(
-                index >Int
-                @anchor index >Int + 1+
-                @src index >Int -
-                >TableIndex-clamp Token.from-index
+                index
+                @anchor index + 1+
+                @src index -
+                table-index Token.from-index
             ) @dst value!
             @src:succ
             @dst:succ

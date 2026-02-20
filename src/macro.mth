@@ -29,7 +29,7 @@ table +Mirth |- Macro {
     def qname-hard [ +Mirth |- Macro -- QName ] { ~qname force! }
     def qname-soft [ +Mirth |- Macro -- Maybe(QName) ] { ~qname @? bind(ready?) }
 
-    def >Int [ +Mirth |- Macro -- Int ] { index >Int }
+    def >Int [ +Mirth |- Macro -- Int ] { index int }
 
     def Prim [ +Mirth |- Str Int MacroAction -- Macro ] {
         >action >arity

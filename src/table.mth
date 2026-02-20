@@ -149,7 +149,7 @@ def table-qname [ +Mirth |- Table Str Int -- QName ] {
 
 def table-word-new! [ +Mirth |- Table Str Nat doc:Maybe(Str) -- Word ] {
     over2 head dup >head >body None >sig?
-    dup >arity over Name >name >Int table-qname >qname Word.New!
+    dup >arity over Name >name int table-qname >qname Word.New!
     qname> over PropLabel.WordQName prop over ~qname !
 }
 
@@ -158,7 +158,7 @@ def table-new! [ +Mirth |- owner:Maybe(Token) head:Token name:Name state:PropSta
     "Holds the number of allocated table elements." Some >doc
     @head >head
     "NumBuffer" Name >name
-    8 bytes >size
+    8u >size
     Buffer.Make! >num-buffer
 
     Table.Make! >self

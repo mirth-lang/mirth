@@ -23,7 +23,7 @@ table +Mirth |- Package {
             { Some -> nip Some }
             { None ->
                 package-search-paths
-                map(over name >Str >Path rdip:join)
+                map(over name str Path join)
                 find(rdip:is-directory?)
                 tuck swap path!
             }

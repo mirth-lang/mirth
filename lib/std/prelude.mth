@@ -239,12 +239,28 @@ inline def cond1(p1,f1,p2,f2,p3,f3,p4,f4,p5,f5,g) [
 
 inline {
     def-type EnumValue I64
-    def Int.>EnumValue-unsafe [ Int -- EnumValue ] { >I64-unsafe }
-    def I64.>EnumValue [ I64 -- EnumValue ] { }
+    def Int.enum-value [ Int -- EnumValue ] { i64 }
+    def I64.enum-value [ I64 -- EnumValue ] { }
+    def I32.enum-value [ I32 -- EnumValue ] { i64 }
+    def I16.enum-value [ I16 -- EnumValue ] { i64 }
+    def  I8.enum-value [ I8  -- EnumValue ] { i64 }
+    def Nat.enum-value [ Nat -- EnumValue ] { i64 }
+    def U64.enum-value [ U64 -- EnumValue ] { i64 }
+    def U32.enum-value [ U32 -- EnumValue ] { i64 }
+    def U16.enum-value [ U16 -- EnumValue ] { i64 }
+    def  U8.enum-value [ U8  -- EnumValue ] { i64 }
 
     def-type TableIndex U64
-    def Int.>TableIndex-clamp [ Int -- TableIndex ] { >U64-clamp }
-    def U64.>TableIndex [ U64 -- TableIndex ] { }
+    def Int.table-index [ Int -- TableIndex ] { nat u64 }
+    def I64.table-index [ I64 -- TableIndex ] { int table-index }
+    def I32.table-index [ I32 -- TableIndex ] { int table-index }
+    def I16.table-index [ I16 -- TableIndex ] { int table-index }
+    def  I8.table-index [ I8  -- TableIndex ] { int table-index }
+    def Nat.table-index [ Nat -- TableIndex ] { u64 }
+    def U64.table-index [ U64 -- TableIndex ] { }
+    def U32.table-index [ U64 -- TableIndex ] { u64 }
+    def U16.table-index [ U64 -- TableIndex ] { u64 }
+    def  U8.table-index [ U64 -- TableIndex ] { u64 }
 }
 
 data OS {
@@ -253,17 +269,15 @@ data OS {
     2 Linux
     3 Mac
     --
-    inline {
-        def Min [ OS ] { OS.Unknown }
-        def Max [ OS ] { OS.Mac }
-        def +World.running-os [ +World -- +World OS ] { prim-sys-os >OS }
-        def >Int [ OS -- Int ] { enum-value >Int }
-        def = [ OS OS -- Bool ] { on2:>Int = }
-    }
-    def I64.>OS [ I64 -- OS ] { >Int >OS }
-    def Int.>OS [ Int -- OS ] {
-        dup OS.Min OS.Max on2:>Int in-range if(
-            >EnumValue-unsafe OS.from-enum-value-unsafe,
+    inline def Min [ OS ] { OS.Unknown }
+    inline def Max [ OS ] { OS.Mac }
+    inline def +World.running-os [ +World |- OS ] { prim-sys-os OS.I64 }
+    inline def int [ OS -- Int ] { enum-value int }
+    inline def = [ OS OS -- Bool ] { on2:enum-value = }
+    inline def I64 [ I64 -- OS ] { int OS.Int }
+    def Int [ Int -- OS ] {
+        dup OS.Min OS.Max on2:int in-range if(
+            enum-value OS.from-enum-value-unsafe,
             drop OS.Unknown
         )
     }
@@ -287,24 +301,21 @@ data Arch {
     2 AMD64
     3 ARM64
     --
-    inline {
-        def Min [ Arch ] { Arch.Unknown }
-        def Max [ Arch ] { Arch.ARM64 }
-        def +World.running-arch [ +World -- +World Arch ] { prim-sys-arch >Arch }
-        def >Int [ Arch -- Int ] { enum-value >Int }
-        def = [ Arch Arch -- Bool ] { on2:>Int = }
-    }
-    def I64.>Arch [ I64 -- Arch ] { >Int >Arch }
-    def Int.>Arch [ Int -- Arch ] {
-        dup Arch.Min Arch.Max on2:>Int in-range if(
-            >EnumValue-unsafe Arch.from-enum-value-unsafe,
+    inline def Min [ Arch ] { Arch.Unknown }
+    inline def Max [ Arch ] { Arch.ARM64 }
+    inline def +World.running-arch [ +World -- +World Arch ] { prim-sys-arch Arch.I64 }
+    inline def int [ Arch -- Int ] { enum-value int }
+    inline def = [ Arch Arch -- Bool ] { on2:int = }
+    inline def I64 [ I64 -- Arch ] { int Arch.Int }
+    def Int [ Int -- Arch ] {
+        dup Arch.Min Arch.Max on2:int in-range if(
+            enum-value Arch.from-enum-value-unsafe,
             drop Arch.Unknown
         )
     }
 }
 
-# TODO: require +World for these
-inline def raw-argc [ +World +Unsafe |- Int ] { prim-sys-argc >Int }
+inline def raw-argc [ +World +Unsafe |- Int ] { prim-sys-argc int }
 inline def raw-argv [ +World +Unsafe |- Ptr ] { prim-sys-argv }
 
 ||| Dig up the third value, placing it on top. The inverse of <b>bury</b>.
@@ -440,12 +451,19 @@ inline def on3(f,g,h) [
     dip:on2(f,g) dip_:dip_(h)
 }
 
+inline def on3(f) [ *a |- (x -- y) x x x -- y y y ] {
+    dip(dip(f) f) f
+}
+
 ||| Apply <b>f</b> on fourth value, <b>g</b> on third value, <b>h</b> on second value, and <b>i</b> on top value.
 inline def on4(f,g,h,i) [
     ( *a x1 -- *b x2, *b y1 -- *c y2, *c z1 -- *d z2, *d w1 -- *e w2 )
     *a x1 y1 z1 w1 -- *e x2 y2 z2 w2
 ] {
     dip:on3(f,g,h) dip_:dip_:dip_(i)
+}
+inline def on4(f) [ *a |- (x -- y) x x x x -- y y y y ] {
+    dip(dip(dip(f) f) f) f
 }
 
 ||| Apply <b>f</b> on second pair of values, and <b>g</b> on top pair of values.
@@ -556,9 +574,8 @@ def partial-compare-via-eq-lt (eq {=}, lt {<}) [ (a a -- Bool, a a -- Bool) a a 
 }
 
 inline {
-    def div (f {divmod}) [ ( a b -- c d ) a b -- c ] { f drop }
-    def mod (f {divmod}) [ ( a b -- c d ) a b -- d ] { f nip  }
 
+    def divmod (f{.div}, g{.mod}) [ *x |- (a b -- c, a b -- d) a b -- c d ] { sip2:f g }
     def == (eq {=})  [ (*z a b -- *z c) *z a b -- *z c ] { eq }
     def >  (lt {<})  [ (*z a b -- *z c) *z b a -- *z c ] { swap lt }
     def >= (le {<=}) [ (*z a b -- *z c) *z b a -- *z c ] { swap le }
@@ -574,18 +591,10 @@ inline {
     def 0min     (min {.min    }) [ (*z a Nat -- *z b) *z a -- *z b ] { 0u min }
     def 0max     (max {.max    }) [ (*z a Nat -- *z b) *z a -- *z b ] { 0u max }
 
-    def 1+ (f {+}) [ (*z a Nat -- *z b) *z a -- *z b ] { 1u f }
-    def 1- (f {-}) [ (*z a Nat -- *z b) *z a -- *z b ] { 1u f }
-
-    def 2* (f {*}) [ (*z a Nat -- *z b) *z a -- *z b ] { 2u f }
-    def 2/ (f {/}) [ (*z a Nat -- *z b) *z a -- *z b ] { 2u f }
-    def 2divmod (f {divmod}) [ (*z a Nat -- *z b) *z a -- *z b ] { 2u f }
-    def 2div    (f {2divmod}) [ (*z a -- *z c d) *z a -- *z c ] { f drop }
-    def 2mod    (f {2divmod}) [ (*z a -- *z c d) *z a -- *z d ] { f nip  }
-
     def max-via-lt (lt {<}) [ (a a -- Bool) a a -- a ] { dup2      lt if(nip, drop) }
     def min-via-lt (lt {<}) [ (a a -- Bool) a a -- a ] { dup2 swap lt if(nip, drop) }
-    def in-range (le1 {<=}, le2 {<=}) [ (b a -- Bool, a b -- Bool) a b b -- Bool ] {
+    def clamp-via-min-max (f {min}, g {max}) [ *x |- (a c -- d, d b -- e) a b c -- e ] { swap dip:f g }
+    def in-range (le1 {<=}, le2 {<=}) [ *x |- (b a -- Bool, a b -- Bool) a b b -- Bool ] {
         dip(swap dup dip:le1) rotl if(le2, drop2 False)
     }
 }
@@ -596,28 +605,19 @@ def clamp-via-lt (lt {<}) [ (a a -- Bool) a a a -- a ] { dip(max-via-lt:lt) min-
 # Numbers #
 ###########
 
-||| Rational numbers.
-data Rat { Unsafe [ Int Nat ] }
-
-||| Size in bytes.
-struct Size { Int }
-
-||| Byte offset into a structure or buffer.
-struct Offset { Int }
-
 inline {
-    def |Byte| [ Size ] { 1 Size }
-    def |U8|   [ Size ] { 1 Size }
-    def |U16|  [ Size ] { 2 Size }
-    def |U32|  [ Size ] { 4 Size }
-    def |U64|  [ Size ] { 8 Size }
-    def |I8|   [ Size ] { 1 Size }
-    def |I16|  [ Size ] { 2 Size }
-    def |I32|  [ Size ] { 4 Size }
-    def |I64|  [ Size ] { 8 Size }
-    def |F32|  [ Size ] { 4 Size }
-    def |F64|  [ Size ] { 8 Size }
-    def |Ptr|  [ Size ] { prim-ptr-size >Int Size }
+    def |Byte| [ Nat ] { 1u }
+    def |U8|   [ Nat ] { 1u }
+    def |U16|  [ Nat ] { 2u }
+    def |U32|  [ Nat ] { 4u }
+    def |U64|  [ Nat ] { 8u }
+    def |I8|   [ Nat ] { 1u }
+    def |I16|  [ Nat ] { 2u }
+    def |I32|  [ Nat ] { 4u }
+    def |I64|  [ Nat ] { 8u }
+    def |F32|  [ Nat ] { 4u }
+    def |F64|  [ Nat ] { 8u }
+    def |Ptr|  [ Nat ] { prim-ptr-size nat }
 }
 
 data +Unsafe { +Unsafe }
@@ -647,22 +647,15 @@ data Ptr? {
 inline patch Ptr {
     def >Ptr? [ Ptr -- Ptr? ] { Ptr?.Unsafe }
 
-    def = (f{ptr=}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
-    def + (f{ptr+}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
+    # def = (f{ptr=}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
+    # def + (f{ptr+}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
     # def - (f{ptr-}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
     # def < (f{ptr<}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
     # def <= (f{ptr<=}) [ *ctx |- ( a ptr:Ptr -- b ) a Ptr -- b ] { >ptr f }
 
-    def ptr=  [ Ptr ptr:Ptr -- Bool ] { ptr> prim-ptr-eq }
+    # def ptr=  [ Ptr ptr:Ptr -- Bool ] { ptr> prim-ptr-eq }
     # def ptr<  [ +Unsafe Ptr ptr:Ptr -- +Unsafe Bool ] { ptr> prim-ptr-lt }
     # def ptr<= [ +Unsafe Ptr ptr:Ptr -- +Unsafe Bool ] { ptr> prim-ptr-le }
-
-    ||| Add byte offset to Ptr.
-    def offset+ [ +Unsafe |- Ptr offset:Offset -- Ptr ] {
-        dip(offset> >Int >I64-unsafe) prim-ptr-add
-    }
-    def size+ [ +Unsafe |- Ptr size:Size -- Ptr ] { size> >Offset + }
-    # def ptr- [ Ptr ptr:Ptr -- Offset ] { ptr> prim-ptr-sub >Int >Offset }
 
     def @Ptr [ Ptr +Unsafe -- Ptr +Unsafe ] { prim-ptr-get }
     def !Ptr [ Ptr Ptr +Unsafe -- +Unsafe ] { prim-ptr-set }
@@ -689,14 +682,56 @@ inline patch Ptr {
     def !F32 [ +Unsafe |- F32 Ptr -- ] { prim-f32-set }
     def !F64 [ +Unsafe |- F64 Ptr -- ] { prim-f64-set }
 
-    def alloc   [ +Unsafe |-     Size -- Ptr ] { >Int >U64-wrap prim-ptr-alloc   }
-    def realloc [ +Unsafe |- Ptr Size -- Ptr ] { >Int >U64-wrap prim-ptr-realloc }
-    def copy    [ +Unsafe |- Ptr Size Ptr -- ] { dip(>Int >U64-wrap) prim-ptr-copy }
-    def fill    [ +Unsafe |- U8  Size Ptr -- ] { dip(>Int >U64-wrap) prim-ptr-fill }
+    def alloc   [ +Unsafe |-     U64 -- Ptr ] { prim-ptr-alloc   }
+    def realloc [ +Unsafe |- Ptr U64 -- Ptr ] { prim-ptr-realloc }
+    def copy    [ +Unsafe |- Ptr U64 Ptr -- ] { prim-ptr-copy    }
+    def fill    [ +Unsafe |- U8  U64 Ptr -- ] { prim-ptr-fill    }
 
-    def free    [ Ptr +Unsafe -- +Unsafe ] { prim-ptr-free }
-    def erase   [ Size Ptr +Unsafe -- +Unsafe ] { dip2(0u8) fill }
+    def free    [ +Unsafe |- Ptr      -- ] { prim-ptr-free }
+    def erase   [ +Unsafe |- U64 Ptr -- ] { dip2(0u8) fill }
 }
+
+inline patch [ Ptr Ptr ] {
+    def =  [            Ptr Ptr -- Bool ] { prim-ptr-eq }
+    # def <  [ +Unsafe |- Ptr Ptr -- Bool ] { prim-ptr-lt }
+    # def <= [ +Unsafe |- Ptr Ptr -- Bool ] { prim-ptr-le }
+}
+
+inline {
+    patch [ Ptr Int ] { def - [ +Unsafe |- Ptr Int -- Ptr ] { negate + } }
+    patch [ Ptr I64 ] { def - [ +Unsafe |- Ptr I64 -- Ptr ] { negate + } }
+    patch [ Ptr I32 ] { def - [ +Unsafe |- Ptr I32 -- Ptr ] { negate + } }
+    patch [ Ptr I16 ] { def - [ +Unsafe |- Ptr I16 -- Ptr ] { negate + } }
+    patch [ Ptr I8  ] { def - [ +Unsafe |- Ptr I8  -- Ptr ] { negate + } }
+    patch [ Ptr Nat ] { def - [ +Unsafe |- Ptr Nat -- Ptr ] { negate + } }
+    patch [ Ptr U64 ] { def - [ +Unsafe |- Ptr U64 -- Ptr ] { negate + } }
+    patch [ Ptr U32 ] { def - [ +Unsafe |- Ptr U32 -- Ptr ] { negate + } }
+    patch [ Ptr U16 ] { def - [ +Unsafe |- Ptr U16 -- Ptr ] { negate + } }
+    patch [ Ptr U8  ] { def - [ +Unsafe |- Ptr U8  -- Ptr ] { negate + } }
+
+    patch [ Ptr Int ] { def + [ +Unsafe |- Ptr Int -- Ptr ] { i64 swap prim-ptr-add } }
+    patch [ Ptr I64 ] { def + [ +Unsafe |- Ptr I64 -- Ptr ] {     swap prim-ptr-add } }
+    patch [ Ptr I32 ] { def + [ +Unsafe |- Ptr I32 -- Ptr ] { i64 swap prim-ptr-add } }
+    patch [ Ptr I16 ] { def + [ +Unsafe |- Ptr I16 -- Ptr ] { i64 swap prim-ptr-add } }
+    patch [ Ptr I8  ] { def + [ +Unsafe |- Ptr I8  -- Ptr ] { i64 swap prim-ptr-add } }
+    patch [ Ptr Nat ] { def + [ +Unsafe |- Ptr Nat -- Ptr ] { i64 swap prim-ptr-add } }
+    patch [ Ptr U64 ] { def + [ +Unsafe |- Ptr U64 -- Ptr ] { nat i64 swap prim-ptr-add } }
+    patch [ Ptr U32 ] { def + [ +Unsafe |- Ptr U32 -- Ptr ] { nat i64 swap prim-ptr-add } }
+    patch [ Ptr U16 ] { def + [ +Unsafe |- Ptr U16 -- Ptr ] { nat i64 swap prim-ptr-add } }
+    patch [ Ptr U8  ] { def + [ +Unsafe |- Ptr U8  -- Ptr ] { nat i64 swap prim-ptr-add } }
+
+    patch [ Int Ptr ] { def + [ +Unsafe |- Int Ptr -- Ptr ] { dip:i64 prim-ptr-add } }
+    patch [ I64 Ptr ] { def + [ +Unsafe |- I64 Ptr -- Ptr ] {         prim-ptr-add } }
+    patch [ I32 Ptr ] { def + [ +Unsafe |- I32 Ptr -- Ptr ] { dip:i64 prim-ptr-add } }
+    patch [ I16 Ptr ] { def + [ +Unsafe |- I16 Ptr -- Ptr ] { dip:i64 prim-ptr-add } }
+    patch [ I8  Ptr ] { def + [ +Unsafe |- I8  Ptr -- Ptr ] { dip:i64 prim-ptr-add } }
+    patch [ Nat Ptr ] { def + [ +Unsafe |- Nat Ptr -- Ptr ] { dip:i64 prim-ptr-add } }
+    patch [ U64 Ptr ] { def + [ +Unsafe |- U64 Ptr -- Ptr ] { dip(nat i64) prim-ptr-add } }
+    patch [ U32 Ptr ] { def + [ +Unsafe |- U32 Ptr -- Ptr ] { dip(nat i64) prim-ptr-add } }
+    patch [ U16 Ptr ] { def + [ +Unsafe |- U16 Ptr -- Ptr ] { dip(nat i64) prim-ptr-add } }
+    patch [ U8  Ptr ] { def + [ +Unsafe |- U8  Ptr -- Ptr ] { dip(nat i64) prim-ptr-add } }
+}
+
 
 ##########
 # TUPLES #
@@ -798,7 +833,7 @@ min-mirth-revision 2025_04_13_001 {
         def trace-resource [ +a +Debug |- ] { prim-debug-trace-resource }
         def trace-stack    [ *a +Debug |- ] { prim-debug-trace-stack }
 
-        def get-num-refs   [ +Debug |- a -- Nat ] { prim-debug-get-num-refs >Nat }
+        def get-num-refs   [ +Debug |- a -- Nat ] { prim-debug-get-num-refs nat }
         def get-identity   [ +Debug |- a -- U64 ] { prim-debug-get-identity }
     }
 

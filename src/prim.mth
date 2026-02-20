@@ -239,15 +239,15 @@ data Prim {
     def Min [ Prim ] { Prim.Id }
     def Max [ Prim ] { Prim.SysArgv }
     def for(f) [ (*a Prim -- *a) *a -- *a ] {
-        Prim.Min >Int while (
-            dup Prim.Max >Int <=,
-            sip(>EnumValue-unsafe Prim.from-enum-value-unsafe f)
+        Prim.Min index while (
+            dup Prim.Max index <=,
+            sip(enum-value Prim.from-enum-value-unsafe f)
             1+
         ) drop
     }
 
-    def >Int [ Prim -- Int ] { enum-value >Int }
-    def =  [ Prim Prim -- Bool ] { on2:>Int = }
+    def index [ Prim -- Int ] { enum-value int }
+    def =  [ Prim Prim -- Bool ] { on2:index = }
 
     def name  [ +Mirth |- Prim -- Name  ] { str Name }
     def qname [ +Mirth |- Prim -- QName ] { sip:namespace str-arity dip:Name QName.Mk }

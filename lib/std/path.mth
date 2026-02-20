@@ -10,31 +10,27 @@ struct Path {
     Str
     --
     inline {
-        def Str.>Path { Path }
-        def >Str { /Path }
-        def =  { on2:>Str =  }
-        def <  { on2:>Str <  }
-        def <= { on2:>Str <= }
-        def >  { on2:>Str >  }
-        def >= { on2:>Str >= }
-        def <> { on2:>Str <> }
-        def compare { on2:>Str compare }
-        def empty?  { >Str empty? }
+        def str     { /Path }
+        def =       { on2:str =  }
+        def <       { on2:str <  }
+        def <=      { on2:str <= }
+        def compare { on2:str compare }
+        def empty?  { str empty? }
     }
 
     def join-with [ Path Str Path -- Path ] {
-        dip(dip:>Str cat) >Str cat >Path
+        dip(dip:str cat) str cat Path
     }
 
     def join [ +World Path Path -- +World Path ] { dip(running-os path-separator) join-with }
     def join-unix [ Path Path -- Path ] { dip("/") join-with }
 
     def split [ +World Path -- +World Nest(Str) ] {
-        /Path split-byte(running-os byte-is-path-separator?)
+        /Path unsafe:split-byte(running-os byte-is-path-separator?)
     }
 
     def split-last [ +World Path -- +World Path Maybe(Str) ] {
-        /Path split-last-byte(running-os byte-is-path-separator?) dip(Path)
+        /Path unsafe:split-last-byte(running-os byte-is-path-separator?) dip(Path)
     }
 
     def str; [ +Str Path -- +Str ] { /Path ; }

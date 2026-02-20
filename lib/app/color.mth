@@ -6,16 +6,16 @@ import std.prelude
 struct Color {
     red:F32 green:F32 blue:F32 alpha:F32
     --
-    inline def F64.rgba [ F64 F64 F64 F64 -- Color ] {     >F32 >alpha >F32 >blue >F32 >green >F32 >red Color }
-    inline def F64.rgb  [ F64 F64 F64     -- Color ] { 1.0 >F32 >alpha >F32 >blue >F32 >green >F32 >red Color }
-    inline def F32.rgba [ F32 F32 F32 F32 -- Color ] {          >alpha      >blue      >green      >red Color }
-    inline def F32.rgb  [ F32 F32 F32     -- Color ] { 1.0 >F32 >alpha      >blue      >green      >red Color }
+    inline def F64.rgba [ F64 F64 F64 F64 -- Color ] {     f32 >alpha f32 >blue f32 >green f32 >red Color }
+    inline def F64.rgb  [ F64 F64 F64     -- Color ] { 1.0 f32 >alpha f32 >blue f32 >green f32 >red Color }
+    inline def F32.rgba [ F32 F32 F32 F32 -- Color ] {         >alpha     >blue     >green     >red Color }
+    inline def F32.rgb  [ F32 F32 F32     -- Color ] { 1.0 f32 >alpha     >blue     >green     >red Color }
     def U32.rgb  [ U32 -- Color ] {
         \x
-        @x              0xFFu32 and >Int f32 255.0 >F32 / >blue
-        @x  8u32 rshift 0xFFu32 and >Int f32 255.0 >F32 / >green
-        @x 16u32 rshift 0xFFu32 and >Int f32 255.0 >F32 / >red
-        1.0 >F32 >alpha
+        @x              0xFFu32 and int f32 255.0 f32 / >blue
+        @x  8u32 rshift 0xFFu32 and int f32 255.0 f32 / >green
+        @x 16u32 rshift 0xFFu32 and int f32 255.0 f32 / >red
+        1.0 f32 >alpha
         Color
     }
 

@@ -105,7 +105,7 @@ def +C99.with-fresh-counter(f) [ +Mirth +C99 |- ( *a -- *b ) *a Nat -- *b Nat ] 
     fresh-counter dip(fresh-counter! f fresh-counter) fresh-counter!
 }
 
-def +C99.fresh-name-on!       [ +Mirth +C99 |- Str -- Str ] { fresh-nat! >Str cat }
+def +C99.fresh-name-on!       [ +Mirth +C99 |- Str -- Str ] { fresh-nat! str cat }
 def +C99.fresh-name!          [ +Mirth +C99 |-        Str ] { "v" fresh-name-on! }
 def +C99.fresh-resource-name! [ +Mirth +C99 |-        Str ] { "r" fresh-name-on! }
 
@@ -127,7 +127,7 @@ def c99-buffers! [ +Mirth +C99 |- ] { Buffer.for(c99-buffer!) }
 def c99-buffer! [ +Mirth +C99 |- Buffer -- ] {
     "static char " put
     dup cname put
-    "[" put size >Str put "] = {0};" put line
+    "[" put size str put "] = {0};" put line
 }
 def c99-buffer-call! [ +Mirth +C99Branch |- Buffer -- ] {
     C99ReprType.PTR push-value-expression!(cname put)
@@ -207,10 +207,10 @@ def c99-pack-tuple! [ +Mirth +C99Branch |- tag:Maybe(Tag) parts:List(StackTypePa
         "PTRMK(" put
         @tag if?(cname, "0") put
         "," put
-        "tup_new(" put @tuplen >Str put
+        "tup_new(" put @tuplen str put
         "),0)" put) >+tup
     Str("((TUP*)PTRPTR("; @+tup:resource-name ; "))";) \tup
-    c99-line(@tup put "->size = " put @tuplen >Str put ";" put)
+    c99-line(@tup put "->size = " put @tuplen str put ";" put)
     tuplen> pred \i
     parts> reverse-for(
         match {
@@ -219,7 +219,7 @@ def c99-pack-tuple! [ +Mirth +C99Branch |- tag:Maybe(Tag) parts:List(StackTypePa
             { ConsLabel -> dip:type-to-c99-repr pop-value-label! consume-as-VAL }
             { WithLabel -> dip:resource-to-c99-repr pop-resource-label! consume-as-VAL }
         }
-        c99-line(@tup put "->cells[" put @i >Str put "] = " put put ";" put)
+        c99-line(@tup put "->cells[" put @i str put "] = " put put ";" put)
         @i:pred
     )
     tag> drop
@@ -956,8 +956,8 @@ def c99-arrow! [ +Mirth +C99Branch |- Arrow -- ] { atoms for(c99-atom!) }
 def c99-atom! [ +Mirth +C99Branch |- Atom -- ] {
     +c99:options emit-debug-info and(dup op show-in-stack-trace?) then(
         +c99:c99-line("WORD_ATOM(" put
-            dup token row >Int >Str put ", " put
-            dup token col >Int >Str put ", " put
+            dup token row str put ", " put
+            dup token col str put ", " put
             dup token name? if?(>Str, "") put-cstr
             ");" put
         )
@@ -1020,18 +1020,18 @@ def c99-push-value! [ +Mirth +C99Branch |- PushValue -- ] {
     { Str -> c99-str! }
     { Int -> c99-int! }
     { Nat -> c99-nat! }
-    { U8  -> C99ReprType.U8  push-value-expression!(>Nat >Str put) }
-    { U16 -> C99ReprType.U16 push-value-expression!(>Nat >Str put) }
-    { U32 -> C99ReprType.U32 push-value-expression!(>Nat >Str put) }
-    { U64 -> C99ReprType.U64 push-value-expression!(>Nat >Str put "ULL" put) }
-    { I8  -> C99ReprType.I8  push-value-expression!(>Int >Str put) }
-    { I16 -> C99ReprType.I16 push-value-expression!(>Int >Str put) }
+    { U8  -> C99ReprType.U8  push-value-expression!(nat str put) }
+    { U16 -> C99ReprType.U16 push-value-expression!(nat str put) }
+    { U32 -> C99ReprType.U32 push-value-expression!(nat str put) }
+    { U64 -> C99ReprType.U64 push-value-expression!(nat str put "ULL" put) }
+    { I8  -> C99ReprType.I8  push-value-expression!(int str put) }
+    { I16 -> C99ReprType.I16 push-value-expression!(int str put) }
     { I32 -> C99ReprType.I32 push-value-expression!(
-        dup I32.Min = if(drop "INT32_MIN" put, >Int >Str put)) }
+        dup I32.Min = if(drop "INT32_MIN" put, int str put)) }
     { I64 -> C99ReprType.I64 push-value-expression!(
-        dup I64.Min = if(drop "INT64_MIN" put, >Int >Str put "LL" put)) }
-    { F32 -> C99ReprType.F32 push-value-expression!(>Str put) }
-    { F64 -> C99ReprType.F64 push-value-expression!(>Str put) }
+        dup I64.Min = if(drop "INT64_MIN" put, int str put "LL" put)) }
+    { F32 -> C99ReprType.F32 push-value-expression!(str put) }
+    { F64 -> C99ReprType.F64 push-value-expression!(str put) }
 }
 
 def c99-get-enum-value! [ +Mirth +C99Branch |- Data -- ] {
@@ -1058,7 +1058,7 @@ def c99-word! [ +Mirth +C99Branch |- List(Arg) Word -- ] {
 }
 
 field(Tag.~value-show, Tag, Str)
-def Tag.value-show [ +Mirth |- Tag -- Str ] { dup ~value-show memoize(dup value >Str) nip }
+def Tag.value-show [ +Mirth |- Tag -- Str ] { dup ~value-show memoize(dup value str) nip }
 
 def c99-tag-call! [ +Mirth +C99Branch |- List(Arg) Tag -- ] {
     dup prefer-inline? if(
@@ -1142,7 +1142,7 @@ def c99-label-pop-r! [ +Mirth +C99Branch |- Atom Label -- ] {
 }
 
 def c99-f64! [ +Mirth +C99Branch |- F64 -- ] {
-    C99ReprType.F64 push-value-expression!(>Str put)
+    C99ReprType.F64 push-value-expression!(str put)
 }
 
 def Int.I63Min [ Int ] { -0x4000_0000_0000_0000 }
@@ -1151,7 +1151,7 @@ def Int.in-i63-range? [ Int -- Bool ] { Int.I63Min Int.I63Max in-range }
 def Int.c99-radixes [ Int -- List(U32) ] {
     List(
         while(
-            0x1_0000_0000 divmod >U32-wrap dup ;
+            0x1_0000_0000 divmod u32 dup ;
             0x8000_0000u32 and 0= if(dup 0 <>, dup -1 <>)
         )
         drop
@@ -1160,15 +1160,15 @@ def Int.c99-radixes [ Int -- List(U32) ] {
 
 def c99-int/nat! [ +Mirth +C99Branch |- Int C99ReprType -- ] {
     >value-repr dup in-i63-range? if(
-        value-repr> push-value-expression!("WRAP_I63(" put >Str put "LL)" put),
+        value-repr> push-value-expression!("WRAP_I63(" put str put "LL)" put),
 
         c99-radixes >rad
-        @rad len >Str >size
+        @rad len str >size
         +c99:fresh-name! >name
         c99-line(
             "static struct BIG_S(" put @size put ") " put @name put
             " = { .refs=100, .cap=" put @size put ", .size=" put size> put
-            ", .radix={" put rad> for( str:hex; put "," put ) "} };" put
+            ", .radix={" put rad> for( Str:hex; put "," put ) "} };" put
         )
         c99-line(@name put ".refs++;" put)
 
@@ -1176,23 +1176,23 @@ def c99-int/nat! [ +Mirth +C99Branch |- Int C99ReprType -- ] {
         +C99Value push-value!
     )
 }
-def c99-int! [ +Mirth +C99Branch |- Int -- ] {      C99ReprType.Int c99-int/nat! }
-def c99-nat! [ +Mirth +C99Branch |- Nat -- ] { >Int C99ReprType.Nat c99-int/nat! }
+def c99-int! [ +Mirth +C99Branch |- Int -- ] {     C99ReprType.Int c99-int/nat! }
+def c99-nat! [ +Mirth +C99Branch |- Nat -- ] { int C99ReprType.Nat c99-int/nat! }
 
 def c99-str! [ +Mirth +C99Branch |- Str -- ] {
     C99ReprType.STR new-value! >+str
-    dup num-bytes 4090 bytes > if(
+    dup num-bytes 4090 > if(
         c99-line("STRLIT(" put @+str:value-name put "," put)
         c99-nest(
             c99-line(dup put-cstr-long "," put)
-            c99-line(dup num-bytes >Str put)
+            c99-line(dup num-bytes str put)
         )
         c99-line(");" put),
 
         c99-line("STRLIT(" put
             @+str:value-name put ", " put
             dup put-cstr ", " put
-            dup num-bytes >Str put ");" put)
+            dup num-bytes str put ");" put)
     ) drop
 
     +str> push-value!
@@ -1390,7 +1390,7 @@ struct C99DataUnitRepr {
         )
         c99-line("void " put @self cname put "_trace_(VAL i, int fd) {" put)
         @self tag data name >Str \msg
-        c99-nest:c99-line("write(fd," put @msg put-cstr "," put @msg num-bytes >Str put ");" put)
+        c99-nest:c99-line("write(fd," put @msg put-cstr "," put @msg num-bytes str put ");" put)
         c99-line("}" put)
     }
 
@@ -1436,7 +1436,7 @@ struct C99DataEnumRepr {
                 \tag
                 c99-line(
                     @tag cname put
-                    " = " put @tag value str:hex; put
+                    " = " put @tag value Str:hex; put
                     "," put
                 )
             )
@@ -1474,8 +1474,8 @@ struct C99DataEnumRepr {
 
         c99-line("static void " put @self cname put "_trace_ (VAL vself, int fd) {" put)
         c99-nest(
-            Str("<" ; @self data name >Str ; ">" ;) \msg
-            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+            Str("<" ; @self data name str ; ">" ;) \msg
+            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
         )
         c99-line("}" put)
     }
@@ -1601,11 +1601,11 @@ struct C99DataTransRepr {
         c99-line("static void " put @self cname put "_trace_ (VAL v, int fd) {" put)
         c99-nest(
             Str(@self tag name >Str ; "[" ;) \msg
-            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
             c99-line("v.tag = " put @self input-tycon c99-repr-tag put ";" put)
             c99-line(@self input-tycon c99-repr-prefix put "_trace_(v, fd);" put)
             "]" !msg
-            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
         )
         c99-line("}" put)
 
@@ -1745,7 +1745,7 @@ struct C99DataStructRepr {
         c99-line("static void " put @self cname put "_trace_ (VAL vself, int fd) {" put)
         c99-nest(
             Str("<" ; @self data name >Str ; ">" ;) \msg
-            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
         )
         c99-line("}" put)
 
@@ -1895,15 +1895,15 @@ def c99-inputs-to-struct-fields [ +Mirth |- List(StackTypePart) -- List(C99DataS
     reverse-for(
         dup >input
         match {
-            { Cons -> sip:c99-repr tycon? if?(name mangled, @i >Str @i:1+) }
-            { With -> sip:c99-repr tycon? if?(name mangled, @i >Str @i:1+) }
+            { Cons -> sip:c99-repr tycon? if?(name mangled, @i str @i:1+) }
+            { With -> sip:c99-repr tycon? if?(name mangled, @i str @i:1+) }
             { ConsLabel -> dip:c99-repr name mangled }
             { WithLabel -> dip:c99-repr name mangled }
         }
         \name >c99-repr
         0 \j
         @names for(@name = then(@j:1+)) @name @names:cons
-        "m" @j 0> if(@name "_" cat @j >Str cat, @name) cat >cname
+        "m" @j 0> if(@name "_" cat @j str cat, @name) cat >cname
         C99DataStructField @fields:cons
     )
     @fields
@@ -2050,7 +2050,7 @@ struct C99DataSumRepr {
                 \tag
                 c99-line(
                     @tag cname put
-                    " = " put @tag value str:hex; put
+                    " = " put @tag value Str:hex; put
                     "," put
                 )
             )
@@ -2134,7 +2134,7 @@ struct C99DataSumRepr {
         c99-line("void " put @self cname put "_trace_ (VAL v, int fd) {" put)
         c99-nest(
             Str("<" ; @self data name >Str ; ">" ;) \msg
-            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+            c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
         )
         c99-line("}" put)
         @self needs-refcounting? then(
@@ -3497,7 +3497,7 @@ def c99-unpack-closure-vars! [ +Mirth +C99Branch |- List(Var) -- +closure:+Maybe
                     "((TUP*)PTRPTR(" put
                     @tup put
                     "))->cells[" put
-                    @i >Str put
+                    @i str put
                     "]" put
                 )
             )
@@ -3676,9 +3676,9 @@ def c99-block-enter! [ +Mirth |- Block +C99 -- +C99Branch ] {
                 Main -> drop "block",
                 Word -> name >Str " block" cat,
             ) put-cstr ", " put
-            dup token module source-path >Str put-cstr ", " put
-            dup token row >Int >Str put ", " put
-            dup token col >Int >Str put ");" put
+            dup token module source-path str put-cstr ", " put
+            dup token row str put ", " put
+            dup token col str put ");" put
         ) drop,
         drop
     )
@@ -3716,9 +3716,9 @@ def c99-word-enter! [ +Mirth +C99Branch |- Word -- ] {
         c99-line(
             "WORD_ENTER(" put
             dup name >Str put-cstr ", " put
-            dup body module source-path >Str put-cstr ", " put
-            dup body row >Int >Str put ", " put
-            dup body col >Int >Str put ");" put
+            dup body module source-path str put-cstr ", " put
+            dup body row str put ", " put
+            dup body col str put ");" put
         )
     ) drop
 }
@@ -3773,11 +3773,11 @@ def c99-table-def! [ +Mirth +C99 |- Table -- ] {
 
     c99-line("static void " put @self cname put "_trace_ (VAL v, int fd) {" put)
     c99-nest(
-        Str(@self name >Str ; "[" ;) \msg
-        c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+        Str(@self name str ; "[" ;) \msg
+        c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
         c99-line("u64_trace_(MKU64(v.data.u64), fd);" put)
         "]" !msg
-        c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes >Str put ");" put)
+        c99-line("write(fd, " put @msg put-cstr ", " put @msg num-bytes str put ");" put)
     )
     c99-line("}" put)
 }
@@ -3805,9 +3805,9 @@ def c99-main! [ +Mirth +C99 |- Arrow -- ] {
         options emit-debug-info then(
             c99-line("WORD_ENTER(" put
                 "\"<main>\", " put
-                dup token-start module source-path >Str put-cstr ", " put
-                dup token-start row >Int >Str put ", " put
-                dup token-start col >Int >Str put ");" put)
+                dup token-start module source-path str put-cstr ", " put
+                dup token-start row str put ", " put
+                dup token-start col str put ");" put)
         )
         True \reachable
         List.Nil \env

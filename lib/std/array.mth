@@ -11,7 +11,7 @@ patch Array {
     def Nil [ Array(a) ] { prim-array-nil }
 
     ||| Create an array with n copies of the given value.
-    def New [ a Nat -- Array(a) ] { >U64-clamp prim-array-new }
+    def New [ a Nat -- Array(a) ] { u64-clamp prim-array-new }
 
     ||| Build an array, piece by piece via `+ArrayBuilder`, and give
     ||| a fill value. For example, `Array(10 ; 20 ; 30 ; 0)`
@@ -27,7 +27,7 @@ patch Array {
     }
 
     ||| Get the number of elements in this array.
-    def len [ Array(a) -- Nat ] { prim-array-len >Nat }
+    def len [ Array(a) -- Nat ] { prim-array-len nat }
 
     ||| Concatenate two arrays. If the first array is unique and has enough
     ||| space to absorb the second array's elements, this is done in-place
@@ -62,11 +62,11 @@ patch Array {
 
     ||| Get a value from an array at the given index.
     ||| If the index is out of bounds, panic.
-    def get [ Nat Array(a) -- a ] { swap >U64-clamp prim-array-get }
+    def get [ Nat Array(a) -- a ] { swap u64-clamp prim-array-get }
 
     ||| Set an array value at a given index.
     ||| If the index is out of bounds, panic.
-    def set [ a Nat Array(a) -- Array(a) ] { swap >U64-clamp dig prim-array-set }
+    def set [ a Nat Array(a) -- Array(a) ] { swap u64-clamp dig prim-array-set }
 
     ||| Get a value from an array at the given index from the right.
     ||| If the index is out of bounds, return None.
@@ -77,12 +77,12 @@ patch Array {
     ||| Get a value from an array at the given index from the right.
     ||| If the index is out of bounds, panic.
     def get-right [ Nat Array(a) -- a ] {
-        sip(len swap - >Nat-else("Array access out of bounds." panic!)) get
+        sip(len swap - nat-else("Array access out of bounds." panic!)) get
     }
 
     ||| Set a value from an array at the given index from the right.
     def set-right [ a Nat Array(a) -- Array(a) ] {
-        sip(len swap - >Nat-else("Array access out of bounds." panic!)) set
+        sip(len swap - nat-else("Array access out of bounds." panic!)) set
     }
 
     ||| Push a value at the end of the array, expanding the array.
@@ -123,7 +123,7 @@ patch Array {
     ||| Expand array up to the given length, using the given value.
     ||| This is a no-op if the array is big enough already.
     def expand [ a Nat Array(a) -- Array(a) ] {
-        dip:>U64-clamp
+        dip:u64-clamp
         swap dig prim-array-expand
     }
 
@@ -140,8 +140,8 @@ patch Array {
     ||| And `1u 1u @array slice` returns an empty array.
     def slice [ Nat Nat Array(a) -- Array(a) ] {
         tuck dip2(len min)
-        dup dip(len min over - >U64-clamp)
-        dip2:>U64-clamp
+        dup dip(len min over - u64-clamp)
+        dip2:u64-clamp
         bury prim-array-slice
     }
 
@@ -164,7 +164,7 @@ patch Array {
         >array
         @array len \n
         @n 2u div count (
-            @n over sub-clamp @array:swap-index
+            @n over - nat @array:swap-index
         )
         array>
     }

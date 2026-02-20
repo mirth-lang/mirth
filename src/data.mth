@@ -129,7 +129,7 @@ patch +Mirth {
     def make-prim-data! [ +Mirth |- Str List(Var) Data List(Tag) Maybe(CType) -- ] {
         >ctype >tags >data >params >name
 
-        @params len >Int dup @data arity!
+        @params len int dup @data arity!
         @name Name @data name!
         name> swap QName.Prim @data PropLabel.DataQName prop @data ~qname !
         ctype> @data PropLabel.DataCType prop @data ~ctype? !
@@ -216,7 +216,7 @@ patch +Mirth {
     }
 
     def data-word-qname [ +Mirth |- Data Str Nat -- QName ] {
-        dip:Name >Int data-qname
+        dip:Name int data-qname
     }
 }
 
@@ -252,7 +252,7 @@ table +Mirth |- Tag {
             { Cons -> nip Left }
             { With -> nip Right }
             { _ ->
-                drop @self str("Unexpected output type for constructor "; qname;)
+                drop @self Str("Unexpected output type for constructor "; qname;)
                 @self .data head? if?(swap emit-error!, error!)
                 Type.Error @self data is-resource? if(Resource Right, Left)
             }
@@ -278,8 +278,8 @@ table +Mirth |- Tag {
     def num-type-inputs-from-sig [ +Mirth |- Tag -- Nat ] {
         dup sig? if?(
             sig-stack-length
-            over num-resource-inputs-from-sig sub-clamp
-            swap label-inputs-from-sig len sub-clamp,
+            over num-resource-inputs-from-sig -
+            swap label-inputs-from-sig len - nat,
             drop 0u
         )
     }
@@ -506,7 +506,7 @@ def elab-data-header! [ +Mirth Data |- SyntaxDataHeader -- ] {
         else(@head "Expected type name." emit-fatal-error!)
     elab-def-head
     @head Some @data head?!
-    arity> >Int @data arity!
+    arity> int @data arity!
     name> @data name!
     @data PropLabel.DataQName >label Prop @data ~qname !
     @head args @data PropLabel.DataParams prop(elab-data-params!) @data ~params !

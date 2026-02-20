@@ -10,35 +10,50 @@ def main [ +World -- +World ] {
     +Tests.Start!
 
     "Codepoint.size-utf-16" test (
-        2u => ( 119056 >Codepoint-unsafe num-utf-16-units )
-        1u => (     97 >Codepoint-unsafe num-utf-16-units )
-        1u => (  22899 >Codepoint-unsafe num-utf-16-units )
+        119056 codepoint num-utf-16-units =>: 2u
+        97     codepoint num-utf-16-units =>: 1u
+        22899  codepoint num-utf-16-units =>: 1u
     )
 
     "Codepoint.emit;" test (
-        "💄" => ( Str( 128132 >Codepoint-unsafe emit; ) )
-        "a" => ( Str( 97 >Codepoint-unsafe emit; ) )
-        "女" => ( Str( 22899 >Codepoint-unsafe emit; ) )
+        128132 codepoint Str:emit; =>: "💄"
+        97     codepoint Str:emit; =>: "a"
+        22899  codepoint Str:emit; =>: "女"
     )
 
     "Codepoint.repr;" test (
-        "128132u32 Codepoint" => ( Str( 128132 >Codepoint-unsafe repr; ) )
-            "97u32 Codepoint" => ( Str( 97 >Codepoint-unsafe repr; ) )
-         "22899u32 Codepoint" => ( Str( 22899 >Codepoint-unsafe repr; ) )
+        128132 codepoint Str:repr; =>: "128132u32 Codepoint"
+        97     codepoint Str:repr; =>:     "97u32 Codepoint"
+        22899  codepoint Str:repr; =>:  "22899u32 Codepoint"
+    )
+
+    "Codepoint.u+hex;" test (
+        128132 codepoint Str:u+hex; =>: "U+1F484"
+        97     codepoint Str:u+hex; =>: "U+61"
+        22899  codepoint Str:u+hex; =>: "U+5973"
     )
 
     "Str.codepoints-for" test (
-        List( 97 ; 129498 ; 127995 ; 8205 ; 9792 ; 65039 ; 99 ; ) map:>Codepoint-unsafe
-        => ( List( "a🧚🏻‍♀️c" codepoints-for:; ) )
+        List( "a🧚🏻‍♀️c" codepoints-for(int ;) )
+        =>: List( 97 ; 129498 ; 127995 ; 8205 ; 9792 ; 65039 ; 99 ; )
     )
 
     "Str.num-codepoints" test (
-        7u => ( "a🧚🏻‍♀️c" num-codepoints )
+        "" num-codepoints =>: 0u
+        "a" num-codepoints =>: 1u
+        "女" num-codepoints =>: 1u
+        "💄" num-codepoints =>: 1u
+        "a🧚🏻‍♀️c" num-codepoints =>: 7u
     )
 
-    "Str.num-utf-16" test (
-        9u => ( "a🧚🏻‍♀️c" num-utf-16-units )
+    "Str.num-utf-16-units" test (
+        "" num-utf-16-units =>: 0u
+        "a" num-utf-16-units =>: 1u
+        "女" num-utf-16-units =>: 1u
+        "💄" num-utf-16-units =>: 2u
+        "a🧚🏻‍♀️c" num-utf-16-units =>: 9u
     )
+
     +Tests.end!
 }
-# mirth-test # pout # 6 tests passed.
+# mirth-test # pout # 7 tests passed.

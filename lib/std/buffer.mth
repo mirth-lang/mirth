@@ -11,130 +11,136 @@ struct +Buffer {
     def +array [ +Buffer -- +Array(U8) ] { /+Buffer }
     def +array(f) [ (+Array(U8) |- *x -- *y) +Buffer |- *x -- *y ] { /+Buffer f +Buffer }
 
-    def New [ Size -- +Buffer ] { dip:0u8 >Nat-clamp +Array.New +Buffer }
+    def Nil [ +Buffer ] { +Array.Nil +Buffer }
+    def New [ Nat -- +Buffer ] { dip:0u8 +Array.New +Buffer }
     def rdrop [ +Buffer -- ] { /+Buffer rdrop }
-    def size [ +Buffer |- Size ] { +array:len@ >Size }
-    def base [ +Buffer |- Ptr  ] { +array:unsafe:base }
+    def size [ +Buffer |- Nat ] { +array:len@  }
+    def base [ +Buffer |- Ptr ] { +array:unsafe:base }
 
     ||| Resize buffer to given size.
-    def resize! [ +Buffer |- Size -- ] { 0u8 swap >Nat-clamp +array:resize! }
+    def resize! [ +Buffer |- Nat -- ] { 0u8 swap nat +array:resize! }
 
-    ||| Resize buffer only if the new size is larger,
-    ||| and resize by a factor of at least two.
-    def expand! [ +Buffer |- Size -- ] {
-        dup size > if(size 2 * max resize!, drop)
+    ||| Resize buffer only if the new size is larger.
+    def expand! [ +Buffer |- Nat -- ] {
+        dup size > if(resize!, drop)
     }
 
-    def erase-span! [ +Buffer |- Offset Size -- ] {
-        clamp-span! swap base unsafe(+ erase)
+    ||| </b>offset size erase-span!</b> -- replace all bytes in span by zero bytes
+    def erase-span! [ +Buffer |- offset:Nat size:Nat -- ] {
+        clamp-span! size> u64 offset> base unsafe(+ erase)
     }
 
-    def clamp-offset! [ +Buffer |- Offset -- Offset ] {
-        0 Offset
-        size offset
-        clamp
+    def clamp-offset! [ +Buffer |- Nat -- Nat ] {
+        size min
     }
 
-    def clamp-span! [ +Buffer |- Offset Size -- Offset Size ] {
-        0 bytes max over + >endix >index
-        @index:clamp-offset!
-        @endix:clamp-offset!
-        @index endix> index> - >Size
+    def clamp-span! [ +Buffer offset:Nat size:Nat |- ] {
+        @offset clamp-offset! \index
+        @offset @size + clamp-offset! \endix
+
+        @index !offset
+        @endix @index - nat !size
     }
 
-    def prepare-span! [ +Buffer |- Offset Size -- Offset ] {
-        over >Size + expand!
+    def prepare-span! [ +Buffer |- offset:Nat size:Nat -- offset:Nat ] {
+        size> @offset + expand!
     }
-    def prepare-aligned-span! [ +Buffer |- Nat Size -- Offset ] {
-        dup dip(* >Offset) prepare-span!
-    }
-
-    def with-span!(f) [ ( *a Ptr -- *b ) +Buffer |- *a Offset Size -- *b ] {
-        prepare-span! base unsafe:+ rdip:f
-    }
-    def with-aligned-span!(f)  [ ( *a Ptr -- *b ) +Buffer |- *a Nat Size -- *b ] {
-        prepare-aligned-span! base unsafe:+ rdip:f
+    def prepare-aligned-span! [ +Buffer |- index:Nat size:Nat -- offset:Nat ] {
+        index> @size * >offset prepare-span!
     }
 
-    def u8@  [ +Buffer |- Offset -- U8  ] { |U8|  with-span!         (unsafe:@U8 ) }
-    def u16@ [ +Buffer |- Nat    -- U16 ] { |U16| with-aligned-span! (unsafe:@U16) }
-    def u32@ [ +Buffer |- Nat    -- U32 ] { |U32| with-aligned-span! (unsafe:@U32) }
-    def u64@ [ +Buffer |- Nat    -- U64 ] { |U64| with-aligned-span! (unsafe:@U64) }
-    def i8@  [ +Buffer |- Offset -- I8  ] { |I8|  with-span!         (unsafe:@I8 ) }
-    def i16@ [ +Buffer |- Nat    -- I16 ] { |I16| with-aligned-span! (unsafe:@I16) }
-    def i32@ [ +Buffer |- Nat    -- I32 ] { |I32| with-aligned-span! (unsafe:@I32) }
-    def i64@ [ +Buffer |- Nat    -- I64 ] { |I64| with-aligned-span! (unsafe:@I64) }
-    def f32@ [ +Buffer |- Nat    -- F32 ] { |F32| with-aligned-span! (unsafe:@F32) }
-    def f64@ [ +Buffer |- Nat    -- F64 ] { |F64| with-aligned-span! (unsafe:@F64) }
+    def with-span!(f) [ ( *a Ptr -- *b ) +Buffer |- *a offset:Nat size:Nat -- *b ] {
+        prepare-span! offset> base unsafe:+ f
+    }
+    def with-aligned-span!(f)  [ ( *a Ptr -- *b ) +Buffer |- *a index:Nat size:Nat -- *b ] {
+        prepare-aligned-span! offset> base unsafe:+ f
+    }
 
-    def u8!  [ +Buffer |- U8  Offset -- ] { |U8|  with-span!         (unsafe:!U8 ) }
-    def u16! [ +Buffer |- U16 Nat    -- ] { |U16| with-aligned-span! (unsafe:!U16) }
-    def u32! [ +Buffer |- U32 Nat    -- ] { |U32| with-aligned-span! (unsafe:!U32) }
-    def u64! [ +Buffer |- U64 Nat    -- ] { |U64| with-aligned-span! (unsafe:!U64) }
-    def i8!  [ +Buffer |- I8  Offset -- ] { |I8|  with-span!         (unsafe:!I8 ) }
-    def i16! [ +Buffer |- I16 Nat    -- ] { |I16| with-aligned-span! (unsafe:!I16) }
-    def i32! [ +Buffer |- I32 Nat    -- ] { |I32| with-aligned-span! (unsafe:!I32) }
-    def i64! [ +Buffer |- I64 Nat    -- ] { |I64| with-aligned-span! (unsafe:!I64) }
-    def f32! [ +Buffer |- F32 Nat    -- ] { |F32| with-aligned-span! (unsafe:!F32) }
-    def f64! [ +Buffer |- F64 Nat    -- ] { |F64| with-aligned-span! (unsafe:!F64) }
+    def u8@  [ +Buffer |- Nat -- U8  ] { >offset |U8|  >size with-span!         (unsafe:@U8 ) }
+    def u16@ [ +Buffer |- Nat -- U16 ] { >index  |U16| >size with-aligned-span! (unsafe:@U16) }
+    def u32@ [ +Buffer |- Nat -- U32 ] { >index  |U32| >size with-aligned-span! (unsafe:@U32) }
+    def u64@ [ +Buffer |- Nat -- U64 ] { >index  |U64| >size with-aligned-span! (unsafe:@U64) }
+    def i8@  [ +Buffer |- Nat -- I8  ] { >offset |I8|  >size with-span!         (unsafe:@I8 ) }
+    def i16@ [ +Buffer |- Nat -- I16 ] { >index  |I16| >size with-aligned-span! (unsafe:@I16) }
+    def i32@ [ +Buffer |- Nat -- I32 ] { >index  |I32| >size with-aligned-span! (unsafe:@I32) }
+    def i64@ [ +Buffer |- Nat -- I64 ] { >index  |I64| >size with-aligned-span! (unsafe:@I64) }
+    def f32@ [ +Buffer |- Nat -- F32 ] { >index  |F32| >size with-aligned-span! (unsafe:@F32) }
+    def f64@ [ +Buffer |- Nat -- F64 ] { >index  |F64| >size with-aligned-span! (unsafe:@F64) }
+
+    def u8!  [ +Buffer |- U8  Nat -- ] { >offset |U8|  >size with-span!         (unsafe:!U8 ) }
+    def u16! [ +Buffer |- U16 Nat -- ] { >index  |U16| >size with-aligned-span! (unsafe:!U16) }
+    def u32! [ +Buffer |- U32 Nat -- ] { >index  |U32| >size with-aligned-span! (unsafe:!U32) }
+    def u64! [ +Buffer |- U64 Nat -- ] { >index  |U64| >size with-aligned-span! (unsafe:!U64) }
+    def i8!  [ +Buffer |- I8  Nat -- ] { >offset |I8|  >size with-span!         (unsafe:!I8 ) }
+    def i16! [ +Buffer |- I16 Nat -- ] { >index  |I16| >size with-aligned-span! (unsafe:!I16) }
+    def i32! [ +Buffer |- I32 Nat -- ] { >index  |I32| >size with-aligned-span! (unsafe:!I32) }
+    def i64! [ +Buffer |- I64 Nat -- ] { >index  |I64| >size with-aligned-span! (unsafe:!I64) }
+    def f32! [ +Buffer |- F32 Nat -- ] { >index  |F32| >size with-aligned-span! (unsafe:!F32) }
+    def f64! [ +Buffer |- F64 Nat -- ] { >index  |F64| >size with-aligned-span! (unsafe:!F64) }
+
+    ||| Get next index for a particular item size.
+    def next-index [ +Buffer |- Nat -- Nat ] {
+        1u max \size
+        size @size pred + @size div
+    }
 
     def u8;   [ +Buffer |- U8  -- ] { +Buffer -> push! +Buffer }
     def u8x2; [ +Buffer |- U8 U8 -- ] { dip:u8; u8; }
     def u8x3; [ +Buffer |- U8 U8 U8 -- ] { dip:u8x2; u8; }
     def u8x4; [ +Buffer |- U8 U8 U8 U8 -- ] { dip:u8x3; u8; }
 
-    def u16;   [ +Buffer |- U16 -- ] { size dup |U16| + resize! base unsafe(+ !U16) } # TODO alignment
+    def u16;   [ +Buffer |- U16 -- ] { |U16| next-index u16! }
     def u16x2; [ +Buffer |- U16 U16 -- ] { dip:u16; u16; }
     def u16x3; [ +Buffer |- U16 U16 U16 -- ] { dip:u16x2; u16; }
     def u16x4; [ +Buffer |- U16 U16 U16 U16 -- ] { dip:u16x3; u16; }
 
-    def u32;   [ +Buffer |- U32 -- ] { size dup |U32| + resize! base unsafe(+ !U32) } # TODO alignment
+    def u32;   [ +Buffer |- U32 -- ] { |U32| next-index u32! }
     def u32x2; [ +Buffer |- U32 U32 -- ] { dip:u32; u32; }
     def u32x3; [ +Buffer |- U32 U32 U32 -- ] { dip:u32x2; u32; }
     def u32x4; [ +Buffer |- U32 U32 U32 U32 -- ] { dip:u32x3; u32; }
 
-    def u64;   [ +Buffer |- U64 -- ] { size dup |U64| + resize! base unsafe(+ !U64) } # TODO alignment
+    def u64;   [ +Buffer |- U64 -- ] { |U64| next-index u64! }
     def u64x2; [ +Buffer |- U64 U64 -- ] { dip:u64; u64; }
     def u64x3; [ +Buffer |- U64 U64 U64 -- ] { dip:u64x2; u64; }
     def u64x4; [ +Buffer |- U64 U64 U64 U64 -- ] { dip:u64x3; u64; }
 
-    def i8;   [ +Buffer |- I8 -- ] { size dup 1B+ resize! base unsafe(+ !I8) }
+    def i8;   [ +Buffer |- I8 -- ] { |I8| next-index i8! }
     def i8x2; [ +Buffer |- I8 I8 -- ] { dip:i8; i8; }
     def i8x3; [ +Buffer |- I8 I8 I8 -- ] { dip:i8x2; i8; }
     def i8x4; [ +Buffer |- I8 I8 I8 I8 -- ] { dip:i8x3; i8; }
 
-    def i16;   [ +Buffer |- I16 -- ] { size dup |I16| + resize! base unsafe(+ !I16) } # TODO alignment
+    def i16;   [ +Buffer |- I16 -- ] { |I16| next-index i16! }
     def i16x2; [ +Buffer |- I16 I16 -- ] { dip:i16; i16; }
     def i16x3; [ +Buffer |- I16 I16 I16 -- ] { dip:i16x2; i16; }
     def i16x4; [ +Buffer |- I16 I16 I16 I16 -- ] { dip:i16x3; i16; }
 
-    def i32;   [ +Buffer |- I32 -- ] { size dup |I32| + resize! base unsafe(+ !I32) } # TODO alignment?
+    def i32;   [ +Buffer |- I32 -- ] { |I32| next-index i32! }
     def i32x2; [ +Buffer |- I32 I32 -- ] { dip:i32; i32; }
     def i32x3; [ +Buffer |- I32 I32 I32 -- ] { dip:i32x2; i32; }
     def i32x4; [ +Buffer |- I32 I32 I32 I32 -- ] { dip:i32x3; i32; }
 
-    def i64;   [ +Buffer |- I64 -- ] { size dup |I64| + resize! base unsafe(+ !I64) } # TODO alignment
+    def i64;   [ +Buffer |- I64 -- ] { |I64| next-index i64! }
     def i64x2; [ +Buffer |- I64 I64 -- ] { dip:i64; i64; }
     def i64x3; [ +Buffer |- I64 I64 I64 -- ] { dip:i64x2; i64; }
     def i64x4; [ +Buffer |- I64 I64 I64 I64 -- ] { dip:i64x3; i64; }
 
-    def f32;   [ +Buffer |- F32             -- ] { size dup |F32| + resize! base unsafe(+ !F32) } # TODO alignment
+    def f32;   [ +Buffer |- F32             -- ] { |F32| next-index f32! }
     def f32x2; [ +Buffer |- F32 F32         -- ] { dip:f32; f32; }
     def f32x3; [ +Buffer |- F32 F32 F32     -- ] { dip:f32x2; f32; }
     def f32x4; [ +Buffer |- F32 F32 F32 F32 -- ] { dip:f32x3; f32; }
 
-    def f64;   [ +Buffer |- F64             -- ] { size dup |F64| + resize! base unsafe(+ !F64) } # TODO alignment
+    def f64;   [ +Buffer |- F64             -- ] { |F64| next-index f64! }
     def f64x2; [ +Buffer |- F64 F64         -- ] { dip:f64; f64; }
     def f64x3; [ +Buffer |- F64 F64 F64     -- ] { dip:f64x2; f64; }
     def f64x4; [ +Buffer |- F64 F64 F64 F64 -- ] { dip:f64x3; f64; }
 
-    def u16be; [ +Buffer |- U16 -- ] { dup 8u16  rshift >U8-wrap  u8;    >U8-wrap  u8;    }
-    def u32be; [ +Buffer |- U32 -- ] { dup 16u32 rshift >U16-wrap u16be; >U16-wrap u16be; }
-    def u64be; [ +Buffer |- U64 -- ] { dup 32u64 rshift >U32-wrap u32be; >U32-wrap u32be; }
+    def u16be; [ +Buffer |- U16 -- ] { dup 8u16  rshift u8-wrap u8; u8-wrap u8;    }
+    def u32be; [ +Buffer |- U32 -- ] { dup 16u32 rshift u16-wrap u16be; u16-wrap u16be; }
+    def u64be; [ +Buffer |- U64 -- ] { dup 32u64 rshift u32-wrap u32be; u32-wrap u32be; }
 
-    def byte@ [ +Buffer |- Offset -- Byte ] { u8@ >Byte }
-    def byte! [ +Buffer |- Byte Offset -- ] { dip:>U8 u8! }
+    inline def byte@ [ +Buffer |- Nat -- Byte ] { u8@ byte }
+    inline def byte! [ +Buffer |- Byte Nat -- ] { dip:u8 u8! }
 
-    def str@ [ +Buffer |- Offset Size -- Str ] { tuck with-span!(swap unsafe:Str.ClonePtrSlice) }
-    def str! [ +Buffer |- Str Offset -- ] { over num-bytes with-span!(unsafe:!Str) }
+    def str@ [ +Unsafe +Buffer |- offset:Nat size:Nat -- Str ] { @size with-span!(swap unsafe:Str.ClonePtrSlice) }
+    def str! [ +Buffer |- Str Nat -- ] { >offset dup num-bytes >size with-span!(unsafe:!Str) }
 }

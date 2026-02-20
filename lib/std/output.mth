@@ -6,17 +6,17 @@ import std.byte
 import std.buffer
 import std.file
 
-def OUTPUT_BUFFER_SIZE [ Size ] { 4096 bytes }
+def OUTPUT_BUFFER_SIZE [ Nat ] { 4096u }
 
 struct +Output {
-    size: Size
+    size: Nat
     +file: +File
     +buffer: +Buffer
     --
 
     def start! [ +File -- +Output ] {
         >+file
-        0 bytes >size
+        0u >size
         OUTPUT_BUFFER_SIZE +Buffer.New >+buffer
         +Output
     }
@@ -25,20 +25,20 @@ struct +Output {
         flush! /+Output +file> ldrop
     }
 
-    def flush! [ +Output -- +Output ] {
+    def flush! [ +Output |- ] {
         +buffer:base >ptr size >size +file:unsafe:write-bytes! drop
-        0 bytes size!
+        0u size!
     }
 
-    def offset [ +Output -- +Output Offset ] {
-        size >Offset
+    def offset [ +Output |- Nat ] {
+        size
     }
 
-    def capacity-total [ +Output -- Size +Output ] { +buffer:size }
-    def capacity-remaining [ +Output -- Size +Output ] { capacity-total size - }
-    def full? [ +Output -- Bool +Output ] { capacity-remaining 0B= }
+    def capacity-total [ +Output |- Nat ] { +buffer:size }
+    def capacity-remaining [ +Output |- Nat ] { capacity-total size - nat }
+    def full? [ +Output |- Bool ] { capacity-remaining 0= }
 
-    def put [ Str +Output -- +Output ] {
+    def put [ +Output |- Str -- ] {
         dup num-bytes capacity-remaining > if(
             flush! dup num-bytes capacity-total >= if(
                 with-data(>size >ptr +file:unsafe:write-bytes! drop),
@@ -53,7 +53,7 @@ struct +Output {
     def put-byte [ Byte +Output -- +Output ] {
         full? then(flush!)
         offset +buffer:byte!
-        size:1B+
+        size:1+
     }
 
     def line [ +Output -- +Output ] {

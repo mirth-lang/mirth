@@ -31,7 +31,7 @@ def fact* [ Int Int -- Int ] {
 def Int.fib {
     dup 2 < if(
         id,
-        dup dip(1- fib) dip_(2 - fib) Int.+
+        dup dip(1- fib) dip_(2 - fib) prim-int-add # TODO stack namespace
     )
 }
 

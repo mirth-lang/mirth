@@ -4,10 +4,10 @@ import(std.path)
 import(std.world)
 
 def(should-be-directory, +World Str -- +World,
-   >Path is-directory? if("ok", "err") print)
+   Path is-directory? if("ok", "err") print)
 
 def(should-not-be-directory, +World Str -- +World,
-   >Path is-directory? if("err", "ok") print)
+   Path is-directory? if("err", "ok") print)
 
 def(main, +World -- +World,
     "src" should-be-directory

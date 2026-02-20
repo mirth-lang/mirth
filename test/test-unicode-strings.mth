@@ -11,8 +11,8 @@ def(hrule, +World -- +World,
 def(display-str!, Str +World -- +World,
     print("|" ; dup ; "|";)
     print(dup repr;)
-    print("num-bytes: " ; dup num-bytes >Int repr;)
-    print("bytes:" ; dup bytes-for(" "; >Int repr;))
+    print("num-bytes: " ; dup num-bytes int repr;)
+    print("bytes:" ; dup bytes-for(" "; int repr;))
     drop hrule)
 
 def(main, +World -- +World,

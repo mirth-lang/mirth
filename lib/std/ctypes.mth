@@ -3,476 +3,422 @@ module std.ctypes
 import std.prelude
 import std.str
 
+||| A representation of C's <b>char</b> type.
 inline patch CChar {
-    def >Int [ CChar -- Int ] { >I64 >Int }
-    def >I64 [ CChar -- I64 ] { CChar -> id }
-    def >I32 [ CChar -- I32 ] { >I64 >I32-unsafe }
-    def >I16 [ CChar -- I16 ] { >I64 >I16-unsafe }
-    def >I8  [ CChar -- I8  ] { >I64 >I8-unsafe }
-    def >U64 [ CChar -- U64 ] { >Int >U64-wrap }
-    def >U32 [ CChar -- U32 ] { >Int >U32-wrap }
-    def >U16 [ CChar -- U16 ] { >Int >U16-wrap }
-    def >U8  [ CChar -- U8  ] { >Int >U8-wrap  }
 
-    def Int.>CChar [ Int -- CChar ] { >I64-clamp CChar }
-    def I64.>CChar [ I64 -- CChar ] { CChar }
-    def I32.>CChar [ I32 -- CChar ] { >I64 CChar }
-    def I16.>CChar [ I16 -- CChar ] { >I64 CChar }
-    def  I8.>CChar [ I8  -- CChar ] { >I64 CChar }
-    def U64.>CChar [ U64 -- CChar ] { >Int >CChar }
-    def U32.>CChar [ U32 -- CChar ] { >U64 >CChar }
-    def U16.>CChar [ U16 -- CChar ] { >U64 >CChar }
-    def  U8.>CChar [ U8  -- CChar ] { >U64 >CChar }
+    ||| Signed conversions preserve the sign. Whether a char in C is signed or not is
+    ||| implementation defined, and we preserve that.
+    def int [ CChar -- Int ] { i64 int }
+    def i64 [ CChar -- I64 ] { CChar -> }
+    def i32 [ CChar -- I32 ] { i64 i32 }
+    def i16 [ CChar -- I16 ] { i64 i16 }
+    def i8  [ CChar -- I8  ] { i64 i8  }
+
+    ||| For the unsigned conversions, we go through u8-wrap because char in C is usually signed
+    ||| but people expect the negative bytes to map onto the positive ones, for instance when
+    ||| converting a char into a uint8_t.
+    def nat [ CChar -- Nat ] { u8 nat }
+    def u64 [ CChar -- U64 ] { u8 u64 }
+    def u32 [ CChar -- U32 ] { u8 u32 }
+    def u16 [ CChar -- U16 ] { u8 u16 }
+    def u8  [ CChar -- U8  ] { int u8-wrap }
 
     def repr; [ CChar +Str -- +Str ] { CChar -> repr; " CChar"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CChar) -- *y ) *x CChar -- *y CChar ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CChar)) -- *y ) *x CChar -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>signed char</b> type. This is different from <b>char</b> even though
+||| they are both usually signed.
 inline patch CIChar {
-    def >Int [ CIChar -- Int ] { >I64 >Int }
-    def >I64 [ CIChar -- I64 ] { CIChar -> id }
-    def >I32 [ CIChar -- I32 ] { >I64 >I32-unsafe }
-    def >I16 [ CIChar -- I16 ] { >I64 >I16-unsafe }
-    def >I8  [ CIChar -- I8  ] { >I64 >I8-unsafe  }
+    def int [ CIChar -- Int ] { i64 int }
+    def i64 [ CIChar -- I64 ] { CIChar -> }
+    def i32 [ CIChar -- I32 ] { i64 i32-unsafe }
+    def i16 [ CIChar -- I16 ] { i64 i16-unsafe }
+    def i8  [ CIChar -- I8  ] { i64 i8-unsafe  }
 
-    def Int.>CIChar [ Int -- CIChar ] { >I64-unsafe >CIChar }
-    def I64.>CIChar [ I64 -- CIChar ] { CIChar }
-    def I32.>CIChar [ I32 -- CIChar ] { >I64 >CIChar }
-    def I16.>CIChar [ I16 -- CIChar ] { >I64 >CIChar }
-    def  I8.>CIChar [ I8  -- CIChar ] { >I64 >CIChar }
+    ||| Unsigned conversions go through u8-wrap, like <b>CChar</b>.
+    def nat [ CIChar -- Nat ] { u8 nat }
+    def u64 [ CIChar -- U64 ] { u8 u64 }
+    def u32 [ CIChar -- U32 ] { u8 u32 }
+    def u16 [ CIChar -- U16 ] { u8 u16 }
+    def u8  [ CIChar -- U8  ] { int u8-wrap }
 
     def repr; [ CIChar +Str -- +Str ] { CIChar -> repr; " CIChar"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CIChar) -- *y ) *x CIChar -- *y CIChar ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CIChar)) -- *y ) *x CIChar -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>unsigned char</b> type. This should be the same as <b>U8</b> in any
+||| modern environment, but we don't necessarily assume that.
 inline patch CUChar {
-    def >Int [ CUChar -- Int ] { >U64 >Int }
-    def >Nat [ CUChar -- Nat ] { >U64 >Nat }
-    def >U64 [ CUChar -- U64 ] { CUChar -> id }
-    def >U32 [ CUChar -- U32 ] { >U64 >U32-wrap }
-    def >U16 [ CUChar -- U16 ] { >U64 >U16-wrap }
-    def >U8  [ CUChar -- U8  ] { >U64 >U8-wrap  }
+    def int [ CUChar -- Int ] { u64 int }
+    def i64 [ CUChar -- I64 ] { int i64 }
+    def i32 [ CUChar -- I32 ] { int i32 }
+    def i16 [ CUChar -- I16 ] { int i16 }
+    def i8  [ CUChar -- I8  ] { int i8  }
 
-    def Int.>CUChar [ Int -- CUChar ] { >U64-wrap CUChar }
-    def Nat.>CUChar [ Nat -- CUChar ] { >U64-wrap CUChar }
-    def U64.>CUChar [ U64 -- CUChar ] { CUChar }
-    def U32.>CUChar [ U32 -- CUChar ] { >U64 CUChar }
-    def U16.>CUChar [ U16 -- CUChar ] { >U64 CUChar }
-    def  U8.>CUChar [  U8 -- CUChar ] { >U64 CUChar }
+    def nat [ CUChar -- Nat ] { u64 nat }
+    def u64 [ CUChar -- U64 ] { CUChar -> }
+    def u32 [ CUChar -- U32 ] { u64 u32 }
+    def u16 [ CUChar -- U16 ] { u64 u16 }
+    def u8  [ CUChar -- U8  ] { u64 u8  }
 
     def repr; [ CUChar +Str -- +Str ] { CUChar -> repr; " CUChar"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CUChar) -- *y ) *x CUChar -- *y CUChar ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUChar)) -- *y ) *x CUChar -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>short</b> type. This should be the same as <b>I16</b> in any
+||| modern environment, but we don't necessarily assume that.
 inline patch CShort {
-    def >Int [ CShort -- Int ] { >I64 >Int }
-    def >I64 [ CShort -- I64 ] { CShort -> id }
-    def >I32 [ CShort -- I32 ] { >I64 >I32-unsafe }
-    def >I16 [ CShort -- I16 ] { >I64 >I16-unsafe }
+    def int [ CShort -- Int ] { i64 int }
+    def i64 [ CShort -- I64 ] { CShort -> }
+    def i32 [ CShort -- I32 ] { i64 i32 }
+    def i16 [ CShort -- I16 ] { i64 i16 }
+    def i8  [ CShort -- I8  ] { i64 i8  }
 
-    def Int.>CShort [ Int -- CShort ] { >I64-clamp CShort }
-    def I64.>CShort [ I64 -- CShort ] { CShort }
-    def I32.>CShort [ I32 -- CShort ] { >I64 CShort }
-    def I16.>CShort [ I16 -- CShort ] { >I64 CShort }
+    ||| For the unsigned conversions, we go through u16-wrap.
+    def nat [ CShort -- Nat ] { u16 nat }
+    def u64 [ CShort -- U64 ] { u16 u64 }
+    def u32 [ CShort -- U32 ] { u16 u32 }
+    def u16 [ CShort -- U16 ] { int u16-wrap }
+    def u8  [ CShort -- U8  ] { nat u8 }
 
     def repr; [ CShort +Str -- +Str ] { CShort -> repr; " CShort"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CShort) -- *y ) *x CShort -- *y CShort ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CShort)) -- *y ) *x CShort -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
-inline patch CUShort {
-    def >Int [ CUShort -- Int ] { >Nat >Int }
-    def >Nat [ CUShort -- Nat ] { >U64 >Nat }
-    def >Rat [ CUShort -- Rat ] { >Int >Rat }
-    def >U64 [ CUShort -- U64 ] { CUShort -> id }
-    def >U32 [ CUShort -- U32 ] { >U64 >U32-wrap }
-    def >U16 [ CUShort -- U16 ] { >U64 >U16-wrap }
 
-    def Int.>CUShort [ Int -- CUShort ] { >U64-wrap CUShort }
-    def Nat.>CUShort [ Nat -- CUShort ] { >U64-wrap CUShort }
-    def U64.>CUShort [ U64 -- CUShort ] { CUShort }
-    def U32.>CUShort [ U32 -- CUShort ] { >U64 CUShort }
-    def U16.>CUShort [ U16 -- CUShort ] { >U64 CUShort }
+||| C's <b>unsigned short</b> type. This should be the same as <b>U16</b> in any
+||| modern environment, but we don't assume that.
+inline patch CUShort {
+    def int [ CUShort -- Int ] { nat int }
+    def i64 [ CUShort -- I64 ] { int i64 }
+    def i32 [ CUShort -- I32 ] { int i32 }
+    def i16 [ CUShort -- I16 ] { int i16 }
+    def i8  [ CUShort -- I8  ] { int i8  }
+
+    def nat [ CUShort -- Nat ] { u64 nat }
+    def u64 [ CUShort -- U64 ] { CUShort -> }
+    def u32 [ CUShort -- U32 ] { u64 u32 }
+    def u16 [ CUShort -- U16 ] { u64 u16 }
+    def u8  [ CUShort -- U8  ] { u64 u8  }
 
     def repr; [ CUShort +Str -- +Str ] { CUShort -> repr; " CUShort"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CUShort) -- *y ) *x CUShort -- *y CUShort ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUShort)) -- *y ) *x CUShort -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>int</b> type. This is almost always <b>I32</b> but it might be <b>I64</b>.
 inline patch CInt {
-    def Zero [ CInt -- CInt CInt ] { 0 >CInt }
-    def One  [ CInt -- CInt CInt ] { 1 >CInt }
-    def Two  [ CInt -- CInt CInt ] { 2 >CInt }
+    def Zero [ CInt -- CInt CInt ] { 0 cint }
+    def One  [ CInt -- CInt CInt ] { 1 cint }
+    def Two  [ CInt -- CInt CInt ] { 2 cint }
 
-    def >Int [ CInt -- Int ] { >I64 >Int }
-    def >Rat [ CInt -- Rat ] { >Int >Rat }
-    def >F32 [ CInt -- F32 ] { >Int >F32 }
-    def >F64 [ CInt -- F64 ] { >Int >F64 }
-    def >I64 [ CInt -- I64 ] { CInt -> id }
-    def >I32 [ CInt -- I32 ] { >I64 >I32-unsafe }
+    def int [ CInt -- Int ] { i64 int }
+    def i64 [ CInt -- I64 ] { CInt -> }
+    def i32 [ CInt -- I32 ] { i64 i32 }
+    def i16 [ CInt -- I16 ] { i64 i16 }
+    def i8  [ CInt -- I8  ] { i64 i8  }
 
-    def Int.>CInt [ Int -- CInt ] { >I64-unsafe CInt }
-    def I64.>CInt [ I64 -- CInt ] { CInt }
-    def I32.>CInt [ I32 -- CInt ] { >I64 CInt }
+    def nat [ CInt -- Nat ] { i64 nat }
+    def u64 [ CInt -- U64 ] { i64 u64 }
+    def u32 [ CInt -- U32 ] { i64 u32 }
+    def u16 [ CInt -- U16 ] { i64 u16 }
+    def u8  [ CInt -- U8  ] { i64 u8  }
 
-    def Nat.>CInt [ Nat -- CInt ] { >Int >CInt }
+    def f32 [ CInt -- F32 ] { i64 f32 }
+    def f64 [ CInt -- F64 ] { i64 f64 }
 
-    def or  [ CInt CInt -- CInt ] { both(>Int >U64-wrap) or  >Int >CInt }
-    def and [ CInt CInt -- CInt ] { both(>Int >U64-wrap) and >Int >CInt }
-    def xor [ CInt CInt -- CInt ] { both(>Int >U64-wrap) xor >Int >CInt }
-
-    def +  (f {+ }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def -  (f {- }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def *  (f {* }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def /  (f {/ }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def =  (f {= }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def <  (f {< }) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def <= (f {<=}) [ (a Int -- b) a CInt -- b ] { >Int f }
-    def compare (f {compare}) [ (a Int -- b) a CInt -- b ] { >Int f }
-
-    def int+  [ CInt int:Int -- Int  ] { >Int int+  }
-    def int-  [ CInt int:Int -- Int  ] { >Int int-  }
-    def int*  [ CInt int:Int -- Int  ] { >Int int*  }
-    def int/  [ CInt int:Int -- Rat  ] { >Int int/  }
-    def int=  [ CInt int:Int -- Bool ] { >Int int=  }
-    def int<  [ CInt int:Int -- Bool ] { >Int int<  }
-    def int<= [ CInt int:Int -- Bool ] { >Int int<= }
-    def int-compare [ CInt int:Int -- Comparison ] { >Int int-compare }
-
-    def nat+  [ CInt nat:Nat -- Int  ] { >Int nat+  }
-    def nat-  [ CInt nat:Nat -- Int  ] { >Int nat-  }
-    def nat*  [ CInt nat:Nat -- Int  ] { >Int nat*  }
-    def nat/  [ CInt nat:Nat -- Rat  ] { >Int nat/  }
-
-    def rat+  [ CInt rat:Rat -- Rat  ] { >Rat rat+  }
-    def rat-  [ CInt rat:Rat -- Rat  ] { >Rat rat-  }
-    def rat*  [ CInt rat:Rat -- Rat  ] { >Rat rat*  }
-    def rat/  [ CInt rat:Rat -- Rat  ] { >Rat rat/  }
-    def rat=  [ CInt rat:Rat -- Bool ] { >Rat rat=  }
-    def rat<  [ CInt rat:Rat -- Bool ] { >Rat rat<  }
-    def rat<= [ CInt rat:Rat -- Bool ] { >Rat rat<= }
-    def rat-compare [ CInt rat:Rat -- Comparison ] { >Rat rat-compare }
-
-    def f32+  [ CInt y:F32 -- F32  ] { >F32 f32+  }
-    def f32-  [ CInt y:F32 -- F32  ] { >F32 f32-  }
-    def f32*  [ CInt y:F32 -- F32  ] { >F32 f32*  }
-    def f32/  [ CInt y:F32 -- F32  ] { >F32 f32/  }
-    def f32=  [ CInt y:F32 -- Bool ] { >F32 f32=  }
-    def f32<  [ CInt y:F32 -- Bool ] { >F32 f32<  }
-    def f32<= [ CInt y:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ CInt y:F32 -- PartialComparison ] { >F32 f32-compare }
-
-    def f64+  [ CInt y:F64 -- F64  ] { >F64 f64+  }
-    def f64-  [ CInt y:F64 -- F64  ] { >F64 f64-  }
-    def f64*  [ CInt y:F64 -- F64  ] { >F64 f64*  }
-    def f64/  [ CInt y:F64 -- F64  ] { >F64 f64/  }
-    def f64=  [ CInt y:F64 -- Bool ] { >F64 f64=  }
-    def f64<  [ CInt y:F64 -- Bool ] { >F64 f64<  }
-    def f64<= [ CInt y:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ CInt y:F64 -- PartialComparison ] { >F64 f64-compare }
+    def or  [ CInt CInt -- CInt ] { on2:u64 or  cint }
+    def and [ CInt CInt -- CInt ] { on2:u64 and cint }
+    def xor [ CInt CInt -- CInt ] { on2:u64 xor cint }
 
     def repr; [ CInt +Str -- +Str ] { CInt -> repr; " CInt"; }
-    def int;  [ CInt +Str -- +Str ] { >Int int; }
-    def dec;  [ CInt +Str -- +Str ] { >Int dec; }
-    def hex;  [ CInt +Str -- +Str ] { >Int hex; }
-    def oct;  [ CInt +Str -- +Str ] { >Int oct; }
-    def bin;  [ CInt +Str -- +Str ] { >Int bin; }
+    def int;  [ CInt +Str -- +Str ] { int int; }
+    def dec;  [ CInt +Str -- +Str ] { int dec; }
+    def hex;  [ CInt +Str -- +Str ] { int hex; }
+    def oct;  [ CInt +Str -- +Str ] { int oct; }
+    def bin;  [ CInt +Str -- +Str ] { int bin; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CInt) -- *y ) *x CInt -- *y CInt ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CInt)) -- *y ) *x CInt -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>int</b> type. This is almost always <b>U32</b> but it might be <b>U64</b>.
 inline patch CUInt {
-    def >Int [ CUInt -- Int ] { >U64 >Int }
-    def >Nat [ CUInt -- Nat ] { >U64 >Nat }
-    def >Rat [ CUInt -- Rat ] { >Int >Rat }
-    def >F64 [ CUInt -- F64 ] { >Int >F64 }
-    def >F32 [ CUInt -- F32 ] { >Int >F32 }
-    def >U64 [ CUInt -- U64 ] { CUInt -> id }
-    def >U32 [ CUInt -- U32 ] { >U64 >U32-wrap }
+    def int [ CUInt -- Int ] { u64 int }
+    def i64 [ CUInt -- I64 ] { int i64 }
+    def i32 [ CUInt -- I32 ] { int i32 }
+    def i16 [ CUInt -- I16 ] { int i16 }
+    def i8  [ CUInt -- I8  ] { int i8  }
 
-    def Int.>CUInt [ Int -- CUInt ] { >U64-wrap CUInt }
-    def Nat.>CUInt [ Nat -- CUInt ] { >U64-wrap CUInt }
-    def U64.>CUInt [ U64 -- CUInt ] { CUInt }
-    def U32.>CUInt [ U32 -- CUInt ] { >U64 CUInt }
+    def nat [ CUInt -- Nat ] { u64 nat }
+    def u64 [ CUInt -- U64 ] { CUInt -> }
+    def u32 [ CUInt -- U32 ] { u64 u32 }
+    def u16 [ CUInt -- U16 ] { u64 u16 }
+    def u8  [ CUInt -- U8  ] { u64 u8  }
 
-    def +  (f {+ }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def -  (f {- }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def *  (f {* }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def /  (f {/ }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def =  (f {= }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def <  (f {< }) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def <= (f {<=}) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
-    def compare (f {compare}) [ (a Nat -- b) a CUInt -- b ] { >Nat f }
+    def f64 [ CUInt -- F64 ] { nat f64 }
+    def f32 [ CUInt -- F32 ] { nat f32 }
 
-    def int+  [ CUInt int:Int -- Int  ] { >Int int+  }
-    def int-  [ CUInt int:Int -- Int  ] { >Int int-  }
-    def int*  [ CUInt int:Int -- Int  ] { >Int int*  }
-    def int/  [ CUInt int:Int -- Rat  ] { >Int int/  }
-    def int=  [ CUInt int:Int -- Bool ] { >Int int=  }
-    def int<  [ CUInt int:Int -- Bool ] { >Int int<  }
-    def int<= [ CUInt int:Int -- Bool ] { >Int int<= }
-    def int-compare [ CUInt int:Int -- Comparison ] { >Int int-compare }
-
-    def nat+  [ CUInt nat:Nat -- Nat  ] { >Nat nat+  }
-    def nat-  [ CUInt nat:Nat -- Int  ] { >Nat nat-  }
-    def nat*  [ CUInt nat:Nat -- Nat  ] { >Nat nat*  }
-    def nat/  [ CUInt nat:Nat -- Rat  ] { >Nat nat/  }
-
-    def rat+  [ CUInt rat:Rat -- Rat  ] { >Rat rat+  }
-    def rat-  [ CUInt rat:Rat -- Rat  ] { >Rat rat-  }
-    def rat*  [ CUInt rat:Rat -- Rat  ] { >Rat rat*  }
-    def rat/  [ CUInt rat:Rat -- Rat  ] { >Rat rat/  }
-    def rat=  [ CUInt rat:Rat -- Bool ] { >Rat rat=  }
-    def rat<  [ CUInt rat:Rat -- Bool ] { >Rat rat<  }
-    def rat<= [ CUInt rat:Rat -- Bool ] { >Rat rat<= }
-    def rat-compare [ CInt rat:Rat -- Comparison ] { >Rat rat-compare }
-
-    def f32+  [ CUInt y:F32 -- F32  ] { >F32 f32+  }
-    def f32-  [ CUInt y:F32 -- F32  ] { >F32 f32-  }
-    def f32*  [ CUInt y:F32 -- F32  ] { >F32 f32*  }
-    def f32/  [ CUInt y:F32 -- F32  ] { >F32 f32/  }
-    def f32=  [ CUInt y:F32 -- Bool ] { >F32 f32=  }
-    def f32<  [ CUInt y:F32 -- Bool ] { >F32 f32<  }
-    def f32<= [ CUInt y:F32 -- Bool ] { >F32 f32<= }
-    def f32-compare [ CUInt y:F32 -- PartialComparison ] { >F32 f32-compare }
-
-    def f64+  [ CUInt y:F64 -- F64  ] { >F64 f64+  }
-    def f64-  [ CUInt y:F64 -- F64  ] { >F64 f64-  }
-    def f64*  [ CUInt y:F64 -- F64  ] { >F64 f64*  }
-    def f64/  [ CUInt y:F64 -- F64  ] { >F64 f64/  }
-    def f64=  [ CUInt y:F64 -- Bool ] { >F64 f64=  }
-    def f64<  [ CUInt y:F64 -- Bool ] { >F64 f64<  }
-    def f64<= [ CUInt y:F64 -- Bool ] { >F64 f64<= }
-    def f64-compare [ CUInt y:F64 -- PartialComparison ] { >F64 f64-compare }
-
-    def repr; [ CUInt +Str -- +Str ] { CUInt -> repr; " CUInt"; }
-    def int;  [ CUInt +Str -- +Str ] { >Nat int; }
-    def dec;  [ CUInt +Str -- +Str ] { >Nat dec; }
-    def hex;  [ CUInt +Str -- +Str ] { >Nat hex; }
-    def oct;  [ CUInt +Str -- +Str ] { >Nat oct; }
-    def bin;  [ CUInt +Str -- +Str ] { >Nat bin; }
+    def repr; [ +Str |- CUInt -- ] { CUInt -> repr; " CUInt"; }
+    def int;  [ +Str |- CUInt -- ] { nat int; }
+    def dec;  [ +Str |- CUInt -- ] { nat dec; }
+    def hex;  [ +Str |- CUInt -- ] { nat hex; }
+    def oct;  [ +Str |- CUInt -- ] { nat oct; }
+    def bin;  [ +Str |- CUInt -- ] { nat bin; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CUInt) -- *y ) *x CUInt -- *y CUInt ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUInt)) -- *y ) *x CUInt -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>long</b> type. This is typically <b>I64</b> on unix and <b>I32</b> on windows.
 inline patch CLong {
-    def >Int [ CLong -- Int ] { >I64 >Int }
-    def >I64 [ CLong -- I64 ] { CLong -> id }
+    def int [ CLong -- Int ] { i64 int }
+    def i64 [ CLong -- I64 ] { CLong -> }
+    def i32 [ CLong -- I32 ] { i64 i32 }
+    def i16 [ CLong -- I16 ] { i64 i16 }
+    def i8  [ CLong -- I8  ] { i64 i8  }
 
-    def Int.>CLong [ Int -- CLong ] { >I64-unsafe CLong }
-    def I64.>CLong [ I64 -- CLong ] { CLong }
+    ||| For the unsigned conversions we go through u64-wrap.
+    def nat [ CLong -- Nat ] { u64 nat }
+    def u64 [ CLong -- U64 ] { int u64-wrap }
+    def u32 [ CLong -- U32 ] { u64 u32 }
+    def u16 [ CLong -- U16 ] { u64 u16 }
+    def u8  [ CLong -- U8  ] { u64 u8  }
+
+    def f64 [ CLong -- F64 ] { i64 f64 }
+    def f32 [ CLong -- F32 ] { i64 f32 }
 
     def repr; [ CLong +Str -- +Str ] { CLong -> repr; " CLong"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CLong) -- *y ) *x CLong -- *y CLong ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CLong)) -- *y ) *x CLong -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>unsugned long</b> type. This is typically <b>U64</b> on unix and <b>U32</b> on windows.
 inline patch CULong {
-    def >Int [ CULong -- Int ] { >U64 >Int }
-    def >Nat [ CULong -- Nat ] { >U64 >Nat }
-    def >U64 [ CULong -- U64 ] { CULong -> id }
+    def int [ CULong -- Int ] { u64 int }
+    def i64 [ CULong -- I64 ] { int i64 }
+    def i32 [ CULong -- I32 ] { int i32 }
+    def i16 [ CULong -- I16 ] { int i16 }
+    def i8  [ CULong -- I8  ] { int i8  }
 
-    def Int.>CULong [ Int -- CULong ] { >U64-wrap CULong }
-    def Nat.>CULong [ Nat -- CULong ] { >U64-wrap CULong }
-    def U64.>CULong [ U64 -- CULong ] { CULong }
+    def nat [ CULong -- Nat ] { u64 nat }
+    def u64 [ CULong -- U64 ] { CULong -> }
+    def u32 [ CULong -- U32 ] { u64 u32 }
+    def u16 [ CULong -- U16 ] { u64 u16 }
+    def u8  [ CULong -- U8  ] { u64 u8  }
+
+    def f64 [ CULong -- F64 ] { u64 f64 }
+    def f32 [ CULong -- F32 ] { u64 f32 }
 
     def repr; [ CULong +Str -- +Str ] { CULong -> repr; " CULong"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CULong) -- *y ) *x CULong -- *y CULong ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CULong)) -- *y ) *x CULong -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>long long</b> type. This is usually <b>I64</b>.
 inline patch CLongLong {
-    def >Int [ CLongLong -- Int ] { >I64 >Int }
-    def >I64 [ CLongLong -- I64 ] { CLongLong -> id }
+    def int [ CLongLong -- Int ] { i64 int }
+    def i64 [ CLongLong -- I64 ] { CLongLong -> }
+    def i32 [ CLongLong -- I32 ] { i64 i32 }
+    def i16 [ CLongLong -- I16 ] { i64 i16 }
+    def i8  [ CLongLong -- I8  ] { i64 i8 }
 
-    def Int.>CLongLong [ Int -- CLongLong ] { >I64-unsafe CLongLong }
-    def I64.>CLongLong [ I64 -- CLongLong ] { CLongLong }
+    ||| For the unsigned conversions we go through u64-wrap.
+    def nat [ CLongLong -- Nat ] { u64 nat }
+    def u64 [ CLongLong -- U64 ] { int u64-wrap }
+    def u32 [ CLongLong -- U32 ] { u64 u32 }
+    def u16 [ CLongLong -- U16 ] { u64 u16 }
+    def u8  [ CLongLong -- U8  ] { u64 u8 }
+
+    def f64 [ CLongLong -- F64 ] { i64 f64 }
+    def f32 [ CLongLong -- F32 ] { i64 f32 }
 
     def repr; [ CLongLong +Str -- +Str ] { CLongLong -> repr; " CLongLong"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CLongLong) -- *y ) *x CLongLong -- *y CLongLong ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CLongLong)) -- *y ) *x CLongLong -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>unsigned long long</b> type. This is usually <b>U64</b>.
 inline patch CULongLong {
-    def >Int [ CULongLong -- Int ] { >U64 >Int }
-    def >Nat [ CULongLong -- Nat ] { >U64 >Nat }
-    def >U64 [ CULongLong -- U64 ] { CULongLong -> id }
+    def int [ CULongLong -- Int ] { u64 int }
+    def i64 [ CULongLong -- I64 ] { int i64 }
+    def i32 [ CULongLong -- I32 ] { int i32 }
+    def i16 [ CULongLong -- I16 ] { int i16 }
+    def i8  [ CULongLong -- I8  ] { int i8  }
 
-    def Int.>CULongLong [ Int -- CULongLong ] { >U64-wrap CULongLong }
-    def Nat.>CULongLong [ Nat -- CULongLong ] { >U64-wrap CULongLong }
-    def U64.>CULongLong [ U64 -- CULongLong ] { CULongLong }
+    def nat [ CULongLong -- Nat ] { u64 nat }
+    def u64 [ CULongLong -- U64 ] { CULongLong -> }
+    def u32 [ CULongLong -- U32 ] { u64 u32 }
+    def u16 [ CULongLong -- U16 ] { u64 u16 }
+    def u8  [ CULongLong -- U8  ] { u64 u8  }
 
     def repr; [ CULongLong +Str -- +Str ] { CULongLong -> repr; " CULongLong"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CULongLong) -- *y ) *x CULongLong -- *y CULongLong ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CULongLong)) -- *y ) *x CULongLong -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>ssize_t</b> type. This is usually <b>I64</b>.
 inline patch CISize {
-    def >Int [ CISize -- Int ] { >I64 >Int }
-    def >I64 [ CISize -- I64 ] { CISize -> id }
-    def >Size [ CISize -- Size ] { >Int >Size }
-    def >Offset [ CISize -- Offset ] { >Int >Offset }
+    def int [ CISize -- Int ] { i64 int }
+    def i64 [ CISize -- I64 ] { CISize -> }
+    def i32 [ CISize -- I32 ] { i64 i32 }
+    def i16 [ CISize -- I16 ] { i64 i16 }
+    def i8  [ CISize -- I8  ] { i64 i8  }
 
-    def Int.>CISize [ Int -- CISize ] { >I64-unsafe CISize }
-    def I64.>CISize [ I64 -- CISize ] { CISize }
-    def Size.>CISize [ Size -- CISize ] { >Int >I64-unsafe CISize }
-    def Offset.>CISize [ Offset -- CISize ] { >Int >I64-unsafe CISize }
+    ||| For the unsigned conversions we go through u64-wrap.
+    def nat [ CISize -- Nat ] { u64 nat }
+    def u64 [ CISize -- U64 ] { i64 u64-wrap }
+    def u32 [ CISize -- U32 ] { u64 u32 }
+    def u16 [ CISize -- U16 ] { u64 u16 }
+    def u8  [ CISize -- U8  ] { u64 u8  }
 
     def repr; [ CISize +Str -- +Str ] { CISize -> repr; " CISize"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CISize) -- *y ) *x CISize -- *y CISize ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CISize)) -- *y ) *x CISize -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>size_t</b> type. This is usually <b>U64</b>.
 inline patch CUSize {
-    def >Int [ CUSize -- Int ] { >U64 >Int }
-    def >Nat [ CUSize -- Nat ] { >U64 >Nat }
-    def >U64 [ CUSize -- U64 ] { CUSize -> id }
-    def >Size [ CUSize -- Size ] { >Int >Size }
-    def >Offset [ CUSize -- Offset ] { >Int >Offset }
+    def int [ CUSize -- Int ] { u64 int }
+    def i64 [ CUSize -- I64 ] { int i64 }
+    def i32 [ CUSize -- I32 ] { int i32 }
+    def i16 [ CUSize -- I16 ] { int i16 }
+    def i8  [ CUSize -- I8  ] { int i8  }
 
-    def Int.>CUSize [ Int -- CUSize ] { >U64-wrap CUSize }
-    def Nat.>CUSize [ Nat -- CUSize ] { >U64-wrap CUSize }
-    def U64.>CUSize [ U64 -- CUSize ] { CUSize }
-    def Size.>CUSize [ Size -- CUSize ] { >Int >CUSize }
-    def Offset.>CUSize [ Offset -- CUSize ] { >Int >CUSize }
+    def nat [ CUSize -- Nat ] { u64 nat }
+    def u64 [ CUSize -- U64 ] { CUSize -> }
+    def u32 [ CUSize -- U32 ] { u64 u32 }
+    def u16 [ CUSize -- U16 ] { u64 u16 }
+    def u8  [ CUSize -- U8  ] { u64 u8  }
 
     def repr; [ CUSize +Str -- +Str ] { CUSize -> repr; " CUSize"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CUSize) -- *y ) *x CUSize -- *y CUSize ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUSize)) -- *y ) *x CUSize -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 }
 
+||| C's <b>intptr_t</b> type, which is a signed integer type that is wide enough
+||| to hold the data of a pointer. This is usually <b>I64</b>.
 inline patch CIntPtr {
-    def >Int [ CIntPtr -- Int ] { >I64 >Int }
-    def >I64 [ CIntPtr -- I64 ] { CIntPtr -> id }
+    def int [ CIntPtr -- Int ] { i64 int }
+    def i64 [ CIntPtr -- I64 ] { CIntPtr -> }
+    def i32 [ CIntPtr -- I32 ] { i64 i32 }
+    def i16 [ CIntPtr -- I16 ] { i64 i16 }
+    def i8  [ CIntPtr -- I8  ] { i64 i8  }
 
-    def Int.>CIntPtr [ Int -- CIntPtr ] { >I64-unsafe CIntPtr }
-    def I64.>CIntPtr [ I64 -- CIntPtr ] { CIntPtr }
+    ||| For the unsigned conversions we go through u64-wrap.
+    def nat [ CIntPtr -- Nat ] { u64 nat }
+    def u64 [ CIntPtr -- U64 ] { i64 u64-wrap }
+    def u32 [ CIntPtr -- U32 ] { u64 u32 }
+    def u16 [ CIntPtr -- U16 ] { u64 u16 }
+    def u8  [ CIntPtr -- U8  ] { u64 u8  }
 
     def repr; [ CIntPtr +Str -- +Str ] { CIntPtr -> repr; " CIntPtr"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CIntPtr) -- *y ) *x CIntPtr -- *y CIntPtr ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CIntPtr)) -- *y ) *x CIntPtr -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 
-    def >Ptr [ +Unsafe |- CIntPtr -- Ptr ] { as-const-ref(>Ptr @Ptr) }
-    def Ptr.>CIntPtr [ +Unsafe |- Ptr -- CIntPtr ] { 0i64 CIntPtr as-ref(>Ptr !Ptr) }
-
-    def >CPtr [ +Unsafe |- CIntPtr -- CPtr(t) ] { >Ptr >CPtr }
-    def CPtr.>CIntPtr [ +Unsafe |- CPtr(t) -- CIntPtr ] { >Ptr >CIntPtr }
+    def ptr  [ +Unsafe |- CIntPtr -- Ptr     ] { as-const-ref(ptr @Ptr) }
+    def cptr [ +Unsafe |- CIntPtr -- CPtr(t) ] { ptr cptr }
 }
 
+||| C's <b>uintptr_t</b> type, which is an unsigned integer type that is wide enough
+||| to hold the data of a pointer. This is usually <b>U64</b>.
 inline patch CUIntPtr {
-    def >Int [ CUIntPtr -- Int ] { >U64 >Int }
-    def >Nat [ CUIntPtr -- Nat ] { >U64 >Nat }
-    def >U64 [ CUIntPtr -- U64 ] { CUIntPtr -> id }
+    def int [ CUIntPtr -- Int ] { u64 int }
+    def i64 [ CUIntPtr -- I64 ] { int i64 }
+    def i32 [ CUIntPtr -- I32 ] { int i32 }
+    def i16 [ CUIntPtr -- I16 ] { int i16 }
+    def i8  [ CUIntPtr -- I8  ] { int i8  }
 
-    def Int.>CUIntPtr [ Int -- CUIntPtr ] { >U64-wrap CUIntPtr }
-    def Nat.>CUIntPtr [ Nat -- CUIntPtr ] { >U64-wrap CUIntPtr }
-    def U64.>CUIntPtr [ U64 -- CUIntPtr ] { CUIntPtr }
+    def nat [ CUIntPtr -- Nat ] { u64 nat }
+    def u64 [ CUIntPtr -- U64 ] { CUIntPtr -> }
+    def u32 [ CUIntPtr -- U32 ] { u64 u32 }
+    def u16 [ CUIntPtr -- U16 ] { u64 u16 }
+    def u8  [ CUIntPtr -- U8  ] { u64 u8  }
 
     def repr; [ CUIntPtr +Str -- +Str ] { CUIntPtr -> repr; " CUIntPtr"; }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CUIntPtr) -- *y ) *x CUIntPtr -- *y CUIntPtr ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CUIntPtr)) -- *y ) *x CUIntPtr -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
 
-    def >Ptr [ +Unsafe |- CUIntPtr -- Ptr ] { as-const-ref(>Ptr @Ptr) }
-    def Ptr.>CUIntPtr [ +Unsafe |- Ptr -- CUIntPtr ] { 0u64 CUIntPtr as-ref(>Ptr !Ptr) }
-
-    def >CPtr [ +Unsafe |- CUIntPtr -- CPtr(t) ] { >Ptr >CPtr }
-    def CPtr.>CUIntPtr [ +Unsafe |- CPtr(t) -- CIntPtr ] { >Ptr >CIntPtr }
-}
-
-inline patch CPtr {
-    def /CPtr [ CPtr(t) -- Ptr ] { CPtr -> id }
-    def >Ptr [ CPtr(t) -- Ptr ] { CPtr -> id }
-    def cast [ CPtr(a) -- CPtr(b) ] { CPtr -> CPtr }
-    def Ptr.>CPtr [ Ptr -- CPtr(t) ] { CPtr }
-
-    def Null [ CPtr(t) ] { prim-ptr-nil >CPtr }
-
-    def repr; [ CPtr(t) +Str -- +Str ] { drop "<Ptr> CPtr"; }
-
-    def as-ref(f) [ +Unsafe |- ( *x CPtr(CPtr(t)) -- *y ) *x CPtr(t) -- *y CPtr(t) ] {
-        Array(;) with-base(>CPtr f) 0u swap get
-    }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CPtr(t))) -- *y ) *x CPtr(t) -- *y ] {
-        Array(;) with-base(>CPtr f) drop
-    }
+    def ptr  [ +Unsafe |- CUIntPtr -- Ptr ] { as-const-ref(ptr @Ptr) }
+    def cptr [ +Unsafe |- CUIntPtr -- CPtr(t) ] { ptr cptr }
 }
 
 inline patch CConst {
@@ -493,79 +439,174 @@ inline patch CVolatile {
     def repr; (f {repr;}) [ (a +Str -- +Str) CVolatile(a) +Str -- +Str ] { CVolatile -> f " CVolatile"; }
 }
 
+inline patch CPtr {
+    def /CPtr [ CPtr(t) -- Ptr ] { CPtr -> }
+    def ptr [ CPtr(t) -- Ptr ] { CPtr -> }
+    def cstr [ CPtr(CConst(CChar)) -- CStr ] { CStr }
+
+    def cast [ +Unsafe |- CPtr(a) -- CPtr(b) ] { CPtr -> CPtr }
+
+    def Null [ CPtr(t) ] { prim-ptr-nil CPtr }
+    def null? [ CPtr(t) -- Bool ] { ptr prim-ptr-nil = }
+
+    def repr; [ CPtr(t) +Str -- +Str ] { drop "<Ptr> CPtr"; }
+
+    def as-ref(f) [ +Unsafe |- ( *x CPtr(CPtr(t)) -- *y ) *x CPtr(t) -- *y CPtr(t) ] {
+        Array(;) with-base(cptr f) 0u swap get
+    }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CPtr(t))) -- *y ) *x CPtr(t) -- *y ] {
+        Array(;) with-base(cptr f) drop
+    }
+}
+
 inline struct CStr {
     CPtr(CConst(CChar))
     --
-    def >CPtr [ CStr -- CPtr(CConst(CChar)) ] { /CStr }
-    def >Ptr [ CStr -- Ptr ] { /CStr /CPtr }
-    def >Str [ CStr +Unsafe -- Str +Unsafe ] { Str.CloneCStr }
+    def cptr [ CStr -- CPtr(CConst(CChar)) ] { /CStr }
+    def ptr [ CStr -- Ptr ] { /CStr /CPtr }
+    def str [ +Unsafe |- CStr -- Str ] { dup null? if(drop "", Str.CloneCStr) }
 
-    def Null [ CStr ] { prim-ptr-nil >CStr }
-    def null? [ CStr -- Bool ] { >Ptr prim-ptr-nil = }
-
-    def Ptr.>CStr [ Ptr -- CStr ] { CPtr CStr }
-    def CPtr.>CStr [ CPtr(CConst(CChar)) -- CStr ] { CStr }
+    def Null [ CStr ] { prim-ptr-nil cstr }
+    def null? [ CStr -- Bool ] { ptr prim-ptr-nil = }
 
     def repr; [ CStr +Str -- +Str ] { CStr -> repr; " CStr"; }
 
-    external num-bytes-raw -> strlen [ CStr +Unsafe -- CUSize +Unsafe ]
-    def num-bytes [ CStr +Unsafe -- Size +Unsafe ] { num-bytes-raw >Size }
+    external num-bytes-raw -> strlen [ +Unsafe |- CStr -- CUSize ]
+    def num-bytes [ +Unsafe |- CStr -- Nat ] { num-bytes-raw nat }
 
     def as-ref(f) [ +Unsafe |- ( *x CPtr(CStr) -- *y ) *x CStr -- *y CStr ] {
-        Array(;) with-base(>CPtr f) 0u swap get
+        Array(;) with-base(cptr f) 0u swap get
     }
     def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(CStr)) -- *y ) *x CStr -- *y ] {
-        Array(;) with-base(>CPtr f) drop
+        Array(;) with-base(cptr f) drop
     }
+}
+
+inline patch Ptr {
+    def cintptr  [ +Unsafe |- Ptr -- CIntPtr  ] { 0i64 CIntPtr  as-ref(ptr !Ptr) }
+    def cuintptr [ +Unsafe |- Ptr -- CUIntPtr ] { 0u64 CUIntPtr as-ref(ptr !Ptr) }
+    def cptr [ Ptr -- CPtr(t) ] { CPtr }
+    def cstr [ Ptr -- CStr ] { CPtr CStr }
 }
 
 inline patch U8 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U8 ) -- *y) *x U8 -- *y U8 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U8)) -- *y) *x U8 -- *y    ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U8 ) -- *y) *x U8 -- *y U8 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U8)) -- *y) *x U8 -- *y    ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch U16 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U16 ) -- *y) *x U16 -- *y U16 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U16)) -- *y) *x U16 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U16 ) -- *y) *x U16 -- *y U16 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U16)) -- *y) *x U16 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch U32 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U32 ) -- *y) *x U32 -- *y U32 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U32)) -- *y) *x U32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U32 ) -- *y) *x U32 -- *y U32 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U32)) -- *y) *x U32 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch U64 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U64 ) -- *y) *x U64 -- *y U64 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U64)) -- *y) *x U64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       U64 ) -- *y) *x U64 -- *y U64 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(U64)) -- *y) *x U64 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch I8 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I8 ) -- *y) *x I8 -- *y I8 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I8)) -- *y) *x I8 -- *y    ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I8 ) -- *y) *x I8 -- *y I8 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I8)) -- *y) *x I8 -- *y    ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch I16 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I16 ) -- *y) *x I16 -- *y I16 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I16)) -- *y) *x I16 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I16 ) -- *y) *x I16 -- *y I16 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I16)) -- *y) *x I16 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch I32 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I32 ) -- *y) *x I32 -- *y I32 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I32)) -- *y) *x I32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I32 ) -- *y) *x I32 -- *y I32 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I32)) -- *y) *x I32 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch I64 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I64 ) -- *y) *x I64 -- *y I64 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I64)) -- *y) *x I64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       I64 ) -- *y) *x I64 -- *y I64 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(I64)) -- *y) *x I64 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch F32 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F32 ) -- *y) *x F32 -- *y F32 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F32)) -- *y) *x F32 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F32 ) -- *y) *x F32 -- *y F32 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F32)) -- *y) *x F32 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
 inline patch F64 {
-    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F64 ) -- *y) *x F64 -- *y F64 ] { Array(;) with-base(>CPtr f) 0u swap get }
-    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F64)) -- *y) *x F64 -- *y     ] { Array(;) with-base(>CPtr f) drop        }
+    def as-ref(f)       [ +Unsafe |- (*x CPtr(       F64 ) -- *y) *x F64 -- *y F64 ] { Array(;) with-base(cptr f) 0u swap get }
+    def as-const-ref(f) [ +Unsafe |- (*x CPtr(CConst(F64)) -- *y) *x F64 -- *y     ] { Array(;) with-base(cptr f) drop        }
 }
 
+patch Int {
+    def cisize     [ Int -- CISize     ] { i64 CISize     }
+    def cintptr    [ Int -- CIntPtr    ] { i64 CIntPtr    }
+    def clonglong  [ Int -- CLongLong  ] { i64 CLongLong  }
+    def clong      [ Int -- CLong      ] { i64 CLong      }
+    def cint       [ Int -- CInt       ] { i64 CInt       }
+    def cshort     [ Int -- CShort     ] { i64 CShort     }
+    def cichar     [ Int -- CIChar     ] { i64 CIChar     }
+    def cchar      [ Int -- CChar      ] { i64 CChar      }
+    def cusize     [ Int -- CUSize     ] { u64 CUSize     }
+    def cuintptr   [ Int -- CUIntPtr   ] { u64 CUIntPtr   }
+    def culonglong [ Int -- CULongLong ] { u64 CULongLong }
+    def culong     [ Int -- CULong     ] { u64 CULong     }
+    def cuint      [ Int -- CUInt      ] { u64 CUInt      }
+    def cushort    [ Int -- CUShort    ] { u64 CUShort    }
+    def cuchar     [ Int -- CUChar     ] { u64 CUChar     }
+}
+
+patch Nat {
+    def cisize     [ Nat -- CISize     ] { i64 CISize     }
+    def cintptr    [ Nat -- CIntPtr    ] { i64 CIntPtr    }
+    def clonglong  [ Nat -- CLongLong  ] { i64 CLongLong  }
+    def clong      [ Nat -- CLong      ] { i64 CLong      }
+    def cint       [ Nat -- CInt       ] { i64 CInt       }
+    def cshort     [ Nat -- CShort     ] { i64 CShort     }
+    def cichar     [ Nat -- CIChar     ] { i64 CIChar     }
+    def cchar      [ Nat -- CChar      ] { i64 CChar      }
+    def cusize     [ Nat -- CUSize     ] { u64 CUSize     }
+    def cuintptr   [ Nat -- CUIntPtr   ] { u64 CUIntPtr   }
+    def culonglong [ Nat -- CULongLong ] { u64 CULongLong }
+    def culong     [ Nat -- CULong     ] { u64 CULong     }
+    def cuint      [ Nat -- CUInt      ] { u64 CUInt      }
+    def cushort    [ Nat -- CUShort    ] { u64 CUShort    }
+    def cuchar     [ Nat -- CUChar     ] { u64 CUChar     }
+}
+
+patch I64 {
+    def cisize     [ I64 -- CISize     ] { CISize    }
+    def cintptr    [ I64 -- CIntPtr    ] { CIntPtr   }
+    def clonglong  [ I64 -- CLongLong  ] { CLongLong }
+    def clong      [ I64 -- CLong      ] { CLong     }
+    def cint       [ I64 -- CInt       ] { CInt      }
+    def cshort     [ I64 -- CShort     ] { CShort    }
+    def cichar     [ I64 -- CIChar     ] { CIChar    }
+    def cchar      [ I64 -- CChar      ] { CChar     }
+    def cusize     [ I64 -- CUSize     ] { u64 CUSize     }
+    def cuintptr   [ I64 -- CUIntPtr   ] { u64 CUIntPtr   }
+    def culonglong [ I64 -- CULongLong ] { u64 CULongLong }
+    def culong     [ I64 -- CULong     ] { u64 CULong    }
+    def cuint      [ I64 -- CUInt      ] { u64 CUInt     }
+    def cushort    [ I64 -- CUShort    ] { u64 CUShort   }
+    def cuchar     [ I64 -- CUChar     ] { u64 CUChar    }
+}
+
+patch U64 {
+    def cisize     [ U64 -- CISize     ] { i64 CISize    }
+    def cintptr    [ U64 -- CIntPtr    ] { i64 CIntPtr   }
+    def clonglong  [ U64 -- CLongLong  ] { i64 CLongLong }
+    def clong      [ U64 -- CLong      ] { i64 CLong     }
+    def cint       [ U64 -- CInt       ] { i64 CInt      }
+    def cshort     [ U64 -- CShort     ] { i64 CShort    }
+    def cichar     [ U64 -- CIChar     ] { i64 CIChar    }
+    def cchar      [ U64 -- CChar      ] { i64 CChar     }
+    def cusize     [ U64 -- CUSize     ] { CUSize    }
+    def cuintptr   [ U64 -- CUIntPtr   ] { CUIntPtr   }
+    def culonglong [ U64 -- CULongLong ] { CULongLong }
+    def culong     [ U64 -- CULong     ] { CULong    }
+    def cuint      [ U64 -- CUInt      ] { CUInt     }
+    def cushort    [ U64 -- CUShort    ] { CUShort   }
+    def cuchar     [ U64 -- CUChar     ] { CUChar    }
+}

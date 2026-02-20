@@ -5,6 +5,7 @@ import std.list
 import std.posix
 import std.terminal
 import std.array
+import std.path
 
 import mirth.options
 import mirth.mirth
@@ -32,7 +33,7 @@ def main [ +World |- ] {
 def compile! [ +World +Mirth |- Options -- ] {
     /Options
     package-search-paths> dup empty? then(
-        drop "lib" >Path mirth-base-lib-path >List cons
+        drop "lib" Path mirth-base-lib-path >List cons
     ) package-search-paths!
 
     rdip:trace("Compiling "; @input-file path;)

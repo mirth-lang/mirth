@@ -42,31 +42,31 @@ data Byte {
 
     --
 
-    inline (
-        def >Int [ Byte -- Int ] { enum-value >Int }
-        def >Nat [ Byte -- Nat ] { >Int >Nat-unsafe }
-        def >U8  [ Byte -- U8  ] { >Int >U8-wrap  }
-        def >U16 [ Byte -- U16 ] { >Int >U16-wrap }
-        def >U32 [ Byte -- U32 ] { >Int >U32-wrap }
-        def >U64 [ Byte -- U64 ] { >Int >U64-wrap }
+    inline {
+        def int [ Byte -- Int ] { enum-value int }
+        def nat [ Byte -- Nat ] { enum-value nat-unsafe }
+        def u8  [ Byte -- U8  ] { enum-value u8  }
+        def u16 [ Byte -- U16 ] { enum-value u16 }
+        def u32 [ Byte -- U32 ] { enum-value u32 }
+        def u64 [ Byte -- U64 ] { enum-value u64 }
 
-        def Int.>Byte-if(f,g) [ (*a Byte -- *b, *a Int -- *b) *a Int -- *b ] { >U8-if(>Byte f, g) }
-        def Int.>Byte-else(f) [ (*a Int -- *a Byte) *a Int -- *a Byte ] { >Byte-if(id, f) }
-        def Int.>Byte? [ Int -- Maybe(Byte) ] { >Byte-if(Some, drop None) }
-        def Int.>Byte-wrap [ Int -- Byte ] { >U8-wrap >Byte }
-        def Int.>Byte-clamp [ Int -- Byte ] { >U8-clamp >Byte }
+        def Int.byte-if(f,g) [ (*a Byte -- *b, *a Int -- *b) *a Int -- *b ] { u8-if(byte f, g) }
+        def Int.byte-else(f) [ (*a Int -- *a Byte) *a Int -- *a Byte ] { byte-if(id, f) }
+        def Int.byte? [ Int -- Maybe(Byte) ] { byte-if(Some, drop None) }
+        def Int.byte-wrap [ Int -- Byte ] { u8-wrap byte }
+        def Int.byte-clamp [ Int -- Byte ] { u8-clamp byte }
 
         ||| Convert Int to Byte. Valid only if Int is between 0 and 255 inclusive.
-        def Int.>Byte-unsafe [ Int -- Byte ] { >EnumValue-unsafe Byte.from-enum-value-unsafe }
-        def U8.>Byte [ U8 -- Byte ] { >Int >Byte-unsafe }
+        def Int.byte-unsafe [ Int -- Byte ] { enum-value Byte.from-enum-value-unsafe }
+        def U8.byte [ U8 -- Byte ] { int byte-unsafe }
 
-        def compare  [ Byte Byte -- Comparison ] { on2:>U8 .compare }
-        def =  [ Byte Byte -- Bool ] { on2:>U8 =  }
-        def <  [ Byte Byte -- Bool ] { on2:>U8 <  }
-        def <= [ Byte Byte -- Bool ] { on2:>U8 <= }
+        def compare  [ Byte Byte -- Comparison ] { on2:u8 .compare }
+        def =  [ Byte Byte -- Bool ] { on2:u8 =  }
+        def <  [ Byte Byte -- Bool ] { on2:u8 <  }
+        def <= [ Byte Byte -- Bool ] { on2:u8 <= }
 
-        def Ptr.@Byte [ Ptr +Unsafe -- Byte +Unsafe ] { @U8 >Byte }
-        def Ptr.!Byte [ Byte Ptr +Unsafe -- +Unsafe ] { dip(>U8) !U8 }
+        def Ptr.@Byte [ Ptr +Unsafe -- Byte +Unsafe ] { @U8 byte }
+        def Ptr.!Byte [ Byte Ptr +Unsafe -- +Unsafe ] { dip:u8 !U8 }
 
         def is-upper [ Byte -- Bool ] { Byte.B'A' Byte.B'Z' in-range }
         def is-lower [ Byte -- Bool ] { Byte.B'a' Byte.B'z' in-range }
@@ -93,7 +93,7 @@ data Byte {
 
         def emit-unsafe; [ +Str Byte -- +Str ] { push-byte-unsafe! }
         def emit-ascii;  [ +Str Byte -- +Str ] { push-byte-ascii!  }
-    )
+    }
 
     def to-str-unsafe [ Byte -- Str ] {
         L1 Str.from-bytes-unsafe
@@ -114,19 +114,19 @@ data Byte {
     }
 
     def to-lower [ Byte -- Byte ] {
-        dup is-upper then(>U8 0x20u8 add-wrap >Byte)
+        dup is-upper then(u8 0x20u8 add-wrap byte)
     }
 
     def to-upper [ Byte -- Byte ] {
-        dup is-lower then(>U8 0x20u8 sub-wrap >Byte)
+        dup is-lower then(u8 0x20u8 sub-wrap byte)
     }
 
     def OneHexDigit [ U8 -- Byte ] {
-        dup 9u8 > if(55u8, 48u8) add-wrap >Byte
+        dup 9u8 > if(55u8, 48u8) add-wrap byte
     }
 
     def to-hexdigits [ Byte -- Byte Byte ] {
-        >U8
+        u8
         dup 4u8 rshift Byte.OneHexDigit
         swap 0xFu8 and Byte.OneHexDigit
     }
@@ -145,7 +145,7 @@ data Byte {
         { _ -> Byte.BSPACE > }
     }
 
-    def zencode [ Byte -- Str ] { str:zencode; }
+    def zencode [ Byte -- Str ] { Str:zencode; }
     def zencode; [ +Str |- Byte -- ] {
         ||| Encode byte as a string of alphanumeric characters.
         ||| Alphanumeric characters other than 'z' are left as is.
@@ -170,7 +170,5 @@ data Byte {
         { _ -> dup is-alnum if(emit-unsafe; , "z"; to-hexdigits dip:emit-unsafe; emit-unsafe;) }
     }
 
-    def int; [ +Str Byte -- +Str ] {
-        >Int int;
-    }
+    def int; [ +Str |- Byte -- ] { int int; }
 }

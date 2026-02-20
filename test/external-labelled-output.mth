@@ -30,14 +30,14 @@ external(
 
 def(main, +World -- +World,
     "foo" print
-    10 >CInt +Resource1 >+foo
-    foo   /+Resource2 >Int print("+Resource2: " ; int;)
-    +foo> /+Resource1 >Int print("+Resource1: " ; int;)
+    10 cint +Resource1 >+foo
+    foo   /+Resource2 int print("+Resource2: " ; int;)
+    +foo> /+Resource1 int print("+Resource1: " ; int;)
 
     "bar" print
-    30 >CInt +Resource2 >+bar
+    30 cint +Resource2 >+bar
     bar
-    +bar> /+Resource2 >Int print("+Resource2: " ; int;)
+    +bar> /+Resource2 int print("+Resource2: " ; int;)
 )
 
 # mirth-test # pout # foo

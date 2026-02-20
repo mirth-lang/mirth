@@ -218,7 +218,7 @@ def specialize-word! [ +Mirth |- SPKey Word -- Word ] {
             @word head >head
             None >sig?
             @word body >body
-            @word sp-synthed len 1+ str("sp"; int;) Name >name
+            @word sp-synthed len 1+ Str("sp"; int;) Name >name
             0u >arity
             @word doc >doc
             Word.New! >word'

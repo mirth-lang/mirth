@@ -62,7 +62,7 @@ table +Mirth |- Word {
 
         @self @word dup PropLabel.WordQName prop2(
             dip(!self(fnamespace >namespace) drop)
-            dup arity >Int >arity name >name QName
+            dup arity int >arity name >name QName
         ) @word ~qname !
 
         @self @word PropLabel.WordType prop(

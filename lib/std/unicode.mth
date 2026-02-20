@@ -1,103 +1,115 @@
-module(std.unicode)
-import(std.prelude)
-import(std.world)
-import(std.str)
+module std.unicode
+import std.prelude
+import std.world
+import std.str
+import std.number
 
 ||| A unicode codepoint
 data Codepoint {
     Unsafe [ U32 ]
     --
-    inline def Max [ Codepoint ] { 0u32 Codepoint.Unsafe }
-    inline def Min [ Codepoint ] { 0x10FFFFu32 Codepoint.Unsafe }
+    inline def Min [ Codepoint ] { 0u32 Codepoint.Unsafe }
+    inline def Max [ Codepoint ] { 0x10FFFFu32 Codepoint.Unsafe }
     inline def Replacement [ Codepoint ] { 0xFFFDu32 Codepoint.Unsafe }
     def Codepoint [ U32 -- Codepoint ] {
-        dup Codepoint.Min Codepoint.Max on2:>U32 in-range if(
+        dup Codepoint.Min Codepoint.Max on2:u32 in-range if(
             Codepoint.Unsafe,
             drop Codepoint.Replacement
         )
     }
 
-    inline def >U32 [ Codepoint -- U32 ] { /Unsafe }
-    inline def compare [ Codepoint Codepoint -- Comparison ] { on2:>U32 compare }
-    inline def =  [ Codepoint Codepoint -- Bool ] { on2:>U32 = }
-    inline def <  [ Codepoint Codepoint -- Bool ] { on2:>U32 <  }
-    inline def <= [ Codepoint Codepoint -- Bool ] { on2:>U32 <= }
-    inline def >  [ Codepoint Codepoint -- Bool ] { on2:>U32 >  }
-    inline def >= [ Codepoint Codepoint -- Bool ] { on2:>U32 >= }
-    inline def <> [ Codepoint Codepoint -- Bool ] { on2:>U32 <> }
+    inline def u32 [ Codepoint -- U32 ] { /Unsafe }
+
+    inline def nat [ Codepoint -- Nat ] { u32 nat }
+    inline def u64 [ Codepoint -- U64 ] { u32 u64 }
+
+    inline def int [ Codepoint -- Int ] { u32 int }
+    inline def i64 [ Codepoint -- I64 ] { u32 i64 }
+    inline def i32 [ Codepoint -- I32 ] { int i32 }
+
+    inline def compare [ Codepoint Codepoint -- Comparison ] { on2:u32 compare }
+    inline def =  [ Codepoint Codepoint -- Bool ] { on2:u32 =  }
+    inline def <  [ Codepoint Codepoint -- Bool ] { on2:u32 <  }
+    inline def <= [ Codepoint Codepoint -- Bool ] { on2:u32 <= }
 
     ||| How many utf-16 words are needed to encode this codepoint (always either
     ||| 1 or 2)
     def num-utf-16-units [ Codepoint -- Nat ] {
-        >U32 0xFFFFu32 > if(2u, 1u)
+        u32 0xFFFFu32 > if(2u, 1u)
     }
 
     ||| Encode the codepoint and append it to the string
     def emit; [ +Str Codepoint -- +Str ] {
-        >U32
-        dup 0x80u32 < if(>U8-wrap >Byte push-byte-unsafe!,
+        u32
+        dup 0x80u32 < if(u8-wrap byte push-byte-unsafe!,
             dup 0x800u32 < if(
-                dup 6u32 rshift >U8-wrap 0xC0u8 or >Byte push-byte-unsafe!
-                >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!,
+                dup 6u32 rshift u8-wrap 0xC0u8 or byte push-byte-unsafe!
+                u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!,
 
                 dup 0x010000u32 < if(
-                    dup 12u32 rshift >U8-wrap 0xE0u8 or >Byte push-byte-unsafe!
-                    dup 6u32 rshift >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!
-                    >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!,
+                    dup 12u32 rshift u8-wrap 0xE0u8 or byte push-byte-unsafe!
+                    dup 6u32 rshift u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!
+                    u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!,
 
-                    dup 18u32 rshift >U8-wrap 0x07u8 and 0xF0u8 or >Byte push-byte-unsafe!
-                    dup 12u32 rshift >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!
-                    dup 6u32 rshift >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!
-                    >U8-wrap 0x3Fu8 and 0x80u8 or >Byte push-byte-unsafe!
+                    dup 18u32 rshift u8-wrap 0x07u8 and 0xF0u8 or byte push-byte-unsafe!
+                    dup 12u32 rshift u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!
+                    dup 6u32 rshift u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!
+                    u8-wrap 0x3Fu8 and 0x80u8 or byte push-byte-unsafe!
                 )
             )
         )
     }
 
-    def repr; [ +Str Codepoint -- +Str ] {
-        >U32 repr; " Codepoint" ;
+    def u+hex; [ +Str |- Codepoint -- ] {
+        "U+"; nat Base.Hex digits;
+    }
+
+    def repr; [ +Str |- Codepoint -- ] {
+        u32 repr; " Codepoint" ;
     }
 }
 
-||| Convert a u32 into a codepoint without verifying it
-alias(U32.>Codepoint-unsafe, Codepoint.Unsafe)
+|||  Convert a U32 into a codepoint, with replacement for codepoints outside the range.
+inline def U32.codepoint [ U32 -- Codepoint ] { Codepoint }
 
-||| Convert an Int into a codepoint without verifying it
-def Int.>Codepoint-unsafe { >U32-wrap Codepoint.Unsafe }
+|||  Convert a Nat into a codepoint, with replacement for codepoints outside range.
+inline def Nat.codepoint [ Nat -- Codepoint ] { int codepoint }
 
+||| Convert an Int into a codepoint, with replacement for codepoints outside range.
+inline def Int.codepoint [ Int -- Codepoint ] { u32-if(codepoint, drop Codepoint.Replacement) }
 
 struct +CodepointsForState {
-    index:Offset ptr:Ptr len:Offset
+    index:Nat ptr:Ptr len:Nat
     --
     def peek [ +CodepointsForState -- +CodepointsForState U8 ] {
         index ptr unsafe(+ @U8)
     }
     def next! [ +CodepointsForState -- +CodepointsForState U8 ] {
-        peek index:1B+
+        peek index:1+
     }
 }
 
 ||| Iterate over each unicode codepoint in a string
 def Str.codepoints-for(f) [ (*a Codepoint -- *a) *a Str -- *a ] {
     with-data(
-        >Offset >len >ptr 0 >Offset >index +CodepointsForState
+        >len >ptr 0u >index +CodepointsForState
         while(index len <,
             peek 0x80u8 and 0= if(
-                next! >U32 >Codepoint-unsafe rdip:f,
+                next! u32 Codepoint.Unsafe rdip:f,
 
                 peek 0xE0u8 and 0xC0u8 = if(
-                    next! 0x1Fu8 and >U32 6u32 lshift
-                    next! 0x3Fu8 and >U32 or >Codepoint-unsafe rdip:f,
+                    next! 0x1Fu8 and u32 6u32 lshift
+                    next! 0x3Fu8 and u32 or Codepoint.Unsafe rdip:f,
 
                     peek 0xF0u8 and 0xE0u8 = if(
-                        next! 0x0Fu8 and >U32    6u32 lshift
-                        next! 0x3Fu8 and >U32 or 6u32 lshift
-                        next! 0x3Fu8 and >U32 or >Codepoint-unsafe rdip:f,
+                        next! 0x0Fu8 and u32    6u32 lshift
+                        next! 0x3Fu8 and u32 or 6u32 lshift
+                        next! 0x3Fu8 and u32 or Codepoint.Unsafe rdip:f,
 
-                        next! 0x07u8 and >U32    6u32 lshift
-                        next! 0x3Fu8 and >U32 or 6u32 lshift
-                        next! 0x3Fu8 and >U32 or 6u32 lshift
-                        next! 0x3Fu8 and >U32 or >Codepoint-unsafe rdip:f
+                        next! 0x07u8 and u32    6u32 lshift
+                        next! 0x3Fu8 and u32 or 6u32 lshift
+                        next! 0x3Fu8 and u32 or 6u32 lshift
+                        next! 0x3Fu8 and u32 or Codepoint.Unsafe rdip:f
                     )
                 )
             )

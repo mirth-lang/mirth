@@ -13,7 +13,7 @@ import mirth.elab
 table +Mirth |- Buffer {
     doc: Maybe(Str)
     head: Token
-    size: Size
+    size: Nat
     name: Name
     ~qname: Prop(QName)
     --
@@ -26,7 +26,7 @@ table +Mirth |- Buffer {
 |||
 |||     buffer(Name, Size)
 |||     buffer Name Size
-def parse-buffer [ +Mirth Token |- head:Token doc:Maybe(Str) size:Size ] {
+def parse-buffer [ +Mirth Token |- head:Token doc:Maybe(Str) size:Nat ] {
     dup doc >doc
     dup num-args 0> if(
         sip(next) args-2 >sizearg >head
@@ -41,7 +41,7 @@ def parse-buffer [ +Mirth Token |- head:Token doc:Maybe(Str) size:Size ] {
         @sizearg int? else?(@sizearg "Expected buffer size." emit-fatal-error!) >size
     )
     @size 0> else(@sizearg "Buffer size must be positive." emit-error! 8 !size)
-    @size:>Size
+    @size:nat
     sizearg> drop
 }
 

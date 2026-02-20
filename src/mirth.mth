@@ -148,7 +148,7 @@ struct +Mirth {
     }
 
     def mirth-base-lib-path [ +World +Mirth |- Maybe(Path) ] {
-        mirth-base-path map("lib" >Path rdip:join)
+        mirth-base-path map("lib" Path rdip:join)
     }
 
     def emit-diagnostic-at! [ +Mirth |- Location Str Severity -- ] {

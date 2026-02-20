@@ -12,11 +12,11 @@ import std.file
 # Input #
 #########
 
-def INPUT_BUFFER_SIZE [ Size ] { 0x2000 bytes }
+def INPUT_BUFFER_SIZE [ Nat ] { 0x2000u }
 
 struct +InputOpenState {
-    length: Size
-    offset: Offset
+    length: Nat
+    offset: Nat
     +file:   +File
     +buffer: +Buffer
     --
@@ -25,9 +25,9 @@ struct +InputOpenState {
     }
 
     def refill-buffer! [ +InputOpenState -- +Input ] {
-        +buffer(base >ptr size >size) +file:unsafe:read-bytes! ok? filter(0B>) if?(
+        +buffer(base >ptr size >size) +file:unsafe:read-bytes! ok? filter(0>) if?(
             length!
-            0 >Offset offset!
+            0u offset!
             +Input.Open,
 
             end! +Input.Done
@@ -36,7 +36,7 @@ struct +InputOpenState {
 
     ||| Refill input buffer if empty.
     def prepare-for-more! [ +InputOpenState -- +Input ] {
-        length 0B= if(refill-buffer!, +Input.Open)
+        length 0= if(refill-buffer!, +Input.Open)
     }
 }
 
@@ -47,8 +47,8 @@ data +Input {
     def start! [ +File -- +Input ] {
         >+file
         INPUT_BUFFER_SIZE +Buffer.New >+buffer
-        0 bytes >length
-        0 Offset >offset
+        0u >length
+        0u >offset
         +InputOpenState refill-buffer!
     }
 
@@ -69,21 +69,21 @@ data +Input {
     ||| Return the current char in the input buffer.
     ||| Returns NUL if the file is already exhausted.
     def peek [ +Input -- Byte +Input ] {
-        { Open -> offset +buffer:u8@ >Byte +Input.Open }
+        { Open -> offset +buffer:byte@ +Input.Open }
         { Done -> Byte.BNUL +Input.Done }
     }
 
     ||| Move to next char in input buffer.
     ||| Does nothing if the file is already exhausted.
     def move! [ +Input -- +Input ] {
-        { Open -> length:1B- offset:1B+ prepare-for-more! }
+        { Open -> length 0> then(length:pred offset:1+) prepare-for-more! }
         { Done -> +Input.Done }
     }
 
     ||| Read a chunk of input.
     def read-chunk! [ +Input -- Maybe(Str) +Input ] {
         { Open ->
-            offset length +buffer:str@ Some
+            offset >offset length >size unsafe:+buffer:str@ Some
             refill-buffer! }
         { Done ->
             None +Input.Done }

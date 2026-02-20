@@ -190,7 +190,7 @@ data Def {
         { Table -> drop 0 }
         { Type -> arity }
         { External -> arity }
-        { Word -> arity >Int }
+        { Word -> arity int }
         { Field -> drop 0 }
         { Tag -> drop 0 }
         { Macro -> arity }

@@ -63,7 +63,7 @@ struct +Snake {
     }
 
     def process-events! [ +World +Snake |- ] {
-        while(&event +platform:sdl:SDL_PollEvent >Int 0>, process-event!)
+        while(&event +platform:sdl:SDL_PollEvent int 0>, process-event!)
     }
 
     def process-event! [ +World +Snake |- ] {
@@ -71,7 +71,7 @@ struct +Snake {
             { SDL_QUIT ->
                 True +logic:done! }
             { SDL_KEYDOWN ->
-                &event key repeat@ >Int 0> if(
+                &event key repeat@ 0> if(
                     id,
                     &event key keysym scancode@
                     match(
@@ -89,7 +89,7 @@ struct +Snake {
 }
 
 
-def rgba [ Int Int Int Int -- r:CInt g:CInt b:CInt a:CInt ] { >CInt >a >CInt >b >CInt >g >CInt >r }
+def rgba [ Int Int Int Int -- r:CInt g:CInt b:CInt a:CInt ] { cint >a cint >b cint >g cint >r }
 def snake-background-color { 140 100 150 255 rgba }
 def snake-foreground-color { 255 255 255 255 rgba }
 
@@ -119,8 +119,8 @@ struct +SnakePlatform {
         create-renderer! unwrap!
         >+renderer
 
-        256 bytes +Buffer.New >+event-buffer
-        16 bytes +Buffer.New >+rect-buffer
+        256u +Buffer.New >+event-buffer
+        16u +Buffer.New >+rect-buffer
 
         +SnakePlatform
     }
@@ -143,9 +143,9 @@ struct +SnakePlatform {
 
     def snake-rect-cell! [ +SnakePlatform |- Position -- ] {
         /Position
-        x> SNAKE_CELL_SIZE * >I32-clamp >x
-        y> SNAKE_CELL_SIZE * >I32-clamp >y
-        SNAKE_CELL_SIZE >I32-clamp dup >w >h
+        x> SNAKE_CELL_SIZE * i32-clamp >x
+        y> SNAKE_CELL_SIZE * i32-clamp >y
+        SNAKE_CELL_SIZE i32-clamp dup >w >h
         snake-rect!
     }
 
@@ -211,7 +211,7 @@ struct +SnakeLogic {
     def alive? [ +SnakeLogic |- Bool ] { dead not }
 
     ||| How many frames between game ticks.
-    def tick-frames { 40 >Nat-clamp points 5u + div 5u + }
+    def tick-frames { 40u points 5u + div 5u + }
 
     ||| Increase frame counter. If enough frames have passed to warrant a game tick,
     ||| reset frame counter and returns true. Otherwise, return false.
@@ -275,8 +275,8 @@ struct Position {
     def east   { x:1+ wrap-x }
 
     def Random! [ +World -- +World Position ] {
-        libc-rand >Int SNAKE_W mod >x
-        libc-rand >Int SNAKE_H mod >y
+        libc-rand int SNAKE_W mod >x
+        libc-rand int SNAKE_H mod >y
         Position
     }
 
@@ -291,7 +291,7 @@ struct Position {
 data Direction {
     North East South West
     --
-    def >Int [ Direction -- Int ] { enum-value >Int }
+    def int [ Direction -- Int ] { enum-value int }
     def = [ Direction Direction -- Bool ] { both:enum-value = }
 
     ||| Take one step in the given direction.

@@ -14,8 +14,8 @@ def main {
     ldip(x) { x> print }
     ldip:x { @x(2 *) }
     x> print
-    x> 20 + >Str print
-    x> >Str print
+    x> 20 + str print
+    x> str print
 }
 # mirth-test # pout # Hello
 # mirth-test # pout # World

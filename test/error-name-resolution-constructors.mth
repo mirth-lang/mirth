@@ -8,7 +8,7 @@ data(Foo, FOO)
 data(Bar, BAR)
 
 def(constructors-not-visible-but-ok, --,
-    1 >I8? match(
+    1 i8? match(
         Some -> drop,
         None -> id
     ))

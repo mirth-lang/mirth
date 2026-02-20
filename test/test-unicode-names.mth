@@ -10,9 +10,9 @@ def(🤷‍♀️, +World -- +World, "...whatever" print)
 
 def(main, +World -- +World,
     Olá-Mundo
-    Luís >Str print
-    João >Str print
-    10 20 綴 >Str print
+    Luís str print
+    João str print
+    10 20 綴 str print
     🤷‍♀️)
 
 # mirth-test # pout # Hello world!

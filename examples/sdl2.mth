@@ -16,7 +16,7 @@ struct +SDL? {
     CInt
     --
     inline def if-ok! (f,g) [ (*a +SDL -- *b, *a Str -- *b) *a +SDL? -- *b ] {
-        +SDL? -> >Int 0= if(
+        +SDL? -> int 0= if(
             +SDL f,
             +SDL get-error! /+SDL g
         )
@@ -151,7 +151,7 @@ inline {
         -- +SDL +SDL_Window?
     ] {
         title> with-cstr( >title
-            @x:>CInt @y:>CInt @w:>CInt @h:>CInt
+            @x:cint @y:cint @w:cint @h:cint
             SDL_CreateWindow
         )
     }
@@ -164,7 +164,7 @@ inline {
         +SDL +window:+SDL_Window index:Int flags:SDL_RendererFlags --
         +SDL +window:+SDL_Window +SDL_Renderer?
     ] {
-        @index:>CInt SDL_CreateRenderer
+        @index:cint SDL_CreateRenderer
     }
     def +SDL.destroy-renderer! [ +SDL +renderer:+SDL_Renderer -- +SDL ] { SDL_DestroyRenderer }
 }
@@ -309,7 +309,7 @@ data SDL_PixelFormat {
 
 
 # Size of SDL_Event structure.
-def SDL_EVENT_SIZE [ Size ] { 56 bytes }
+def SDL_EVENT_SIZE [ Nat ] { 56u }
 
 struct SDL_Event { Ptr }
 
@@ -394,16 +394,16 @@ data SDL_EventType {
     0xFFFF SDL_LASTEVENT,
 
     --
-    def >U32 [ SDL_EventType -- U32 ] { enum-value >Int >U32-wrap }
-    def U32.>SDL_EventType-unsafe [ U32 -- SDL_EventType ] {
-        >Int >EnumValue-unsafe SDL_EventType.from-enum-value-unsafe
+    def u32 [ SDL_EventType -- U32 ] { enum-value u32 }
+    def U32-unsafe [ U32 -- SDL_EventType ] {
+        enum-value SDL_EventType.from-enum-value-unsafe
     }
-    def = { both:>U32 = }
+    def = { both:u32 = }
 }
 
 inline {
     def SDL_Event.type@ [ SDL_Event -- SDL_EventType ] {
-        unsafe(/SDL_Event @U32) >SDL_EventType-unsafe
+        unsafe(/SDL_Event @U32) SDL_EventType.U32-unsafe
     }
 }
 
@@ -412,28 +412,28 @@ def SDL_Event.key [ SDL_Event -- SDL_KeyboardEvent ] { /SDL_Event SDL_KeyboardEv
 struct SDL_KeyboardEvent {
     Ptr
     --
-    inline def >Ptr [ SDL_KeyboardEvent -- Ptr ] { /SDL_KeyboardEvent }
-    def timestamp&  [ SDL_KeyboardEvent -- Ptr ] { unsafe(>Ptr 4 bytes +) }
+    inline def ptr [ SDL_KeyboardEvent -- Ptr ] { /SDL_KeyboardEvent }
+    def timestamp&  [ SDL_KeyboardEvent -- Ptr ] { unsafe(ptr 4u +) }
     def timestamp@  [ SDL_KeyboardEvent -- U32 ] { timestamp& unsafe(@U32) }
     def timestamp!  [ U32 SDL_KeyboardEvent --     ] { timestamp& unsafe(!U32) }
-    def windowID&   [     SDL_KeyboardEvent -- Ptr ] { unsafe(>Ptr 8 bytes +) }
+    def windowID&   [     SDL_KeyboardEvent -- Ptr ] { unsafe(ptr 8u +) }
     def windowID@   [     SDL_KeyboardEvent -- U32 ] { windowID& unsafe(@U32) }
     def windowID!   [ U32 SDL_KeyboardEvent --     ] { windowID& unsafe(!U32) }
-    def state&      [     SDL_KeyboardEvent -- Ptr ] { unsafe(>Ptr 12 bytes +) }
+    def state&      [     SDL_KeyboardEvent -- Ptr ] { unsafe(ptr 12u +) }
     def state@      [     SDL_KeyboardEvent -- U8  ] { state& unsafe(@U8) }
     def state!      [ U8 SDL_KeyboardEvent --     ] { state& unsafe(!U8) }
-    def repeat&     [    SDL_KeyboardEvent -- Ptr ] { unsafe(>Ptr 13 bytes +) }
+    def repeat&     [    SDL_KeyboardEvent -- Ptr ] { unsafe(ptr 13u +) }
     def repeat@     [    SDL_KeyboardEvent -- U8  ] { repeat& unsafe(@U8) }
     def repeat!     [ U8 SDL_KeyboardEvent --     ] { repeat& unsafe(!U8) }
-    def keysym      [    SDL_KeyboardEvent -- SDL_Keysym ] { unsafe(>Ptr 16 bytes + SDL_Keysym) }
+    def keysym      [    SDL_KeyboardEvent -- SDL_Keysym ] { unsafe(ptr 16u + SDL_Keysym) }
 }
 
 struct SDL_Keysym {
     Ptr
     --
-    def >Ptr [ SDL_Keysym -- Ptr ] { /SDL_Keysym }
-    def scancode& [ SDL_Keysym -- Ptr ] { >Ptr }
-    def scancode@ [ SDL_Keysym -- SDL_Scancode ] { scancode& unsafe(@U16) >SDL_Scancode }
+    def ptr [ SDL_Keysym -- Ptr ] { SDL_Keysym -> }
+    def scancode& [ SDL_Keysym -- Ptr ] { ptr }
+    def scancode@ [ SDL_Keysym -- SDL_Scancode ] { scancode& unsafe(@U16) SDL_Scancode.U16 }
 }
 
 def(SDL_Event.cbutton, SDL_Event -- SDL_ControllerButtonEvent,
@@ -445,14 +445,14 @@ struct SDL_ControllerButtonEvent {
 }
 
 def(SDL_ControllerButtonEvent.which&, SDL_ControllerButtonEvent -- Ptr,
-    unsafe(>Ptr 8 bytes +))
+    unsafe(>Ptr 8 +))
 def(SDL_ControllerButtonEvent.which@, SDL_ControllerButtonEvent -- SDL_JoystickID,
-    which& unsafe(@I32) >SDL_JoystickID)
+    which& unsafe:@I32 SDL_JoystickID)
 def(SDL_ControllerButtonEvent.which!, SDL_JoystickID SDL_ControllerButtonEvent --,
-    dip(>I32) which& unsafe(!I32))
+    dip:i32 which& unsafe(!I32))
 
 def(SDL_ControllerButtonEvent.button&, SDL_ControllerButtonEvent -- Ptr,
-    unsafe(>Ptr 12 bytes +))
+    unsafe(>Ptr 12 +))
 def(SDL_ControllerButtonEvent.button@, SDL_ControllerButtonEvent -- SDL_GameControllerButton,
     button& unsafe(@I8) >SDL_GameControllerButton)
 def(SDL_ControllerButtonEvent.button!, SDL_GameControllerButton SDL_ControllerButtonEvent --,
@@ -723,27 +723,29 @@ data SDL_Scancode {
     289 SDL_SCANCODE_CALL
     290 SDL_SCANCODE_ENDCALL
     --
-    def U16.>SDL_Scancode [ U16 -- SDL_Scancode ] {
-       >Int >EnumValue-unsafe SDL_Scancode.from-enum-value-unsafe
+    def U16 [ U16 -- SDL_Scancode ] {
+       enum-value SDL_Scancode.from-enum-value-unsafe
     }
 }
 def SDL_NUM_SCANCODES { 512 }
 
-struct SDL_JoystickID {
+inline struct SDL_JoystickID {
     I32
     --
-    def >I32 { /SDL_JoystickID }
-    def >Int { >I32 >Int }
-    def I32.>SDL_JoystickID { SDL_JoystickID }
-    def Int.>SDL_JoystickID { >I32-clamp >SDL_JoystickID }
-    def compare { on2:>I32 compare }
-    def =  { on2:>I32 =  }
-    def <= { on2:>I32 <= }
-    def <  { on2:>I32 <  }
-    def >= { on2:>I32 >= }
-    def >  { on2:>I32 >  }
-    def <> { on2:>I32 <> }
-    def succ { >I32 succ >SDL_JoystickID }
+    def i32 { SDL_JoystickID -> }
+    def int [ SDL_JoystickID -- Int ] { i32 int }
+    def i32(f) [ (*x I32 |-) *x SDL_JoystickID |- ] { SDL_JoystickID -> f SDL_JoystickID }
+    def int(f) [ (*x Int |-) *x SDL_JoystickID |- ] { i32(int f i32) }
+    def Int [ Int -- SDL_JoystickID ] { i32-clamp SDL_JoystickID }
+
+    def compare { on2:i32 compare }
+    def =  { on2:i32 =  }
+    def <= { on2:i32 <= }
+    def <  { on2:i32 <  }
+    def >= { on2:i32 >= }
+    def >  { on2:i32 >  }
+    def <> { on2:i32 <> }
+    def succ { i32:succ }
 }
 
 external {
@@ -753,8 +755,8 @@ external {
     SDL_GameControllerClose [ +Unsafe |- Ptr  --      ]
 }
 
-def +SDL.num-joysticks [ +SDL |- Int ] { unsafe:SDL_NumJoysticks >Int }
-def +SDL.is-game-controller [ +SDL |- Int -- Bool ] { >CInt unsafe:SDL_IsGameController }
+def +SDL.num-joysticks [ +SDL |- Int ] { unsafe:SDL_NumJoysticks int }
+def +SDL.is-game-controller [ +SDL |- Int -- Bool ] { cint unsafe:SDL_IsGameController }
 
 struct +SDL_GameController {
     unsafe-ptr:Ptr
@@ -786,7 +788,7 @@ data +SDL_GameController? {
 }
 
 def +SDL.game-controller-open! [ +SDL |- Int -- +SDL_GameController? ] {
-    >CInt unsafe:SDL_GameControllerOpen
+    cint unsafe:SDL_GameControllerOpen
     if?(
         >unsafe-ptr +SDL_GameController +SDL_GameController?.OK!,
         get-error! +SDL_GameController?.ERROR!
@@ -819,8 +821,8 @@ data SDL_GameControllerButton {
     --
 
     def I8.>SDL_GameControllerButton [ I8 -- SDL_GameControllerButton ] {
-        >Int >EnumValue-unsafe SDL_GameControllerButton.from-enum-value-unsafe
+        int enum-value SDL_GameControllerButton.from-enum-value-unsafe
     }
-    def >I8 [ SDL_GameControllerButton -- I8 ] { enum-value >I8-unsafe }
+    def >I8 [ SDL_GameControllerButton -- I8 ] { enum-value i8 }
     def = [ SDL_GameControllerButton SDL_GameControllerButton -- Bool ] { both:enum-value = }
 }

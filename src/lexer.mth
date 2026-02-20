@@ -33,7 +33,7 @@ struct +Lexer {
     lexer-first-token:Token
     lexer-last-token:Token
     lexer-source: Str
-    lexer-offset: Offset
+    lexer-offset: Nat
     --
     def stack-push! [ +Lexer |- Token -- ] { lexer-stack:cons }
     def stack-pop!  [ +Lexer |- Maybe(Token) ] { lexer-stack:uncons }
@@ -43,7 +43,7 @@ struct +Lexer {
     def Start! [ +Mirth |- source:Str Module -- +Lexer ] {
         >lexer-module
         source> >lexer-source
-        0 >Offset >lexer-offset
+        0u >lexer-offset
         1 Row >lexer-row
         1 Col >lexer-col
         None >lexer-doc
@@ -75,7 +75,7 @@ struct +Lexer {
 
     def done? [ +Lexer |- Bool ] { lexer-source num-bytes lexer-offset <= }
     def peek  [ +Lexer |- Byte ] { lexer-offset lexer-source byte@ }
-    def move! [ +Lexer |- ] { lexer-offset:1B+ lexer-col:1+ }
+    def move! [ +Lexer |- ] { lexer-offset:1+ lexer-col:1+ }
     def newline! [ +Lexer |- ] { 0 Col lexer-col! lexer-row:1+ }
 
     ||| Create a token at the current location with the given payload.
@@ -256,7 +256,7 @@ struct +Lexer {
         done? or(peek Byte.BLF =)
     }
 
-    def name-token [ +Mirth +Str +Lexer |- TokenValue ] { dup! Name TokenValue.Name }
+    def name-token [ +Mirth +Str +Lexer |- TokenValue ] { str@ Name TokenValue.Name }
 
     def label-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
         label-push-token?
@@ -269,56 +269,56 @@ struct +Lexer {
     }
 
     def label-pop-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte is-lower and(last-byte Byte.B'>' =) if(
-            unsafe:drop-last-byte Name Label TokenValue.LabelPop Some,
+        first-byte@ is-lower and(last-byte@ Byte.B'>' =) if(
+            unsafe:drop-last-byte@ Name Label TokenValue.LabelPop Some,
             None
         )
     }
 
     def label-pop-r-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte Byte.B'+' = and(second-byte is-lower and(last-byte Byte.B'>' =)) if(
-            unsafe:drop-last-byte Name Label TokenValue.LabelPopR Some,
+        first-byte@ Byte.B'+' = and(second-byte@ is-lower and(last-byte@ Byte.B'>' =)) if(
+            unsafe:drop-last-byte@ Name Label TokenValue.LabelPopR Some,
             None
         )
     }
 
     def label-push-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte Byte.B'>' = and(second-byte is-lower) if(
-            unsafe:drop-first-byte Name Label TokenValue.LabelPush Some,
+        first-byte@ Byte.B'>' = and(second-byte@ is-lower) if(
+            unsafe:drop-first-byte@ Name Label TokenValue.LabelPush Some,
             None
         )
     }
 
     def label-push-r-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        unsafe:first-two-bytes ">+" = and(third-byte is-lower) if(
-            unsafe:drop-first-byte Name Label TokenValue.LabelPushR Some,
+        unsafe:first-two-bytes@ ">+" = and(third-byte@ is-lower) if(
+            unsafe:drop-first-byte@ Name Label TokenValue.LabelPushR Some,
             None
         )
     }
 
     def label-get-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte Byte.B'@' = and(second-byte is-lower or(second-byte Byte.B'+' = and(third-byte is-lower))) if(
-            unsafe:drop-first-byte Name Label TokenValue.LabelGet Some,
+        first-byte@ Byte.B'@' = and(second-byte@ is-lower or(second-byte@ Byte.B'+' = and(third-byte@ is-lower))) if(
+            unsafe:drop-first-byte@ Name Label TokenValue.LabelGet Some,
             None
         )
     }
 
     def label-set-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte Byte.B'!' = and(second-byte is-lower or(second-byte Byte.B'+' = and(third-byte is-lower))) if(
-            unsafe:drop-first-byte Name Label TokenValue.LabelSet Some,
+        first-byte@ Byte.B'!' = and(second-byte@ is-lower or(second-byte@ Byte.B'+' = and(third-byte@ is-lower))) if(
+            unsafe:drop-first-byte@ Name Label TokenValue.LabelSet Some,
             None
         )
     }
 
     def label-lam-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        first-byte Byte.B'\' = and(second-byte is-lower) if(
-            unsafe:drop-first-byte Name Label TokenValue.LabelLam Some,
+        first-byte@ Byte.B'\' = and(second-byte@ is-lower) if(
+            unsafe:drop-first-byte@ Name Label TokenValue.LabelLam Some,
             None
         )
     }
 
     def dname-token? [ +Mirth +Str +Lexer |- Maybe(TokenValue) ] {
-        Byte.BDOT +Str.split-byte
+        Byte.BDOT unsafe:split-byte@
         uncons >Nest? match {
             { None -> drop None }
             { Some ->
@@ -328,28 +328,28 @@ struct +Lexer {
         }
     }
 
-    def is-doc-start? [ +Str +Lexer |- Bool ] { dup! "|||" = }
-    def is-arrow?     [ +Str +Lexer |- Bool ] { dup! "->" = }
-    def is-dashes?    [ +Str +Lexer |- Bool ] { dup! "--" = }
+    def is-doc-start? [ +Str +Lexer |- Bool ] { str@ "|||" = }
+    def is-arrow?     [ +Str +Lexer |- Bool ] { str@ "->" = }
+    def is-dashes?    [ +Str +Lexer |- Bool ] { str@ "--" = }
 
     def is-float? [ +Str +Lexer |- Bool ] {
-        0 Size
-        0 Offset
+        0u
+        0u
 
-        dup byte@ is-sign if(1B+, id)
+        dup byte@ is-sign if(1+, id)
 
-        while(dup byte@ is-digit, dip(1B+) 1B+)
+        while(dup byte@ is-digit, dip(1+) 1+)
 
         dup byte@ Byte.BDOT = if(
-            dip(1B+) 1B+ while(dup byte@ is-digit, dip(1B+) 1B+)
-            dip(3 bytes >=) num-bytes? = and,
+            dip(1+) 1+ while(dup byte@ is-digit, dip(1+) 1+)
+            dip(3u >=) num-bytes@ = and,
             drop2 False
         )
     }
 
     def float-token? [ +Mirth +Str +Lexer Token |- Maybe(TokenValue) ] {
         is-float? >Maybe (
-            dup! >F64? unwrap(
+            str@ >F64? unwrap(
                 "[lexer] bug: failed to parse float literal" emit-fatal-error!
             ) TokenValue.F64
         )
@@ -357,14 +357,14 @@ struct +Lexer {
 
     ||| Process float sign and return initial state for rest float lexing.
     ||| returns: (sign multiplier) (str-buf index)
-    def float-sign [ +Str +Lexer |- Byte Offset ] {
-        0 Offset byte@ byte-sign-value-index-float
+    def float-sign [ +Str +Lexer |- Byte Nat ] {
+        0u byte@ byte-sign-value-index-float
     }
 
-    def byte-sign-value-index-float [ Byte -- Byte Offset ] {
-        { B'-' -> Byte.B'-' 1 Offset }
-        { B'+' -> Byte.B'+' 1 Offset }
-        { _ -> drop Byte.B'+' 0 Offset }
+    def byte-sign-value-index-float [ Byte -- Byte Nat ] {
+        { B'-' -> Byte.B'-' 1u }
+        { B'+' -> Byte.B'+' 1u }
+        { _ -> drop Byte.B'+' 0u }
     }
 
     def int-token? [ +Str +Lexer |- Maybe(Result(Str, TokenValue)) ] {
@@ -374,8 +374,8 @@ struct +Lexer {
         or?(is-oct-int? >Maybe:oct-int?)
     }
 
-    def int-suffix? [ +Str +Lexer |- Offset -- Maybe(IntSuffix) ] {
-        unsafe:drop-slice \suffix None
+    def int-suffix? [ +Str +Lexer |- Nat -- Maybe(IntSuffix) ] {
+        unsafe:suffix@ \suffix None
         or?(@suffix ""    = >Maybe:IntSuffix.Int)
         or?(@suffix "u"   = >Maybe:IntSuffix.Nat)
         or?(@suffix "u8"  = >Maybe:IntSuffix.U8 )
@@ -388,31 +388,31 @@ struct +Lexer {
         or?(@suffix "i64" = >Maybe:IntSuffix.I64)
     }
 
-    def skipping-underscore(f) [ (Byte -- Bool) +Str +Lexer |- Size Offset -- Size Offset Bool ] {
-        over 0B> and(dup byte@ Byte.B'_' =) and(dup 1B+ byte@ f) if(1B+ True, dup byte@ f)
+    def skipping-underscore(f) [ (Byte -- Bool) +Str +Lexer |- Nat Nat -- Nat Nat Bool ] {
+        over 0> and(dup byte@ Byte.B'_' =) and(dup 1+ byte@ f) if(1+ True, dup byte@ f)
     }
 
     def is-dec-int? [ +Str +Lexer |- Bool ] {
-        0 Size # number of digits
-        0 Offset # current index
-        dup byte@ is-sign if(1B+, id)
-        while(skipping-underscore:is-digit, dip(1B+) 1B+)
-        swap 0B> and(dup int-suffix? some?) nip
+        0u # number of digits
+        0u # current index
+        dup byte@ is-sign if(1+, id)
+        while(skipping-underscore:is-digit, dip(1+) 1+)
+        swap 0> and(dup int-suffix? some?) nip
     }
 
     def is-hex-int? [ +Str +Lexer |- Bool ] {
-        0 Size # number of digits
-        0 Offset # current index
+        0u # number of digits
+        0u # current index
         dup byte@ is-sign if(
-            1B+,
+            1+,
             id
         )
         dup byte@ Byte.B'0' = if(
-            1B+
+            1+
             dup byte@ Byte.B'x' = if(
-                1B+
-                while(skipping-underscore:is-hexdigit, dip(1B+) 1B+)
-                swap 0B> and(dup int-suffix? some?) nip,
+                1+
+                while(skipping-underscore:is-hexdigit, dip(1+) 1+)
+                swap 0> and(dup int-suffix? some?) nip,
 
                 drop2 False
             ),
@@ -422,18 +422,18 @@ struct +Lexer {
     }
 
     def is-oct-int? [ +Str +Lexer |- Bool ] {
-        0 Size # number of digits
-        0 Offset # current index
+        0u # number of digits
+        0u # current index
         dup byte@ is-sign if(
-            1B+,
+            1+,
             id
         )
         dup byte@ Byte.B'0' = if(
-            1B+
+            1+
             dup byte@ Byte.B'o' = if(
-                1B+
-                while(skipping-underscore:is-octdigit, dip(1B+) 1B+)
-                swap 0B> and(dup int-suffix? some?) nip,
+                1+
+                while(skipping-underscore:is-octdigit, dip(1+) 1+)
+                swap 0> and(dup int-suffix? some?) nip,
 
                 drop2 False
             ),
@@ -444,17 +444,17 @@ struct +Lexer {
 
     ||| process int sign and return initial state for rest of int lexing.
     ||| returns: (sign multiplier) (accumulated value = 0) (str-buf index)
-    def int-sign [ +Str +Lexer |- Int Int Offset ] {
-        0 Offset byte@ byte-sign-value-index
+    def int-sign [ +Str +Lexer |- Int Int Nat ] {
+        0u byte@ byte-sign-value-index
     }
 
-    def byte-sign-value-index [ Byte -- Int Int Offset ] {
-        { B'-' -> -1 0 1 Offset }
-        { B'+' -> +1 0 1 Offset }
-        { _ -> drop +1 0 0 Offset }
+    def byte-sign-value-index [ Byte -- Int Int Nat ] {
+        { B'-' -> -1 0 1u }
+        { B'+' -> +1 0 1u }
+        { _ -> drop +1 0 0u }
     }
 
-    def finish-int-literal [ +Str +Lexer |- Int Int Offset -- Result(Str, TokenValue) ] {
+    def finish-int-literal [ +Str +Lexer |- Int Int Nat -- Result(Str, TokenValue) ] {
         dip:*
         int-suffix? if?(
             convert,
@@ -465,46 +465,46 @@ struct +Lexer {
     def dec-int? [ +Str +Lexer |- Result(Str, TokenValue) ] {
         int-sign
         while(
-            dup byte@ Byte.B'_' = then(1B+)
+            dup byte@ Byte.B'_' = then(1+)
             dup byte@ is-digit,
             sip(
-                byte@ >Int
+                byte@ int
                 dip(10 *) 48 - +
             )
-            1B+)
+            1+)
         finish-int-literal
     }
 
     def hex-int? [ +Str +Lexer |- Result(Str, TokenValue) ] {
-        int-sign 2 bytes + # skip 0x prefix
+        int-sign 2u + # skip 0x prefix
         while(
-            dup byte@ Byte.B'_' = then(1B+)
+            dup byte@ Byte.B'_' = then(1+)
             dup byte@ is-hexdigit,
             sip(
                 byte@
                 dip(16 *) hexdigit-value +
             )
-            1B+)
+            1+)
         finish-int-literal
     }
 
     def oct-int? [ +Str +Lexer |- Result(Str, TokenValue) ] {
-        int-sign 2 bytes + # skip 0o prefix
+        int-sign 2u + # skip 0o prefix
         while(
-            dup byte@ Byte.B'_' = then(1B+)
+            dup byte@ Byte.B'_' = then(1+)
             dup byte@ is-octdigit,
             sip(
-                byte@ >Int
+                byte@ int
                 dip(8 *) 48 - +
             )
-            1B+)
+            1+)
         finish-int-literal
     }
 
     def hexdigit-value [ Byte -- Int ] {
         dup is-digit if(
-            >Int 48 -,
-            to-upper >Int 55 -
+            int 48 -,
+            to-upper int 55 -
         )
     }
 }
@@ -516,15 +516,15 @@ data IntSuffix {
     --
     def convert [ Int IntSuffix -- Result(Str, TokenValue) ] {
         { Int -> TokenValue.Int Ok }
-        { Nat -> >Nat-if(TokenValue.Nat Ok, Str(int; " is outside of Nat range.";) Err) }
-        { U8  -> >U8-if (TokenValue.U8  Ok, Str(int; " is outside of U8 range." ;) Err) }
-        { U16 -> >U16-if(TokenValue.U16 Ok, Str(int; " is outside of U16 range.";) Err) }
-        { U32 -> >U32-if(TokenValue.U32 Ok, Str(int; " is outside of U32 range.";) Err) }
-        { U64 -> >U64-if(TokenValue.U64 Ok, Str(int; " is outside of U64 range.";) Err) }
-        { I8  -> >I8-if (TokenValue.I8  Ok, Str(int; " is outside of I8 range." ;) Err) }
-        { I16 -> >I16-if(TokenValue.I16 Ok, Str(int; " is outside of I16 range.";) Err) }
-        { I32 -> >I32-if(TokenValue.I32 Ok, Str(int; " is outside of I32 range.";) Err) }
-        { I64 -> >I64-if(TokenValue.I64 Ok, Str(int; " is outside of I64 range.";) Err) }
+        { Nat -> nat-if(TokenValue.Nat Ok, Str(int; " is outside of Nat range.";) Err) }
+        { U8  -> u8-if (TokenValue.U8  Ok, Str(int; " is outside of U8 range." ;) Err) }
+        { U16 -> u16-if(TokenValue.U16 Ok, Str(int; " is outside of U16 range.";) Err) }
+        { U32 -> u32-if(TokenValue.U32 Ok, Str(int; " is outside of U32 range.";) Err) }
+        { U64 -> u64-if(TokenValue.U64 Ok, Str(int; " is outside of U64 range.";) Err) }
+        { I8  -> i8-if (TokenValue.I8  Ok, Str(int; " is outside of I8 range." ;) Err) }
+        { I16 -> i16-if(TokenValue.I16 Ok, Str(int; " is outside of I16 range.";) Err) }
+        { I32 -> i32-if(TokenValue.I32 Ok, Str(int; " is outside of I32 range.";) Err) }
+        { I64 -> i64-if(TokenValue.I64 Ok, Str(int; " is outside of I64 range.";) Err) }
     }
 }
 

@@ -51,7 +51,7 @@ def parse-alias [ +Mirth Token |- head:Token target:Token name/dname:Name/DName 
 
 ||| Elaborate an alias declaration.
 def elab-alias! [ +Mirth Token |- ] {
-    parse-alias elab-def-head @arity:>Int Alias.Make!
+    parse-alias elab-def-head @arity:int Alias.Make!
     dup register!
     dup PropLabel.AliasQName >label Prop over ~qname !
 

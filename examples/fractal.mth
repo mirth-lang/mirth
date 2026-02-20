@@ -59,7 +59,7 @@ def +FractalUI.Init! [ +World -- +World +FractalUI ] {
 
     SDL_GetWindowSurface >+surface
 
-    256 bytes +Buffer.New >+event-buffer
+    256u +Buffer.New >+event-buffer
 
     +FractalUI
 }
@@ -74,7 +74,7 @@ def +Mandelbrot.loop! [ +World +Mandelbrot -- +World +Mandelbrot ] {
     process-events!
     present!
     while(running,
-        10 >U32-clamp >ticks +platform:sdl:delay!
+        10u32 >ticks +platform:sdl:delay!
         process-events!
     )
 }
@@ -94,7 +94,7 @@ def +FractalUI.quit! [ +World +FractalUI -- +World ] {
     quit!
 }
 
-def rgba [ Int Int Int Int -- r:CInt g:CInt b:CInt a:CInt ] { >CInt >a >CInt >b >CInt >g >CInt >r }
+def rgba [ Int Int Int Int -- r:CInt g:CInt b:CInt a:CInt ] { on4:cint >a >b >g >r }
 def background-color { 0 0 0 255 rgba }
 
 def BAIL_OUT { 2.0 }
@@ -107,7 +107,7 @@ external(
 )
 
 def set_pixel [ +surface:+SDL_Surface Int Int Int -- +surface:+SDL_Surface ] {
-    dip(dip:>CInt >CInt) >CInt cset_pixel
+    on3:cint cset_pixel
 }
 
 def +Mandelbrot.plot! [ +Mandelbrot x:Int y:Int Int -- +Mandelbrot ] {
@@ -115,14 +115,38 @@ def +Mandelbrot.plot! [ +Mandelbrot x:Int y:Int Int -- +Mandelbrot ] {
 }
 
 def scale_x [ Int -- F64 ] {
-    2.47 WIDTH / *
+    2.47 WIDTH f64 / *
     2.0 -
 }
 
 def scale_y [ Int -- F64 ] {
-    2.24 HEIGHT / *
+    2.24 HEIGHT f64 / *
     1.12 -
 }
+
+struct Complex {
+    real: F64
+    imag: F64
+    --
+    def magsq [ Complex -- F64 ] { /Complex real> dup * imag> dup * + }
+}
+patch [ Complex Complex ] {
+    def + [ Complex Complex -- Complex ] {
+        /Complex /Complex
+        @real(real> +)
+        @imag(imag> +)
+        Complex
+    }
+
+    def * [ Complex Complex -- Complex ] {
+        /Complex real> \x imag> \y
+        /Complex real> \a imag> \b
+        @a @x * @b @y * - >real
+        @a @y * @b @x * + >imag
+        Complex
+    }
+}
+
 
 def +Mandelbrot.present! [ +World +Mandelbrot -- +World +Mandelbrot ] {
     +platform:sdl:show-window!
@@ -140,7 +164,7 @@ def +Mandelbrot.present! [ +World +Mandelbrot -- +World +Mandelbrot ] {
             0 \iteration
             while(
                 @iteration 250 <
-                @z magsq 4 <=
+                @z magsq 4.0 <=
                 and,
 
                 @z(dup * @z0 +)
@@ -169,7 +193,7 @@ def +Mandelbrot.&event [ +Mandelbrot -- +Mandelbrot SDL_Event ] {
 }
 
 def +Mandelbrot.process-events! [ +World +Mandelbrot -- +World +Mandelbrot ] {
-    while(&event +platform:sdl:SDL_PollEvent >Int 0>, process-event!)
+    while(&event +platform:sdl:SDL_PollEvent int 0>, process-event!)
 }
 
 def +Mandelbrot.process-event! [ +World +Mandelbrot -- +World +Mandelbrot ] {

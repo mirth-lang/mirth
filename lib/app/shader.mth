@@ -312,7 +312,7 @@ struct UI-F32 {
     def send! (f {.f32}) [ (*a -- *b F32) +GPURenderPass(*v,*p) |- *a UI-F32 -- *b ] {
         dip:f
         /UI-F32 /UniformInput get-uniform-location
-        dup >Int -1 <> if(>location +gpu:unsafe-gl:glUniform1f, drop2)
+        dup int -1 <> if(>location +gpu:unsafe-gl:glUniform1f, drop2)
     }
 }
 struct UI-Vec2  { UniformInput(Vec2)  -- def in [ +Shader(*v,*x) |- UI-Vec2  -- U-Vec2  ] { UI-Vec2  -> in U-Vec2  } }

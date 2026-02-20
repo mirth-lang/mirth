@@ -23,14 +23,14 @@ struct +Window {
     def Init [ +World |- width:Int height:Int title:Str -- +Window ] {
         glfwInit
 
-        GLFW_CONTEXT_VERSION_MAJOR >hint 3 >CInt >value glfwWindowHint
-        GLFW_CONTEXT_VERSION_MINOR >hint 3 >CInt >value glfwWindowHint
+        GLFW_CONTEXT_VERSION_MAJOR >hint 3 cint >value glfwWindowHint
+        GLFW_CONTEXT_VERSION_MINOR >hint 3 cint >value glfwWindowHint
         GLFW_OPENGL_PROFILE >hint GLFW_OPENGL_CORE_PROFILE >value glfwWindowHint
 
-        0x2000 Size +Buffer.New >+eventbuf
+        0x2000u +Buffer.New >+eventbuf
 
-        @width:>CInt
-        @height:>CInt
+        @width:cint
+        @height:cint
         GLFWmonitor.Null >monitor
         GLFWwindow.Null >share
         title> with-cstr( >title
@@ -39,7 +39,7 @@ struct +Window {
         !window(
             glfwMakeContextCurrent
             @+eventbuf:base glfwSetWindowUserPointer
-            @+eventbuf:base >CPtr unsafe:eventbuf_reset
+            @+eventbuf:base cptr unsafe:eventbuf_reset
             unsafe:prepare_glfw_callbacks
         )
 
@@ -68,36 +68,36 @@ struct +Window {
 
     def window-position [ +Window |- -- x:Int y:Int ] {
         unsafe-glfw (
-            0 >CInt as-ref( >xpos
-                0 >CInt as-ref( >ypos
+            0 cint as-ref( >xpos
+                0 cint as-ref( >ypos
                     glfwGetWindowPos
-                ) >Int >y
-            ) >Int >x
+                ) int >y
+            ) int >x
         )
     }
 
     def window-position! [ +Window |- x:Int y:Int -- ] {
         unsafe-glfw (
-            x> >CInt >xpos
-            y> >CInt >ypos
+            x> cint >xpos
+            y> cint >ypos
             glfwSetWindowPos
         )
     }
 
     def window-size [ +Window |- width:Int height:Int ] {
         unsafe-glfw (
-            0 >CInt as-ref( >width
-                0 >CInt as-ref( >height
+            0 cint as-ref( >width
+                0 cint as-ref( >height
                     glfwGetWindowSize
-                ) >Int >height
-            ) >Int >width
+                ) int >height
+            ) int >width
         )
     }
 
     def window-size! [ +Window |- width:Int height:Int -- ] {
         unsafe-glfw (
-            @width:>CInt
-            @height:>CInt
+            @width:cint
+            @height:cint
             glfwSetWindowSize
         )
     }
@@ -117,18 +117,18 @@ struct +Window {
 
     def framebuffer-size [ +Window |- width:Int height:Int ] {
         unsafe-glfw (
-            0 >CInt as-ref( >width
-                0 >CInt as-ref( >height
+            0 cint as-ref( >width
+                0 cint as-ref( >height
                     glfwGetFramebufferSize
-                ) >Int >height
-            ) >Int >width
+                ) int >height
+            ) int >width
         )
     }
 
     def window-content-scale [ +Window |- xscale:F32 yscale:F32 ] {
         unsafe-glfw (
-            0.0 >F32 as-ref( >xscale
-                0.0 >F32 as-ref ( >yscale
+            0.0 f32 as-ref( >xscale
+                0.0 f32 as-ref ( >yscale
                     glfwGetWindowContentScale
                 ) >yscale
             ) >xscale
@@ -137,8 +137,8 @@ struct +Window {
 
     def window-loop(f) [ (*x +World +Window |-) *x +World +Window -- *y ] {
         until(
-            unsafe-glfw:glfwWindowShouldClose GLFW_TRUE =,
-            +eventbuf:base >CPtr unsafe:eventbuf_reset
+            unsafe-glfw:glfwWindowShouldClose GLFW_TRUE on2:int =,
+            +eventbuf:base cptr unsafe:eventbuf_reset
             unsafe-glfw:glfwPollEvents
             f
         )
@@ -152,10 +152,10 @@ struct +Window {
 
     def on-key-event(f) [ ( *x +Window key:Key scancode:U16 action:KeyAction |- ) *x +Window |- ] {
         0u16 while(
-            drop +eventbuf:base >CPtr unsafe:eventbuf_next_key dup 0>,
-            dup 1u + +eventbuf:u16@ >Int >I64-unsafe Key.from-enum-value-unsafe \key
+            drop +eventbuf:base cptr unsafe:eventbuf_next_key dup 0>,
+            dup 1u + +eventbuf:u16@ i64 Key.from-enum-value-unsafe \key
             dup 2u + +eventbuf:u16@ \scancode
-            dup 3u + +eventbuf:u16@ >Int >I64-unsafe KeyAction.from-enum-value-unsafe \action
+            dup 3u + +eventbuf:u16@ i64 KeyAction.from-enum-value-unsafe \action
             drop f 0u16
         )
         drop
@@ -304,13 +304,13 @@ data Key {
     def < [ Key Key -- Bool ] { both:enum-value < }
     def escape? { Key.Escape = }
 
-    def >CInt [ Key -- CInt ] { enum-value >CInt }
+    def cint [ Key -- CInt ] { enum-value cint }
 
     ||| Get layout-specific name for a printable key.
     ||| Scancode is used as backup if key is unknown.
     def layout-name [ +Window scancode:U16 |- Key -- Maybe(Str) ] {
-        >CInt >key
-        0 >CInt >scancode
+        cint >key
+        0 cint >scancode
         unsafe-glfw(
             glfwGetKeyName dup null? if(
                 drop None,

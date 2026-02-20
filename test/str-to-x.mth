@@ -8,8 +8,8 @@ def main {
     +Tests.Start!
 
     "prim-str-to-f32" test (
-        "0" prim-str-to-f32 => ("") => (0.0 >F32)
-        "0.1" prim-str-to-f32 => ("") => (0.1 >F32)
+        "0" prim-str-to-f32 => ("") => (0.0 f32)
+        "0.1" prim-str-to-f32 => ("") => (0.1 f32)
     )
 
     "prim-str-to-f64" test (

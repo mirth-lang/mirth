@@ -47,8 +47,8 @@ struct +GPUBuffer {
     def Alloc [ +GPU |- target:GLenum -- +GPUBuffer ] {
         target> >gpu-buffer-target
         unsafe-gl (
-            1 >CInt >n
-            0 >CUInt as-ref ( >buffers
+            1 cint >n
+            0 cuint as-ref ( >buffers
                 glGenBuffers
             ) >gpu-buffer-id
         )
@@ -57,7 +57,7 @@ struct +GPUBuffer {
 
     def delete-buffer! [ +GPU |- +GPUBuffer -- ] {
         unsafe-gl (
-            1 >CInt >n
+            1 cint >n
             gpu-buffer-id as-const-ref ( >buffers
                 glDeleteBuffers
             )
@@ -75,21 +75,21 @@ struct +GPUBuffer {
     ||| Unbind the buffer.
     def unbind-buffer! [ +GPU +GPUBuffer |- ] {
         gpu-buffer-target >target
-        0u >CUInt >buffer
+        0u cuint >buffer
         unsafe-gl:glBindBuffer
     }
 
     ||| Bind the buffer and set its data.
-    def set-buffer-data! [ +Unsafe +GPU +GPUBuffer |- data:Ptr size:Size usage:GLenum -- ] {
+    def set-buffer-data! [ +Unsafe +GPU +GPUBuffer |- data:Ptr size:Nat usage:GLenum -- ] {
         bind-buffer!
         gpu-buffer-target >target
-        @size(>Int >CISize)
-        @data:>CPtr
+        @size(int cisize)
+        @data:cptr
         unsafe-gl:glBufferData
     }
 
     ||| Allocates a GPU buffer, bind it, and sets its data.
-    def LoadRaw [ +Unsafe +GPU |- target:GLenum data:Ptr size:Size usage:GLenum -- +GPUBuffer ] {
+    def LoadRaw [ +Unsafe +GPU |- target:GLenum data:Ptr size:Nat usage:GLenum -- +GPUBuffer ] {
         +GPUBuffer.Alloc
         set-buffer-data!
     }
@@ -128,8 +128,8 @@ struct +GPUVertexArray {
     ||| Allocate a vertex array on the GPU.
     def Alloc [ +GPU |- +Self ] {
         unsafe-gl (
-            1 >CInt >n
-            0 >CUInt as-ref ( >arrays
+            1 cint >n
+            0 cuint as-ref ( >arrays
                 glGenVertexArrays
             ) >gpu-vertex-array-id
         )
@@ -138,7 +138,7 @@ struct +GPUVertexArray {
 
     def delete-vertex-array! [ +GPU |- +Self -- ] {
         unsafe-gl (
-            1 >CInt >n
+            1 cint >n
             gpu-vertex-array-id as-const-ref ( >arrays
                 glDeleteVertexArrays
             )
@@ -152,7 +152,7 @@ struct +GPUVertexArray {
     }
 
     def unbind-vertex-array! [ +GPU +Self |- ] {
-        0u >CUInt >array
+        0u cuint >array
         unsafe-gl:glBindVertexArray
     }
 
@@ -160,7 +160,7 @@ struct +GPUVertexArray {
     def is-vertex-array-valid? [ +GPU +Self |- Bool ]{
         gpu-vertex-array-id >array
         unsafe-gl:glIsVertexArray
-        >Nat 0<>
+        nat 0<>
     }
 }
 
@@ -226,9 +226,9 @@ struct +VertexSig(*x,*v) {
 
     def new-input-unsafe; [ +VertexSig(*x,*v) count:Nat type:GLenum kind:VertexFieldKind size:Nat stype:ShaderType -- +VertexSig(*y,*v) VertexInput(*v,t) ] {
         /+VertexSig
-        @next-index >CUInt >index
-        @unit-size >CUIntPtr >offset
-        @count:>CInt
+        @next-index cuint >index
+        @unit-size cuintptr >offset
+        @count:cint
         VertexField dup @inputs:push
         VertexInput
         @unit-size(size> +)
@@ -623,14 +623,14 @@ struct +GPUMesh(*v) {
             /VertexField
             stype> drop
             @index >index
-            @vertex-sig unit-size >CInt >stride
+            @vertex-sig unit-size cint >stride
             offset> >pointer
             count> >size
             unsafe-gl (
                 kind> match {
                     { Integer    -> glVertexAttribIPointer }
-                    { Float      -> 0u >CUChar >normalized glVertexAttribPointer }
-                    { Normalized -> 1u >CUChar >normalized glVertexAttribPointer }
+                    { Float      -> 0u cuchar >normalized glVertexAttribPointer }
+                    { Normalized -> 1u cuchar >normalized glVertexAttribPointer }
                 }
                 glEnableVertexAttribArray
             )
@@ -644,9 +644,9 @@ struct +GPUMesh(*v) {
         +gpu:+vao:bind-vertex-array!
 
         GL_TRIANGLES >mode
-        num-triangles 3 * >CInt >count
+        num-triangles 3 * cint >count
         GL_UNSIGNED_INT >type
-        0 >CUIntPtr >indices
+        0 cuintptr >indices
         +gpu:unsafe-gl:glDrawElements
 
         +gpu:+vao:unbind-vertex-array!
@@ -671,7 +671,7 @@ struct +GPURenderPass(*v,*p) {
         )
     }
     def get-uniform-location [ +GPURenderPass(*v,*p) |- Uniform -- GLint ] {
-        index >Nat uniform-locations get? else?(-1 >CInt)
+        index nat uniform-locations get? else?(-1 cint)
     }
 }
 
@@ -686,7 +686,7 @@ struct +GPUShader(*v,*c) {
         unsafe-gl:with-cstr:as-const-ref ( >string
             CPtr.Null >length
             @vert-shader >shader
-            1 >CInt >count
+            1 cint >count
             glShaderSource
         )
         @vert-shader >shader unsafe-gl:glCompileShader
@@ -697,7 +697,7 @@ struct +GPUShader(*v,*c) {
         unsafe-gl:with-cstr:as-const-ref ( >string
             CPtr.Null >length
             @frag-shader >shader
-            1 >CInt >count
+            1 cint >count
             glShaderSource
         )
         @frag-shader >shader unsafe-gl:glCompileShader
@@ -714,10 +714,10 @@ struct +GPUShader(*v,*c) {
 
         +Array.Nil
         uniforms> for( \uniform
-            until(@uniform index len@ <, -1 >CInt push!)
+            until(@uniform index len@ <, -1 cint push!)
             @shader-program >program
             @uniform name unsafe-gl:with-cstr(>name glGetUniformLocation)
-            @uniform index >Nat value!
+            @uniform index nat value!
         )
         +Array.freeze >uniform-locations
 
@@ -786,7 +786,7 @@ struct +Mesh(*v) {
         +Mesh(*v) |- *a -- *b Vertex
     ] {
         +vertex-data(+VertexBuffer f /+VertexBuffer)
-        num-vertices >U32-clamp Vertex
+        num-vertices u32-clamp Vertex
         num-vertices:1+
     }
 

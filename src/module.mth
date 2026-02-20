@@ -45,7 +45,7 @@ table +Mirth |- Module {
 def +Mirth.init-modules! [ +Mirth |- ] {
     builtin prim
     L0 over imports!
-    "<prim>" >Path over path!
+    "<prim>" Path over path!
     Package.Std over package!
     "prim" Name over name!
     None over doc!

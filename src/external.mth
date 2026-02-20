@@ -152,7 +152,7 @@ def elab-external-block-part! [ +Mirth loader:Maybe(Str) |- ExternalDeclPart -- 
 def elab-external-def! [ +Mirth |- doc:Maybe(Str) head:Token symbol:Maybe(Token) sig:Token loader:Maybe(Str) -- External ] {
     elab-def-head
     @symbol( bind(name?) unwrap(@name) >Str )
-    @arity:>Int
+    @arity:int
     External.Make! >external
     @external PropLabel.ExternalQName >label Prop @external ~qname !
     @external dup PropLabel.ExternalType prop(

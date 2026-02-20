@@ -16,14 +16,9 @@ struct Row {
     def int;  { >Int int; }
     def = { both:>Int = }
     def < { both:>Int < }
+    def str { Str:int; }
 
-    def + (f{+}) { Row -> f Row }
-
-    def int+ { Row -> int+ Row }
-    def int- { Row -> int- Row }
-
-    def nat+ { Row -> nat+ Row }
-    def nat- { Row -> nat- Row }
+    def 1+ { Row -> 1+ Row }
 }
 
 struct Col {
@@ -34,14 +29,9 @@ struct Col {
     def int;  { >Int int; }
     def = { both:>Int = }
     def < { both:>Int < }
+    def str { Str:int; }
 
-    def + (f{+}) { Col -> f Col }
-
-    def int+ { Col -> int+ Col }
-    def int- { Col -> int- Col }
-
-    def nat+ { Col -> nat+ Col }
-    def nat- { Col -> nat- Col }
+    def 1+ { Col -> 1+ Col }
 }
 
 struct Location {
@@ -51,7 +41,7 @@ struct Location {
     --
     def emit; [ +Mirth +Str |- Location -- ] {
         /Location
-        module> rdip:source-path >Str ;
+        module> rdip:source-path str ;
         ":" ; row> int;
         ":" ; col> int;
     }

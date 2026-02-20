@@ -17,9 +17,9 @@ data IOError {
     CreateUnsupported [ Path ]
     CloseFailed [ Errno ]
     ReadFailed [ Errno ]
-    WriteFailed [ Size Errno ]
+    WriteFailed [ Nat Errno ]
     --
-    def message; [ +World +Str IOError -- +World +Str ] {
+    def message; [ +World +Str |- IOError -- ] {
         { OpenFailed -> "Failed to open "; dip:path; ": "; posix-strerror! ; }
         { CreateFailed -> "Failed to create "; dip:path; ": "; posix-strerror! ; }
         { CreateUnsupported -> "Failed to create "; path; ": Unsupported platform"; }
@@ -27,8 +27,8 @@ data IOError {
         { ReadFailed -> "Failed to read from file: "; posix-strerror! ;}
         { WriteFailed -> "Failed to write to file: "; posix-strerror! ; drop}
     }
-    def message [ +World IOError -- +World Str ] {
-        str:message;
+    def message [ +World |- IOError -- Str ] {
+        Str:message;
     }
 
 }
@@ -87,7 +87,7 @@ struct +File {
     )
 
     ||| Read from an open file into a buffer.
-    def read-bytes! [ +File +Unsafe |- ptr:Ptr size:Size -- Result(IOError, Size) ] {
+    def read-bytes! [ +File +Unsafe |- ptr:Ptr size:Nat -- Result(IOError, Nat) ] {
         with-fd:posix-read!
         if(Ok, IOError.ReadFailed Err)
     }
@@ -122,9 +122,9 @@ def +World.stderr-file [ +World |- +File ] { +FileDescriptor.Stderr >+fd False >
 
 def +World.create-file-flags [ +World |- Maybe(OpenFlags) ] {
     running-os match(
-        { Mac -> 0x601 >CInt OpenFlags Some } # O_WRONLY = 0x1, O_CREAT = 0x200, O_TRUNC = 0x400
-        { Linux -> 0x241 >CInt OpenFlags Some } # O_WRONLY = 0x1, O_CREAT = 0x40, O_TRUNC = 0x200
-        { Windows -> 0x301 >CInt OpenFlags Some } # O_WRONLY = 0x1, O_CREAT|O_TRUNC = 0x300
+        { Mac -> 0x601 cint OpenFlags Some } # O_WRONLY = 0x1, O_CREAT = 0x200, O_TRUNC = 0x400
+        { Linux -> 0x241 cint OpenFlags Some } # O_WRONLY = 0x1, O_CREAT = 0x40, O_TRUNC = 0x200
+        { Windows -> 0x301 cint OpenFlags Some } # O_WRONLY = 0x1, O_CREAT|O_TRUNC = 0x300
         { Unknown -> None }
     )
 }
@@ -141,13 +141,13 @@ def +World.create-file-flags [ +World |- Maybe(OpenFlags) ] {
 ||| * Something was written but an error occured before everything could be written. [ m False ]
 ||| * Everything was written and no error occured. [ n True ]
 ||| * Stuck in a loop trying to write but no bytes are being written and no error occurs.
-def +File.write-bytes! [ +File +Unsafe |- ptr:Ptr size:Size -- Result(IOError, Size) ] {
-    0 bytes Ok >result
+def +File.write-bytes! [ +File +Unsafe |- ptr:Ptr size:Nat -- Result(IOError, Nat) ] {
+    0u Ok >result
     while(
-        @size 0B>,
+        @size 0>,
 
         @result: match (
-            { Err -> Err 0 bytes !size }
+            { Err -> Err 0u !size }
             { Ok ->
                 with-fd(
                     @ptr >ptr
@@ -157,13 +157,13 @@ def +File.write-bytes! [ +File +Unsafe |- ptr:Ptr size:Size -- Result(IOError, S
                 match {
                     { Ok ->
                         dup +
-                        dup offset @ptr:+
-                        @size(swap -)
+                        dup @ptr:+
+                        @size(swap - nat)
                         Ok
                     }
                     { Err ->
                         IOError.WriteFailed Err
-                        0 bytes !size
+                        0u !size
                     }
                 }
             }

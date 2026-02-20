@@ -47,7 +47,7 @@ struct +NameHashMap {
     def New [ -- +NameHashMap ] { 0u64 0x10000u +Array.New >+array +NameHashMap }
     def rdrop [ +NameHashMap -- ] { /+NameHashMap ldrop }
 
-    def hashmap-index [ +NameHashMap |- Hash -- Nat ] { >Nat +array:len@ mod }
+    def hashmap-index [ +NameHashMap |- Hash -- Nat ] { nat +array:len@ mod }
     def name-index@ [ +NameHashMap |- Hash -- U64 ] { hashmap-index +array:value@ }
     def name-index! [ +NameHashMap |- U64 Hash -- ] { hashmap-index +array:value! }
 }
@@ -63,8 +63,8 @@ patch +Mirth {
 struct Hash {
     U64
     --
-    inline def >U64 [ Hash -- U64 ] { /Hash }
-    inline def >Nat [ Hash -- Nat ] { >U64 >Nat }
+    inline def u64 [ Hash -- U64 ] { /Hash }
+    inline def nat [ Hash -- Nat ] { u64 nat }
     def next [ Hash -- Hash ] { /Hash 1u64 add-wrap Hash }
 
     def name@ [ +Mirth |- Hash -- Maybe(Name) ] {
@@ -79,7 +79,7 @@ struct Hash {
 
     def Digest [ Str -- Hash ] {
         0u64 swap bytes-for(
-            >U64 0x100020040101u64 mul-wrap
+            u64 0x100020040101u64 mul-wrap
             over 7u64 lshift xor
             swap 29u64 rshift xor
         )
@@ -91,9 +91,9 @@ struct Hash {
 def(Name.cat, +Mirth Name Str -- +Mirth Name,
     dip:str cat Name)
 
-def(Name.head, +Mirth Name -- +Mirth Byte, >Str dip(0 Offset) byte@)
-def(Name.tail-head, +Mirth Name -- +Mirth Byte, >Str dip(1 Offset) byte@)
-def(Name.tail, +Mirth Name +Unsafe -- +Mirth Name +Unsafe, rdip:>Str dip(1 bytes) drop-bytes Name)
+def(Name.head, +Mirth |- Name -- Byte, >Str dip:0u byte@)
+def(Name.tail-head, +Mirth |- Name -- Byte, >Str dip:1u byte@)
+def(Name.tail, +Mirth +Unsafe |- Name -- Name, >Str 1u suffix Name)
 
 def(Name.can-be-relative?, +Mirth Name -- +Mirth Bool, head is-upper not)
 def(Name.could-be-label-name?, +Mirth Name -- +Mirth Bool, dup head is-lower or(dup head Byte.B'+' = and(dup tail-head is-lower)) nip)
@@ -230,8 +230,8 @@ data Namespace {
         { Stack -> "[ "; for(qname-hard qname;, " ";) " ]"; }
     }
 
-    def mangled [ +Mirth Namespace -- +Mirth Str ] { str:mangled; }
-    def mangled; [ +Mirth +Str Namespace -- +Mirth +Str ] {
+    def mangled [ +Mirth |- Namespace -- Str ] { Str:mangled; }
+    def mangled; [ +Mirth +Str |- Namespace -- ] {
         { Root -> "__root__"; }
         { Package -> rdip:name mangled; }
         { Module -> rdip:qname mangled; }
@@ -316,7 +316,7 @@ struct QName {
         dup namespace qname; "."; name/arity;
     }
 
-    def mangled [+Mirth QName -- +Mirth Str] { str:mangled; }
+    def mangled [+Mirth QName -- +Mirth Str] { Str:mangled; }
     def mangled; [ +Mirth +Str QName -- +Mirth +Str ] {
         /QName
         namespace> mangled; "_";
@@ -324,15 +324,16 @@ struct QName {
         arity> dup 0> if("_"; int;, drop)
     }
 
-    def(to-module-path, QName +World +Mirth -- Path +World +Mirth,
+    def to-module-path [ +World +Mirth |- QName -- Path ] {
         dup namespace match(
             Package ->
                 dup path-or-search
                 unwrap("False path defined for package "
                     swap name >Str fatal-error!)
-                nip swap name >Str ".mth" cat >Path rdip:join,
+                nip swap name >Str ".mth" cat Path rdip:join,
             _ -> drop "expected module name in QName.to-module-path" fatal-error!
-        ))
+        )
+    }
 
     def names;  [ +Mirth |- +Lister(Name) QName -- +Lister(Name) ] {
         dup namespace names; name ;

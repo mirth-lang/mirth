@@ -12,6 +12,6 @@ patch Foo {
 }
 
 def main {
-    100 Foo bar >Str print
+    100 Foo bar str print
 }
 # mirth-test # pout # 100

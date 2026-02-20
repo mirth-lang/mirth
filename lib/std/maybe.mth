@@ -16,7 +16,7 @@ data Maybe(t) {
     1 Some [ t ]
     --
     ||| Return the number of items held (0 for <b>None</b>, 1 for <b>Some</b>).
-    inline def len [ Maybe(t) -- Nat ] { enum-value >Nat-unsafe }
+    inline def len [ Maybe(t) -- Nat ] { enum-value nat }
 
     ||| Is it empty?
     inline def none? [ Maybe(t) -- Bool ] { enum-value 0= }

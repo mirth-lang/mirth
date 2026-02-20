@@ -7,6 +7,7 @@ import std.maybe
 import std.either
 import std.byte
 import std.terminal
+import std.path
 
 import mirth.mirth
 import mirth.name
@@ -399,7 +400,7 @@ struct +ResolveDef {
 
     def filter-arity [ +Mirth +ResolveDef |- ] {
         token rdip:num-args filter(
-            dup2 rdip:qname-hard arity dip(>Int) arity-compatible?,
+            dup2 rdip:qname-hard arity dip:int arity-compatible?,
             RejectedDef.WrongArity
         ) drop
     }
@@ -1186,7 +1187,7 @@ struct +AB {
 
     def elab-atom-not-callable! [ +Mirth +AB |- QName -- ] {
         ab-type@ rdip:top-types-are-fine? if(
-            ab-token@ swap rdip:str("Not callable: "; qname;) rdip:emit-error!,
+            ab-token@ swap Str("Not callable: "; qname;) emit-error!,
             drop
         ) elab-atom-failed!
     }
@@ -1296,7 +1297,7 @@ struct +AB {
         ab-type@ top-resource-tycon? if?(
             \tycon
             @tycon >Namespace >namespace
-            @name >name dup len >Int >arity
+            @name >name dup len int >arity
             QName def-hard? if?(
                 ab-def!,
                 ab-error!("Resource "; @tycon qname; " doesn't implement "; @name name; "/"; len int;)
@@ -1765,11 +1766,11 @@ def check-module-path [ +World +Mirth |- Token Module -- ] {
     dup path rdip:split-last match(
         None ->
             swap qname to-module-path dup2 = else(
-                "Expected module name to match path.\n" swap >Str cat "\n" cat swap >Str cat emit-fatal-error!
+                "Expected module name to match path.\n" swap str cat "\n" cat swap str cat emit-fatal-error!
             ) drop3,
 
         Some ->
-            split-last-byte(Byte.BDOT =) "mth" Some =
+            unsafe:split-last-byte(Byte.BDOT =) "mth" Some =
             else(over3 "Expected .mth extension for mirth file." emit-warning!)
             over2 name >Str = else(over2 .module .head? unwrap("logic error: expected module head?" panic!) "Expected module name to match file name." emit-fatal-error!)
             over package try-path! drop2
@@ -2134,7 +2135,7 @@ def elab-def-body! [ +Mirth +AB |- StackType -- StackType ] {
 def elab-entry-point [ +Mirth |- QName -- Arrow ] {
     dup def-hard? bind(word?) unwrap(
         dup namespace module? for(start? for:error-token!)
-        str("Can't find entry point "; qname;)
+        Str("Can't find entry point "; qname;)
         fatal-error!
     ) nip { Word +Mirth }
     dup dip(Ctx.L0 T0 Resource.World T+ T0 Resource.World T+ T->)
@@ -2152,7 +2153,7 @@ def elab-embed-str! [ +World +Mirth Token |- ] {
     @arity 0= else(@head "expected no arguments" emit-fatal-error!)
     dup >body None >sig?
     dup str? unwrap("expected source path" emit-fatal-error!)
-    >Path >+mirth open-file! +else(+mirth> io-error!) read-file! close-file! then?(+mirth> io-error!) nip >contents +mirth>
+    Path >+mirth open-file! +else(+mirth> io-error!) read-file! close-file! then?(+mirth> io-error!) nip >contents +mirth>
     Word.New!
     dup PropLabel.WordQName >label Prop over ~qname !
 
@@ -2206,7 +2207,7 @@ def Token.is-default-param? [ +Mirth |- Token -- Bool ] {
 ||| Elaborate the qname for a word definition.
 ||| Generally speaking this is going to use the module namespace.
 def elab-def-qname [ +Mirth |- Token -- QName ] {
-    dup args dup has(is-default-param?) if(drop -1, len >Int) >arity
+    dup args dup has(is-default-param?) if(drop -1, len int) >arity
     dup name/dname? unwrap("expected name" emit-fatal-error!)
     match(
         Left -> >name defining-namespace-or-error >namespace QName,

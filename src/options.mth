@@ -25,7 +25,7 @@ struct Options {
     ||| Since the input file is always required we don't need it to be Maybe(Path)
     def Default [ Options ] {
         False >emit-debug-info
-        "mirth.mth" >Path >input-file
+        "mirth.mth" Path >input-file
         None >output-file
         "main" Some >entry-point
         L0 >packages
@@ -50,30 +50,30 @@ struct Options {
 
 def parse-package-def [ Str -- [Str Path] ] {
     !str (
-        Byte.BCOLON @str split-byte
+        Byte.BCOLON @str unsafe:split-byte
         pair? unwrap("Invalid package path: " @str cat panic!)
-        unpack2 >Path pack2
+        unpack2 Path pack2
     ) drop
 }
 
 def compiler-parse-args [ +ArgumentParser(Options) Options |- Maybe(Str) ArgpOptionType -- ] {
     { Short -> dip(swap) match {
-        { B'o' -> dip:map(>Path) output-file! }
+        { B'o' -> dip:map(Path) output-file! }
         { B'e' -> entry-point! }
         { B'c' -> nip None swap entry-point! }
         { B'p' -> swap for(parse-package-def swap packages:List.Cons) }
-        { B'P' -> swap for(>Path swap package-search-paths:List.Cons) }
+        { B'P' -> swap for(Path swap package-search-paths:List.Cons) }
         { _ -> drop swap drop ArgumentParsingError.UnknownArg Some state:error! }
     } }
     { Positional -> swap state positional-index 0= if(
-        swap for(>Path swap input-file!),
+        swap for(Path swap input-file!),
         dip(drop) ArgumentParsingError.TooManyArgs Some state:error!
     ) }
     { LongOnly ->
         dup "debug" = if( drop2 True swap emit-debug-info!,
         dup "docs" = if(
             drop if?(
-                >Path Some swap docs-output-path!,
+                Path Some swap docs-output-path!,
                 ArgumentParsingError.MissingArgValue Some state:error!
             ),
 

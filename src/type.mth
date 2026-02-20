@@ -538,7 +538,7 @@ data PrimType {
         { Debug    -> "+Debug" 0 QName.Prim }
     }
 
-    def >Int [ PrimType -- Int ] { enum-value >Int }
+    def >Int [ PrimType -- Int ] { enum-value int }
     def = [ PrimType PrimType -- Bool ] { on2:enum-value = }
     def < [ PrimType PrimType -- Bool ] { on2:enum-value < }
 
@@ -1449,10 +1449,10 @@ struct StackTypeCounts {
 
     def difference [ +Mirth |- StackTypeCounts StackTypeCounts -- StackTypeCounts ] {
         \got
-        values( @got values sub-clamp )
-        resources( @got resources sub-clamp )
+        values( @got values - nat )
+        resources( @got resources - nat )
         labels(
-            map-pairs( over @got label sub-clamp )
+            map-pairs( over @got label - nat )
             filter(0>)
         )
     }

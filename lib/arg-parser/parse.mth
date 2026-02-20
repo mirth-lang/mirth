@@ -45,10 +45,10 @@ def(ArgpOption.usage;, +ArgumentParser(a) +Str ArgpOption -- +ArgumentParser(a) 
     )
 
     dup name for(
-        dup num-bytes >Int @col-offset(2 + +)
+        dup num-bytes @col-offset(2 + +)
         "--"; ;
         dup arg-doc for(
-            dup num-bytes >Int @col-offset(1 + +)
+            dup num-bytes @col-offset(1 + +)
             " "; ;
         )
     )
@@ -67,7 +67,7 @@ def(ArgpOption.usage;, +ArgumentParser(a) +Str ArgpOption -- +ArgumentParser(a) 
 ||| Check if the currently parsed argument is something we accept
 def(check-short-flag, +ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) ArgpOption Bool,
     over flag-type match(
-        Short -> 0 Offset dig byte@ =,
+        Short -> 0u dig byte@ =,
         _ -> drop drop False
     ))
 
@@ -96,9 +96,9 @@ def(check-long-flag, +ArgumentParser(a) ArgpOption Str -- +ArgumentParser(a) Arg
 
 ||| Parse either a short or long flag
 def(parse-flags, +World +ArgumentParser(a) |- Str -- Maybe(ArgumentParsingError),
-    dup num-bytes 2 bytes >= and(1 Offset over byte@ Byte.B'-' =) if(
-        2 bytes over unsafe(drop-bytes) parse-flags-where(check-long-flag),
-        1 bytes over unsafe(drop-bytes) parse-flags-where(check-short-flag)
+    dup num-bytes 2u >= and(1u over byte@ Byte.B'-' =) if(
+        dup 2u unsafe:suffix parse-flags-where(check-long-flag),
+        dup 1u unsafe:suffix parse-flags-where(check-short-flag)
     ) swap drop)
 
 ||| Parse a positional argument, advancing the current index
@@ -118,10 +118,8 @@ def(parse-args, +World |- a ArgumentParser(a) -- Result([ArgumentParsingError St
             _ -> drop
         )
 
-        dup name for(num-bytes >Int doc-length> 3 + + >doc-length)
-        arg-doc for(num-bytes >Int doc-length> 1 + + >doc-length)
-
-
+        dup name for(num-bytes 3 + @doc-length:+)
+        arg-doc  for(num-bytes 1 + @doc-length:+)
         doc-length> dup state longest-arg-length > if(
             state:longest-arg-length!,
             drop
@@ -129,8 +127,8 @@ def(parse-args, +World |- a ArgumentParser(a) -- Result([ArgumentParsingError St
     )
 
     state State.argv for(
-        dup num-bytes 1 bytes > if(
-            0 Offset over byte@ Byte.B'-' = if(
+        dup num-bytes 1 > if(
+            0u over byte@ Byte.B'-' = if(
                 # if in the middle of currently parsing an option when we shouldn't be,
                 # turn it off, otherwise error because need an option value
                 state parsing? if(
@@ -180,7 +178,7 @@ def(parse-args, +World |- a ArgumentParser(a) -- Result([ArgumentParsingError St
 
 def(read-from-argv, +World +Unsafe |- Int -- Str,
     dup 0>= if (
-        |Ptr| * raw-argv + @Ptr CPtr CStr >Str,
+        |Ptr| * raw-argv + @Ptr CPtr CStr str,
         drop ""
     ))
 

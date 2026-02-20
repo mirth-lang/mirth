@@ -273,9 +273,9 @@ def main {
             @array repr =>: "Array( 0u8 ; 0u8 ; 0u8 ; 0u8 ; )"
             10u8 unsafe:@array:with-base:!U8
             @array repr =>: "Array( 10u8 ; 0u8 ; 0u8 ; 0u8 ; )"
-            20u8 unsafe:@array:with-base(1 bytes + !U8)
+            20u8 unsafe:@array:with-base(1u + !U8)
             @array repr =>: "Array( 10u8 ; 20u8 ; 0u8 ; 0u8 ; )"
-            30u8 unsafe:@array:with-base(2 bytes + !U8)
+            30u8 unsafe:@array:with-base(2u + !U8)
             @array repr =>: "Array( 10u8 ; 20u8 ; 30u8 ; 0u8 ; )"
         )
     )
