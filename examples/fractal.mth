@@ -101,8 +101,6 @@ def BAIL_OUT { 2.0 }
 def FLIPS { 24 }
 
 external(
-    F64.pow -> pow [ F64 F64 -- F64 ]
-    F64.log10 -> log10 [ F64 -- F64 ]
     cset_pixel -> set_pixel [ +surface:+SDL_Surface CInt CInt CInt -- +surface:+SDL_Surface ]
 )
 
