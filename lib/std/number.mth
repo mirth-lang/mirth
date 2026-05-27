@@ -6,6 +6,7 @@ import std.prelude
 import std.byte
 import std.str
 import std.maybe
+import std.buffer
 
 ||| Unbounded integer. The default type for integer literals.
 inline patch Int {
@@ -266,6 +267,9 @@ inline patch I64 {
     def u16-wrap [ I64 -- U16 ] { int u16-wrap }
     def u8-wrap  [ I64 -- U8  ] { int u8-wrap  }
 
+    ||| Construct F64 via I64 bit representation.
+    def f64-bits [ I64 -- F64 ] { 8u +Buffer.New 0u i64! 0u f64@ rdrop }
+
     def repr; [ +Str |- I64 -- ] { int; "i64"; }
     def int;  [ +Str |- I64 -- ] { int int; }
 }
@@ -318,6 +322,9 @@ inline patch I32 {
     def u32-wrap [ I32 -- U32 ] { i64 u32-wrap }
     def u16-wrap [ I32 -- U16 ] { i64 u16-wrap }
     def u8-wrap  [ I32 -- U8  ] { i64 u8-wrap }
+
+    ||| Construct F32 via I32 bit representation.
+    def f32-bits [ I32 -- F32 ] { 4u +Buffer.New 0u i32! 0u f32@ rdrop }
 
     def repr; [ +Str |- I32 -- ] { int; "i32"; }
     def int;  [ +Str |- I32 -- ] { int int; }
@@ -481,6 +488,9 @@ inline patch U64 {
     def u8-clamp  [ U64 -- U8 ] { 255u64 min u8-wrap }
     def u8-wrap   [ U64 -- U8 ] { prim-u64-to-u8 }
 
+    ||| Construct F64 via U64 bit representation.
+    def f64-bits [ U64 -- F64 ] { 8u +Buffer.New 0u u64! 0u f64@ rdrop }
+
     def repr; [ +Str |- U64 -- ] { int; "u64"; }
     def int;  [ +Str |- U64 -- ] { nat int; }
     def dec;  [ +Str |- U64 -- ] { nat dec; }
@@ -533,6 +543,9 @@ inline patch U32 {
     def u8-wrap [ U32 -- U8 ] { u64 u8-wrap }
     def u8-clamp [ U32 -- U8 ] { u64 u8-clamp }
     def u8? [ U32 -- Maybe(U8) ] { u64 u8? }
+
+    ||| Construct F32 via U32 bit representation.
+    def f32-bits [ U32 -- F32 ] { 4u +Buffer.New 0u u32! 0u f32@ rdrop }
 
     def repr; [ +Str |- U32 -- ] { int; "u32"; }
     def int;  [ +Str |- U32 -- ] { nat int; }
@@ -636,8 +649,8 @@ inline patch U8 {
 
 inline patch F32 {
 
-    def negate  [ F32 -- F32 ] { 0.0 f32 swap - }
-    def inverse [ F32 -- F32 ] { 1.0 f32 swap / }
+    def negate [ F32 -- F32 ] { 0.0 f32 swap - }
+    def invert [ F32 -- F32 ] { 1.0 f32 swap / }
 
     def f32 [ F32 -- F32 ] { }
     def f64 [ F32 -- F64 ] { prim-f32-to-f64 }
@@ -664,7 +677,6 @@ inline patch F32 {
 
     ||| Arc cosine, returns an angle in the range [0, pi].
     external acos -> acosf [ F32 -- F32 ]
-
 
     ||| Arc tangent from tangent, returns an angle in the range [-pi/2, pi/2]
     ||| such that <b>atan tan</b> is the identity function.
@@ -699,11 +711,6 @@ inline patch F32 {
 
     ||| The gamma logarithm function.
     external gamma-log -> lgammaf [ F32 -- F32 ]
-
-    ||| Raise one number to the power of another: <b>x y pow -> x^y</b>.
-    #inline def pow (f{.f32-pow}) [ *c |- (x y:F32 -- z) x F32 -- z ] { >y f }
-    #external f32-pow -> powf [ F32 y:F32 -- F32 ]
-    ### inline def f64-pow [ F32 y:F64 -- F64 ] { f64 f64-pow }
 
     ||| Natural exponential function, e^x.
     external exp -> expf [ F32 -- F32 ]
@@ -742,7 +749,7 @@ inline patch F32 {
     external ceil -> ceilf [ F32 -- F32 ]
 
     ||| Inverse square root. Defined only for numbers &gt; 0.
-    def inverse-sqrt [ F32 -- F32 ] { sqrt inverse }
+    def inverse-sqrt [ F32 -- F32 ] { sqrt invert }
 
     ||| Sign function: return 1.0 if positive, 0.0 if zero, and -1.0 if negative.
     def sign [ F32 -- F32 ] { dup 0.0 f32 = else(1.0 f32 swap copy-sign) }
@@ -753,82 +760,65 @@ inline patch F32 {
     ||| Return fractional offset from nearest integer down. Equal to <b>dup floor -</b>.
     def fract [ F32 -- F32 ] { dup floor - }
 
-    inline def mod (f{.f32-mod}) [ *x |- (a y:F32 -- b) a F32 -- b ] { >y f }
-    external f32-mod -> fmodf [ F32 y:F32 -- F32 ]
-    # inline def f64-mod [ F32 y:F64 -- F64 ] { f64 f64-mod }
-
-
-    ||| Smooth step function, returns 0.0 if less than edge1, 1.0 if greater than edge2, and something smooth in between.
-    ||| Note we put edge1 and edge2 on top of the stack, instead of below.
-    # def smoothstep (f{.p-f32hi-smoothstep}) [ (*x hi:P-F32 -- *g v) *x P-F32 -- *g v ] { >hi f }
-    # def          f32hi-smoothstep (f{.p-f32-smoothstep}) [ +Shader(*v,*w) |- (*a lo:P-F32 hi:P-F32 -- *b v) *a  P-F32 hi:  F32 -- *b v] { >lo @hi:p-f32 f }
-    # def          f64hi-smoothstep (f{.p-f32-smoothstep}) [ +Shader(*v,*w) |- (*a lo:P-F32 hi:P-F32 -- *b v) *a  P-F32 hi:  F64 -- *b v] { >lo @hi:p-f32 f }
-    # def          f32-smoothstep [ +Shader(*v,*w) |-  P-F32 lo:  F32 hi:  F32 -- P-F32 ] { @lo:p-f32 @hi:p-f32 p-f32-clamp }
-    # def          f64-smoothstep [ +Shader(*v,*w) |-  P-F32 lo:  F64 hi:  F64 -- P-F32 ] { @lo:p-f32 @hi:p-f32 p-f32-clamp }
-
     ||| Returns true if it's float is a NaN value.
     # inline def is-nan? [ F32 -- Bool ] { prim-f32-isnan }
 
     ||| Returns true if it's float is a positive or negative infinity.
-    # inline def is-inf? [ F32 -- Bool ] { prim-f32-isninf }
+    # inline def is-inf? [ F32 -- Bool ] { prim-f32-isinf }
 
-    ||| Return the bit representation of the float as an I32 value.
-    # def i32-bits [ +Shader(*v,*w) |- P-F32 -- P-I32 ] { P-I32.Expr("floatBitsToInt("; name; ")";) }
+    ||| Return bit representation of the F32 as an I32 value.
+    def i32-bits [ F32 -- I32 ] { 4u +Buffer.New 0u f32! 0u i32@ rdrop }
 
-    ||| Return the bit representation of the float as a U32 value.
-    # def u32-bits [ +Shader(*v,*w) |- P-F32 -- P-U32 ] { P-U32.Expr("floatBitsToUint("; name; ")";) }
-
-    ||| <b>v1 v2 eta refract</b>: Refract incident vector <b>i</b> according to surface
-    ||| normal <b>n</b> and the ratio of indices of refraction <b>eta</b>. This is equal to:
-    ||| <ul><li>let <b>k</b> be <b>1.0 eta eta *  1.0 n i dot dup * -  * -<b>
-    ||| <li>if <b>k</b> is negative, return a zero vector
-    ||| <li>otherwise, return <b>eta i *  eta n i dot * k sqrt + n *  -<b></ul>
-    # def refract (f{.p-f32-refract}) [ *c |- (v1 v2 eta:P-F32 -- v3) v1 v2 P-F32 -- v3 ] { >eta f }
-
-    ||| Get (approximate) derivative with respect to screen x.
-    # def d/dx [ +Shader(*v,*w) |- P-F32 -- P-F32 ] { P-F32.Expr("dFdx("; name; ")";) }
-
-    ||| Get (approximate) derivative with respect to screen y.
-    # def d/dy [ +Shader(*v,*w) |- P-F32 -- P-F32 ] { P-F32.Expr("dFdy("; name; ")";) }
-
-    ||| Get sum of absolute derivatives with respect to x and y.
-    #def fwidth [ +Shader(*v,*w) |- P-F32 -- P-F32 ] { P-F32.Expr("fwidth("; name; ")";) }
-
-    # inline def smoothstep ( f{.f32hi-smoothstep}) [ *x |- (a b hi:F32 -- c) a b F32 -- c ] { >hi f }
-    # inline def f32hi-smoothstep ( f{.f32-smoothstep}) [ *x |- (a lo:F32 hi:F32 -- c) a F32 hi:F32 -- c ] { >lo f }
-    # inline def f64hi-smoothstep ( f{.f64-smoothstep}) [ *x |- (a lo:F64 hi:F64 -- c) a F32 hi:F64 -- c ] { f64 >lo f }
+    ||| Return bit representation of the F32 as an U32 value.
+    def u32-bits [ F32 -- U32 ] { 4u +Buffer.New 0u f32! 0u u32@ rdrop }
 
     def repr;  [ +Str |- F32 -- ] { str ; " f32"; }
     def float; [ +Str |- F32 -- ] { str ; }
+
+    ||| Return 0.0 for negative inputs, 1.0 for positive or zero inputs, and leave unchanged if NaN.
+    def step [ F32 -- F32 ] {
+        dup 0.0 f32 compare match {
+            { LT -> drop 0.0 f32 }
+            { EQ -> drop 1.0 f32 }
+            { GT -> drop 1.0 f32 }
+            { NC -> id }
+        }
+    }
+
+    ||| Step from 0.0 to 1.0 smoothly in the interval [0,1].
+    ||| Return 0.0 for negative inputs, 1.0 for inputs greater than 1.0, and leave unchanged if NaN.
+    def smoothstep [ F32 -- F32 ] {
+        0.0 f32 1.0 f32 clamp >t
+        @t @t * 3 t> 2 f32 * - *
+    }
 }
 
-inline patch [ F32 F32 ] {
+patch [ F32 F32 ] {
+    inline def +  [ F32 F32 -- F32 ] { prim-f32-add }
+    inline def -  [ F32 F32 -- F32 ] { prim-f32-sub }
+    inline def *  [ F32 F32 -- F32 ] { prim-f32-mul }
+    inline def /  [ F32 F32 -- F32 ] { prim-f32-div }
+    inline def =  [ F32 F32 -- Bool ] { prim-f32-eq }
+    inline def <  [ F32 F32 -- Bool ] { prim-f32-lt }
+    inline def <= [ F32 F32 -- Bool ] { prim-f32-le }
+    inline def compare [ F32 F32 -- PartialComparison ] { partial-compare-via-eq-lt }
+
     ||| Arc tangent from two sides, returns an angle in the range [-pi, pi]
     ||| that matches the <b>y</b> and <b>x</b> coordinates given from the origin (given in that order).
     ||| In other words, when <b>x</b> is nonzero, <b>y x atan2 tan</b> is equal to <b>y x /</b>.
     ||| Undefined if <b>x</b> and <b>y</b> are both zero.
     external atan2 -> atan2f [ F32 F32 -- F32 ]
 
-    ||| <b>x edge step</b>: Step function, returns 0.0 if less than edge, and 1.0 if greater or equal to edge.
-    ||| If <b>x</b> or <b>edge</b> are NaN you get <b>x</b>.
-    def step [ F32 F32 -- F32 ] {
-        \y \x
-        @x @y < if( 0.0 f32, @x @y >= if( 1.0 f32, @x ))
-    }
-
-    def +  [ F32 F32 -- F32 ] { prim-f32-add }
-    def -  [ F32 F32 -- F32 ] { prim-f32-sub }
-    def *  [ F32 F32 -- F32 ] { prim-f32-mul }
-    def /  [ F32 F32 -- F32 ] { prim-f32-div }
-    def =  [ F32 F32 -- Bool ] { prim-f32-eq }
-    def <  [ F32 F32 -- Bool ] { prim-f32-lt }
-    def <= [ F32 F32 -- Bool ] { prim-f32-le }
+    ||| Get maximum of two F32 values.
     external max -> fmaxf [ F32 F32 -- F32 ]
+
+    ||| Get minimum of two F32 values.
     external min -> fminf [ F32 F32 -- F32 ]
-    def compare [ F32 F32 -- PartialComparison ] { partial-compare-via-eq-lt }
 
     ||| Return fractional modulus from division.
     external mod -> fmodf [ F32 F32 -- F32 ]
+
+    ||| Get one F32 value to the power of another.
     external pow -> powf [ F32 F32 -- F32 ]
 }
 
@@ -855,31 +845,144 @@ inline patch [ F64 F64 F32 ] { def lerp [ F64 F64 F32 -- F64 ] { f64 lerp } }
 inline patch F64 {
     def negate [ F64 -- F64 ] { 0.0 swap - }
     def invert [ F64 -- F64 ] { 1.0 swap / }
-    def abs    [ F64 -- F64 ] { dup 0.0 < then(negate) }
 
     def f64 [ F64 -- F64 ] { }
     def f32 [ F64 -- F32 ] { prim-f64-to-f32 }
     def str [ F64 -- Str ] { prim-f64-to-str }
     def int [ F64 -- Int ] { prim-f64-to-int }
 
-    # def int-unsafe [ F64 -- Int ] { prim-f64-to-int } # TODO. not implemented, and unsafe.
+    ||| Convert degrees to radians.
+#    def radians [ +Shader(*v,*w) |- P-F32 -- P-F32 ] { P-F32.Expr("radians("; name; ")";) }
+
+    ||| Convert radians to degrees.
+ #   def degrees [ +Shader(*v,*w) |- P-F32 -- P-F32 ] { P-F32.Expr("degrees("; name; ")";) }
+
+    ||| Trigonometric sine.
+    external sin [ F64 -- F64 ]
+
+    ||| Trigonometric cosine.
+    external cos [ F64 -- F64 ]
+
+    ||| Trigonometric tangent.
+    external tan [ F64 -- F64 ]
+
+    ||| Arc sine, returns an angle in the range [pi/2, pi/2].
+    external asin [ F64 -- F64 ]
+
+    ||| Arc cosine, returns an angle in the range [0, pi].
+    external acos [ F64 -- F64 ]
+
+    ||| Arc tangent from tangent, returns an angle in the range [-pi/2, pi/2]
+    ||| such that <b>atan tan</b> is the identity function.
+    external atan [ F64 -- F64 ]
+
+    ||| Hyperbolic sine function.
+    external sinh [ F64 -- F64 ]
+
+    ||| Hyperbolic cosine function.
+    external cosh [ F64 -- F64 ]
+
+    ||| Hyperbolic tangent function.
+    external tanh [ F64 -- F64 ]
+
+    ||| Arc hyperbolic sine, the inverse of sinh.
+    external asinh [ F64 -- F64 ]
+
+    ||| Arc hyperbolic cosine, the inverse of cosh. Undefined if input < 1.
+    external acosh [ F64 -- F64 ]
+
+    ||| Arc hyperbolic tangent, the inverse of tanh. Undefined if |input| >= 1.
+    external atanh [ F64 -- F64 ]
+
+    ||| Error function.
+    external erf [ F64 -- F64 ]
+
+    ||| Complementary error function.
+    external erfc  [ F64 -- F64 ]
+
+    ||| The gamma function.
+    external gamma -> tgamma [ F64 -- F64 ]
+
+    ||| The gamma logarithm function.
+    external gamma-log -> lgamma [ F64 -- F64 ]
+
+    ||| Natural exponential function, e^x.
+    external exp [ F64 -- F64 ]
+
+    ||| Natural logarithm function, ln(x).
+    external log [ F64 -- F64 ]
+
+    ||| Binary exponential function, 2^x.
+    external exp2 [ F64 -- F64 ]
+
+    ||| Binary logarithm function, log2.
+    external log2 [ F64 -- F64 ]
+
+    ||| Decimal logarithm function, log10.
+    external log10 [ F64 -- F64 ]
+
+    ||| Squaure root functon.
+    external sqrt [ F64 -- F64 ]
+
+    ||| Cube root function
+    external cbrt [ F64 -- F64 ]
+
+    ||| Absolute value function.
+    external abs [ F64 -- F64 ]
+
+    ||| Round down towards negative infinity.
+    external floor [ F64 -- F64 ]
+
+    ||| Round towards zero, i.e. truncate the fractional part.
+    external trunc [ F64 -- F64 ]
+
+    ||| Round to nearest integer. In case of a tie, round away from zero.
+    external round [ F64 -- F64 ]
+
+    ||| Round up towards positive infinity.
+    external ceil [ F64 -- F64 ]
+
+    ||| Inverse square root. Defined only for numbers &gt; 0.
+    def inverse-sqrt [ F64 -- F64 ] { sqrt invert }
+
+    ||| Sign function: return 1.0 if positive, 0.0 if zero, and -1.0 if negative.
+    def sign [ F64 -- F64 ] { dup 0.0 = else(1.0 swap copy-sign) }
+
+    ||| <b>x y copy-sign</b> givens a float with the magnitude of <b>x</b> and the sign of <b>y</b>.
+    external copy-sign -> copysign [ F64 F64 -- F64 ]
+
+    ||| Return fractional offset from nearest integer down. Equal to <b>dup floor -</b>.
+    def frac [ F64 -- F64 ] { dup floor - }
+
+    ||| Returns true if it's float is a NaN value.
+    # inline def is-nan? [ F64 -- Bool ] { prim-f64-isnan }
+
+    ||| Returns true if it's float is a positive or negative infinity.
+    # inline def is-inf? [ F64 -- Bool ] { prim-f64-isinf }
+
+    ||| Return bit representation of the F64 as an I64 value.
+    def i64-bits [ F64 -- I64 ] { 8u +Buffer.New 0u f64! 0u i64@ rdrop }
+
+    ||| Return bit representation of the F64 as an U64 value.
+    def u32-bits [ F64 -- U64 ] { 8u +Buffer.New 0u f64! 0u u64@ rdrop }
 
     def repr;  [ +Str |- F64 -- ] { str ; }
     def float; [ +Str |- F64 -- ] { str ; }
 }
 
-inline patch [ F64 F64 ] {
-    def +  [ F64 F64 -- F64  ] { prim-f64-add }
-    def -  [ F64 F64 -- F64  ] { prim-f64-sub }
-    def *  [ F64 F64 -- F64  ] { prim-f64-mul }
-    def /  [ F64 F64 -- F64  ] { prim-f64-div }
-    def =  [ F64 F64 -- Bool ] { prim-f64-eq  }
-    def <  [ F64 F64 -- Bool ] { prim-f64-lt  }
-    def <= [ F64 F64 -- Bool ] { prim-f64-le  }
+patch [ F64 F64 ] {
+    inline def +  [ F64 F64 -- F64  ] { prim-f64-add }
+    inline def -  [ F64 F64 -- F64  ] { prim-f64-sub }
+    inline def *  [ F64 F64 -- F64  ] { prim-f64-mul }
+    inline def /  [ F64 F64 -- F64  ] { prim-f64-div }
+    inline def =  [ F64 F64 -- Bool ] { prim-f64-eq  }
+    inline def <  [ F64 F64 -- Bool ] { prim-f64-lt  }
+    inline def <= [ F64 F64 -- Bool ] { prim-f64-le  }
+    inline def compare [ F64 F64 -- PartialComparison ] { partial-compare-via-eq-lt }
+
+    external atan2 -> atan2 [ F64 F64 -- F64 ]
     external max -> fmax [ F64 F64 -- F64 ]
     external min -> fmin [ F64 F64 -- F64 ]
-    def compare [ F64 F64 -- PartialComparison ] { partial-compare-via-eq-lt }
-
     external mod -> fmod [ F64 F64 -- F64 ]
     external pow -> pow [ F64 F64 -- F64 ]
 }
@@ -1510,9 +1613,94 @@ inline patch [ U8 U8 ] {
     def =       [ U8 U8 -- Bool       ] { on2:u64 =         }
     def <       [ U8 U8 -- Bool       ] { on2:u64 <         }
     def <=      [ U8 U8 -- Bool       ] { on2:u64 <=        }
+    def <>      [ U8 U8 -- Bool       ] { on2:u64 <>        }
     def min     [ U8 U8 -- U8         ] { min-via-lt        }
     def max     [ U8 U8 -- U8         ] { max-via-lt        }
     def compare [ U8 U8 -- Comparison ] { compare-via-eq-lt }
+}
+
+inline patch [ F32 Int ] {
+    def +       [ F32 Int -- F32               ] { f32 +       }
+    def -       [ F32 Int -- F32               ] { f32 -       }
+    def *       [ F32 Int -- F32               ] { f32 *       }
+    def /       [ F32 Int -- F32               ] { f32 /       }
+    def mod     [ F32 Int -- F32               ] { f32 mod     }
+    def =       [ F32 Int -- Bool              ] { f32 =       }
+    def <       [ F32 Int -- Bool              ] { f32 <       }
+    def <=      [ F32 Int -- Bool              ] { f32 <=      }
+    def min     [ F32 Int -- F32               ] { f32 min     }
+    def max     [ F32 Int -- F32               ] { f32 max     }
+    def compare [ F32 Int -- PartialComparison ] { f32 compare }
+}
+
+inline patch [ F32 Nat ] {
+    def +       [ F32 Nat -- F32               ] { f32 +       }
+    def -       [ F32 Nat -- F32               ] { f32 -       }
+    def *       [ F32 Nat -- F32               ] { f32 *       }
+    def /       [ F32 Nat -- F32               ] { f32 /       }
+    def mod     [ F32 Nat -- F32               ] { f32 mod     }
+    def =       [ F32 Nat -- Bool              ] { f32 =       }
+    def <       [ F32 Nat -- Bool              ] { f32 <       }
+    def <=      [ F32 Nat -- Bool              ] { f32 <=      }
+    def min     [ F32 Nat -- F32               ] { f32 min     }
+    def max     [ F32 Nat -- F32               ] { f32 max     }
+    def compare [ F32 Nat -- PartialComparison ] { f32 compare }
+}
+
+inline patch [ F32 F64 ] {
+    def +       [ F32 F64 -- F64               ] { dip:f64 +       }
+    def -       [ F32 F64 -- F64               ] { dip:f64 -       }
+    def *       [ F32 F64 -- F64               ] { dip:f64 *       }
+    def /       [ F32 F64 -- F64               ] { dip:f64 /       }
+    def mod     [ F32 F64 -- F64               ] { dip:f64 mod     }
+    def =       [ F32 F64 -- Bool              ] { dip:f64 =       }
+    def <       [ F32 F64 -- Bool              ] { dip:f64 <       }
+    def <=      [ F32 F64 -- Bool              ] { dip:f64 <=      }
+    def min     [ F32 F64 -- F64               ] { dip:f64 min     }
+    def max     [ F32 F64 -- F64               ] { dip:f64 max     }
+    def compare [ F32 F64 -- PartialComparison ] { dip:f64 compare }
+}
+
+inline patch [ F64 F32 ] {
+    def +       [ F64 F32 -- F64               ] { f64 +       }
+    def -       [ F64 F32 -- F64               ] { f64 -       }
+    def *       [ F64 F32 -- F64               ] { f64 *       }
+    def /       [ F64 F32 -- F64               ] { f64 /       }
+    def mod     [ F64 F32 -- F64               ] { f64 mod     }
+    def =       [ F64 F32 -- Bool              ] { f64 =       }
+    def <       [ F64 F32 -- Bool              ] { f64 <       }
+    def <=      [ F64 F32 -- Bool              ] { f64 <=      }
+    def min     [ F64 F32 -- F64               ] { f64 min     }
+    def max     [ F64 F32 -- F64               ] { f64 max     }
+    def compare [ F64 F32 -- PartialComparison ] { f64 compare }
+}
+
+inline patch [ F64 Int ] {
+    def +       [ F64 Int -- F64               ] { f64 +       }
+    def -       [ F64 Int -- F64               ] { f64 -       }
+    def *       [ F64 Int -- F64               ] { f64 *       }
+    def /       [ F64 Int -- F64               ] { f64 /       }
+    def mod     [ F64 Int -- F64               ] { f64 mod     }
+    def =       [ F64 Int -- Bool              ] { f64 =       }
+    def <       [ F64 Int -- Bool              ] { f64 <       }
+    def <=      [ F64 Int -- Bool              ] { f64 <=      }
+    def min     [ F64 Int -- F64               ] { f64 min     }
+    def max     [ F64 Int -- F64               ] { f64 max     }
+    def compare [ F64 Int -- PartialComparison ] { f64 compare }
+}
+
+inline patch [ F64 Nat ] {
+    def +       [ F64 Nat -- F64               ] { f64 +       }
+    def -       [ F64 Nat -- F64               ] { f64 -       }
+    def *       [ F64 Nat -- F64               ] { f64 *       }
+    def /       [ F64 Nat -- F64               ] { f64 /       }
+    def mod     [ F64 Nat -- F64               ] { f64 mod     }
+    def =       [ F64 Nat -- Bool              ] { f64 =       }
+    def <       [ F64 Nat -- Bool              ] { f64 <       }
+    def <=      [ F64 Nat -- Bool              ] { f64 <=      }
+    def min     [ F64 Nat -- F64               ] { f64 min     }
+    def max     [ F64 Nat -- F64               ] { f64 max     }
+    def compare [ F64 Nat -- PartialComparison ] { f64 compare }
 }
 
 inline patch [ Int Int Int ] { def clamp [ Int Int Int -- Int ] { clamp-via-lt } }
