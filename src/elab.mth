@@ -2228,7 +2228,15 @@ def defining-namespace-or-error [ +Mirth |- Token -- Namespace ] {
 ||| Same as `elab-def-qname` but raises an error if the qname is already defined.
 def elab-def-qname-undefined [ +Mirth |- Token -- QName ] {
     dup elab-def-qname
-    dup defined-soft? then(drop "name already defined" emit-fatal-error!)
+    dup def-soft? for(
+        swap Str:qname; >nm
+        head? if?(
+            @nm " defined twice (1)" cat emit-error!
+            @nm " defined twice (2)" cat emit-fatal-error!,
+
+            @nm " defined twice" cat emit-fatal-error!
+        )
+    )
     nip
 }
 
