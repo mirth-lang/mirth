@@ -108,6 +108,36 @@ patch Bool {
     ||| Execute <b>f</b> if top value is <b>True</b>, otherwise return <b>False</b>.
     inline def and(p) [ (*a -- *a Bool) *a Bool -- *a Bool ] { if(p, False) }
 
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def int [ Bool -- Int ] { if(1,0) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def nat [ Bool -- Nat ] { if(1u,0u) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def u8 [ Bool -- U8 ] { if(1u8, 0u8) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def u16 [ Bool -- U16 ] { if(1u16, 0u16) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def u32 [ Bool -- U32 ] { if(1u32, 0u32) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def u64 [ Bool -- U64 ] { if(1u64, 0u64) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def i8 [ Bool -- I8 ] { if(1i8, 0i8) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def i16 [ Bool -- I16 ] { if(1i16, 0i16) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def i32 [ Bool -- I32 ] { if(1i32, 0i32) }
+
+    ||| Convert boolean to 0 (if false) or 1 (if true).
+    inline def i64 [ Bool -- I64 ] { if(1i64, 0i64) }
+
     ||| Output a code-like representation.
     def repr; [ +Str |- Bool -- ] { if("True", "False") ; }
 }

@@ -126,8 +126,11 @@ def Str.num-utf-16-units [ Str -- Nat ] {
     dip(0u) codepoints-for(num-utf-16-units +)
 }
 
-||| How many unicode codepoints this string contains
+||| Count the number of non-continuation bytes in Str.
+||| If the string is valid UTF-8, this equals the number of codepoints in Str.
 def Str.num-codepoints [ Str -- Nat ] {
-    # TODO: this doesn't actually need to fully decode the string to work
-    dip(0u) codepoints-for(drop 1+)
+    0u swap
+    bytes-for(
+        u8 0x80u8 xor 0x40u8 >= nat +
+    )
 }
