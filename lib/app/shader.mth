@@ -484,92 +484,46 @@ patch Int {
     inline def vec4yzw [ Int y:F32 z:F32 w:F32 -- Vec4 ] { f32 >x Vec4 }
 }
 
-patch F32 {
-
-    ||| Build a Vec2 taking both components from the stack.
-    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F32 -- *g v ] { >y f }
-    inline def vec2y [ F32 y:F32 -- Vec2 ] { >x Vec2 }
-
-    ||| Build a Vec3 taking all three components from the stack.
-    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F32       -- *g v ] { >z f }
-    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F32 z:F32 -- *g v ] { >y f }
-    inline def vec3yz [ F32 y:F32 z:F32 -- Vec3 ] { >x Vec3 }
-
-    ||| Build a Vec4 taking all four componentns from the stack.
-    inline def vec4    ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F32             -- *g v ] { >w f }
-    inline def vec4w   ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F32       w:F32 -- *g v ] { >z f }
-    inline def vec4zw  ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F32 z:F32 w:F32 -- *g v ] { >y f }
-    inline def vec4yzw [ F32 y:F32 z:F32 w:F32 -- Vec4 ] { >x Vec4 }
-
-    ||| Create vectors with this value repeated. These are modeled after the swizzle operators.
-    def xx   [ +Shader(*v,*w) |- P-F32 -- P-Vec2 ] { P-Vec2.Expr("vec2("; name; ")";) }
-    def xxx  [ +Shader(*v,*w) |- P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ")";) }
-    def xxxx [ +Shader(*v,*w) |- P-F32 -- P-Vec4 ] { P-Vec4.Expr("vec4("; name; ")";) }
-
-}
-
-patch F64 {
-
-    ||| Build a Vec2 taking both components from the stack.
-    inline def vec2  ( f{.vec2y} ) [ ( *x y:F32 -- *g v ) *x F64 -- *g v ] { f32 >y f }
-    inline def vec2y [ F64 y:F32 -- Vec2 ] { f32 >x Vec2 }
-
-    ||| Build a Vec3 taking all three components from the stack.
-    inline def vec3   ( f{.vec3z } ) [ ( *xy       z:F32 -- *g v ) *xy F64       -- *g v ] { f32 >z f }
-    inline def vec3z  ( f{.vec3yz} ) [ ( *x  y:F32 z:F32 -- *g v ) *x  F64 z:F32 -- *g v ] { f32 >y f }
-    inline def vec3yz [ F64 y:F32 z:F32 -- Vec3 ] { f32 >x Vec3 }
-
-    ||| Build a Vec4 taking all four componentns from the stack.
-    inline def vec4    ( f{.vec4w  } ) [ ( *xyz             w:F32 -- *g v ) *xyz F64             -- *g v ] { f32 >w f }
-    inline def vec4w   ( f{.vec4zw } ) [ ( *xy        z:F32 w:F32 -- *g v ) *xy  F64       w:F32 -- *g v ] { f32 >z f }
-    inline def vec4zw  ( f{.vec4yzw} ) [ ( *x   y:F32 z:F32 w:F32 -- *g v ) *x   F64 z:F32 w:F32 -- *g v ] { f32 >y f }
-    inline def vec4yzw [ F64 y:F32 z:F32 w:F32 -- Vec4 ] { f32 >x Vec4 }
-
-    inline def smoothstep ( f{.f64hi-smoothstep}) [ *x |- (a b hi:F64 -- c) a b F64 -- c ] { >hi f }
-    inline def f32hi-smoothstep ( f{.f64-smoothstep}) [ *x |- (a lo:F64 hi:F64 -- c) a F64 hi:F32 -- c ] { >lo @hi:f64 f }
-    inline def f64hi-smoothstep ( f{.f64-smoothstep}) [ *x |- (a lo:F64 hi:F64 -- c) a F64 hi:F64 -- c ] { >lo f }
-}
-
 struct Vec2 {
     x:F32 y:F32
     --
     ||| Pop the vector components onto the stack.
     inline def /vec2 [ Vec2 -- F32 F32 ] { /Vec2 x> y> }
 
-    ||| Already a Vec2, so do nothing.
-    inline def vec2 [ Vec2 -- Vec2 ] { }
+    ||| No-op Swizzle.
+    inline def xy [ Vec2 -- Vec2 ] { }
 
-    ||| Build a Vec3 taking all three components from the stack. The Vec2 provides two components.
-    inline def vec3  ( f{.vec3yz} ) [ ( *x y:F32 z:F32 -- *g v ) *x Vec2 -- *g v ] { /vec2 >z >y f }
-    inline def vec3z [ Vec2 z:F32 -- Vec3 ] { /Vec2 Vec3 }
+    ||| Swizzle projections.
+    def xx   [ Vec2 -- Vec2 ] { /vec2 \y \x        @x @x vec2 }
+    #def xy  [ Vec2 -- Vec2 ] { /vec2 \y \x        @x @y vec2 }
+    def yy   [ Vec2 -- Vec2 ] { /vec2 \y \x        @y @x vec2 }
+    def yx   [ Vec2 -- Vec2 ] { /vec2 \y \x        @y @y vec2 }
 
-    ||| Build a Vec4 taking all four components from the stack. The Vec2 provides two components.
-    inline def vec4   ( f{.vec4zw } ) [ ( *xy       z:F32 w:F32 -- *g v ) *xy Vec2       -- *g v ] { /vec2 >w >z f }
-    inline def vec4w  ( f{.vec4yzw} ) [ ( *x  y:F32 z:F32 w:F32 -- *g v ) *x  Vec2 w:F32 -- *g v ] { /vec2 >z >y f }
-    inline def vec4zw [ Vec2 z:F32 w:F32 -- Vec4 ] { /Vec2 Vec4 }
+    def xxx  [ Vec2 -- Vec3 ] { /vec2 \y \x     @x @x @x vec3 }
+    def xxy  [ Vec2 -- Vec3 ] { /vec2 \y \x     @x @x @y vec3 }
+    def xyx  [ Vec2 -- Vec3 ] { /vec2 \y \x     @x @y @x vec3 }
+    def xyy  [ Vec2 -- Vec3 ] { /vec2 \y \x     @x @y @y vec3 }
+    def yxx  [ Vec2 -- Vec3 ] { /vec2 \y \x     @y @x @x vec3 }
+    def yxy  [ Vec2 -- Vec3 ] { /vec2 \y \x     @y @x @y vec3 }
+    def yyx  [ Vec2 -- Vec3 ] { /vec2 \y \x     @y @y @x vec3 }
+    def yyy  [ Vec2 -- Vec3 ] { /vec2 \y \x     @y @y @y vec3 }
 
-    ||| Componentwise vector addition.
-    def +(f{.vec2+}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
-    def vec2+ [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:+ @x:+ Vec2 }
-
-    ||| Componentwise vector subtraction.
-    def -(f{.vec2-}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
-    def vec2- [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:- @x:- Vec2 }
-
-    ||| Vector multiplication. It is either componentwise, vector-scalar, or matrix-vector (TODO).
-    def *(f{.vec2*}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
-    def vec2* [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:* @x:* Vec2 }
-    def f32* [ Vec2 y:F32 -- Vec2 ] { /vec2 dip(@y *) y> * vec2 }
-    def f64* [ Vec2 y:F64 -- Vec2 ] { @y:f32 f32* }
-    def F32.vec2* [ F32 y:Vec2 -- Vec2 ] { dup y> /Vec2 @y:* @x:* Vec2 }
-    def F64.vec2* [ F64 y:Vec2 -- Vec2 ] { f32 vec2* }
-
-    ||| Vector division.
-    def /(f{.vec2/}) [ (*a y:Vec2 -- *b v) *a Vec2 -- *b v ] { >y f }
-    def vec2/ [ Vec2 y:Vec2 -- Vec2 ] { /vec2 y> /Vec2 @y:/ @x:/ Vec2 }
-    def f32/ [ Vec2 y:F32 -- Vec2 ] { /vec2 dip(@y /) y> / vec2 }
-    def f64/ [ Vec2 y:F64 -- Vec2 ] { @y:f32 f32/ }
-
+    def xxxx [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @x @x @x vec4 }
+    def xxxy [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @x @x @y vec4 }
+    def xxyx [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @x @y @x vec4 }
+    def xxyy [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @x @y @y vec4 }
+    def xyxx [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @y @x @x vec4 }
+    def xyxy [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @y @x @y vec4 }
+    def xyyx [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @y @y @x vec4 }
+    def xyyy [ Vec2 -- Vec4 ] { /vec2 \y \x  @x @y @y @y vec4 }
+    def yxxx [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @x @x @x vec4 }
+    def yxxy [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @x @x @y vec4 }
+    def yxyx [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @x @y @x vec4 }
+    def yxyy [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @x @y @y vec4 }
+    def yyxx [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @y @x @x vec4 }
+    def yyxy [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @y @x @y vec4 }
+    def yyyx [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @y @y @x vec4 }
+    def yyyy [ Vec2 -- Vec4 ] { /vec2 \y \x  @y @y @y @y vec4 }
 }
 
 struct Vec3 {
@@ -578,12 +532,131 @@ struct Vec3 {
     ||| Pop the vector components onto the stack.
     inline def /vec3 [ Vec3 -- F32 F32 F32 ] { /Vec3 x> y> z> }
 
-    ||| Already a Vec3, so do nothing.
-    inline def vec3 [ Vec3 -- Vec3 ] { }
+    ||| No-op Swizzle.
+    inline def xyz [ Vec3 -- Vec3 ] {  }
 
-    ||| Build a Vec4 taking all four components from the stack. The Vec3 provides three components.
-    inline def vec4  ( f{.vec4yzw} ) [ ( *x y:F32 z:F32 w:F32 -- *g v ) *x Vec3 -- *g v ] { /vec3 >w >z >y f }
-    inline def vec4w [ Vec3 w:F32 -- Vec4 ] { /Vec3 Vec4 }
+    ||| Swizzle projections.
+    def xx   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @x @x vec2 }
+    def xy   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @x @y vec2 }
+    def xz   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @x @z vec2 }
+    def yx   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @y @x vec2 }
+    def yy   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @y @y vec2 }
+    def yz   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @y @z vec2 }
+    def zx   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @z @x vec2 }
+    def zy   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @z @y vec2 }
+    def zz   [ Vec3 -- Vec2 ] { /vec3 \z \y \x        @z @z vec2 }
+
+    def xxx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @x @x vec3 }
+    def xxy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @x @y vec3 }
+    def xxz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @x @z vec3 }
+    def xyx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @y @x vec3 }
+    def xyy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @y @y vec3 }
+    #def xyz [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @y @z vec3 }
+    def xzx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @z @x vec3 }
+    def xzy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @z @y vec3 }
+    def xzz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @x @z @z vec3 }
+    def yxx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @x @x vec3 }
+    def yxy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @x @y vec3 }
+    def yxz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @x @z vec3 }
+    def yyx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @y @x vec3 }
+    def yyy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @y @y vec3 }
+    def yyz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @y @z vec3 }
+    def yzx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @z @x vec3 }
+    def yzy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @z @y vec3 }
+    def yzz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @y @z @z vec3 }
+    def zxx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @x @x vec3 }
+    def zxy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @x @y vec3 }
+    def zxz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @x @z vec3 }
+    def zyx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @y @x vec3 }
+    def zyy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @y @y vec3 }
+    def zyz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @y @z vec3 }
+    def zzx  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @z @x vec3 }
+    def zzy  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @z @y vec3 }
+    def zzz  [ Vec3 -- Vec3 ] { /vec3 \z \y \x     @z @z @z vec3 }
+
+    def xxxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @x @x vec4 }
+    def xxxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @x @y vec4 }
+    def xxxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @x @z vec4 }
+    def xxyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @y @x vec4 }
+    def xxyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @y @y vec4 }
+    def xxyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @y @z vec4 }
+    def xxzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @z @x vec4 }
+    def xxzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @z @y vec4 }
+    def xxzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @x @z @z vec4 }
+    def xyxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @x @x vec4 }
+    def xyxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @x @y vec4 }
+    def xyxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @x @z vec4 }
+    def xyyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @y @x vec4 }
+    def xyyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @y @y vec4 }
+    def xyyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @y @z vec4 }
+    def xyzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @z @x vec4 }
+    def xyzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @z @y vec4 }
+    def xyzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @y @z @z vec4 }
+    def xzxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @x @x vec4 }
+    def xzxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @x @y vec4 }
+    def xzxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @x @z vec4 }
+    def xzyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @y @x vec4 }
+    def xzyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @y @y vec4 }
+    def xzyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @y @z vec4 }
+    def xzzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @z @x vec4 }
+    def xzzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @z @y vec4 }
+    def xzzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @x @z @z @z vec4 }
+
+    def yxxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @x @x vec4 }
+    def yxxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @x @y vec4 }
+    def yxxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @x @z vec4 }
+    def yxyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @y @x vec4 }
+    def yxyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @y @y vec4 }
+    def yxyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @y @z vec4 }
+    def yxzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @z @x vec4 }
+    def yxzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @z @y vec4 }
+    def yxzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @x @z @z vec4 }
+    def yyxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @x @x vec4 }
+    def yyxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @x @y vec4 }
+    def yyxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @x @z vec4 }
+    def yyyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @y @x vec4 }
+    def yyyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @y @y vec4 }
+    def yyyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @y @z vec4 }
+    def yyzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @z @x vec4 }
+    def yyzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @z @y vec4 }
+    def yyzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @y @z @z vec4 }
+    def yzxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @x @x vec4 }
+    def yzxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @x @y vec4 }
+    def yzxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @x @z vec4 }
+    def yzyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @y @x vec4 }
+    def yzyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @y @y vec4 }
+    def yzyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @y @z vec4 }
+    def yzzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @z @x vec4 }
+    def yzzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @z @y vec4 }
+    def yzzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @y @z @z @z vec4 }
+
+    def zxxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @x @x vec4 }
+    def zxxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @x @y vec4 }
+    def zxxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @x @z vec4 }
+    def zxyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @y @x vec4 }
+    def zxyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @y @y vec4 }
+    def zxyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @y @z vec4 }
+    def zxzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @z @x vec4 }
+    def zxzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @z @y vec4 }
+    def zxzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @x @z @z vec4 }
+    def zyxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @x @x vec4 }
+    def zyxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @x @y vec4 }
+    def zyxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @x @z vec4 }
+    def zyyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @y @x vec4 }
+    def zyyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @y @y vec4 }
+    def zyyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @y @z vec4 }
+    def zyzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @z @x vec4 }
+    def zyzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @z @y vec4 }
+    def zyzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @y @z @z vec4 }
+    def zzxx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @x @x vec4 }
+    def zzxy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @x @y vec4 }
+    def zzxz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @x @z vec4 }
+    def zzyx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @y @x vec4 }
+    def zzyy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @y @y vec4 }
+    def zzyz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @y @z vec4 }
+    def zzzx [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @z @x vec4 }
+    def zzzy [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @z @y vec4 }
+    def zzzz [ Vec3 -- Vec4 ] { /vec3 \z \y \x  @z @z @z @z vec4 }
 }
 
 struct Vec4 {
@@ -592,9 +665,1332 @@ struct Vec4 {
     ||| Pop the vector components onto the stack.
     inline def /vec4 [ Vec4 -- F32 F32 F32 F32 ] { /Vec4 x> y> z> w> }
 
-    ||| Already a Vec4, so do nothing.
-    inline def vec4 [ Vec4 -- Vec4 ] { }
+    ||| No-op Swizzle.
+    inline def xyzw [ Vec4 -- Vec4 ] { }
+
+    ||| Swizzle projections.
+    def xx   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @x @x vec2 }
+    def xy   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @x @y vec2 }
+    def xz   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @x @z vec2 }
+    def xw   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @x @w vec2 }
+    def yx   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @y @x vec2 }
+    def yy   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @y @y vec2 }
+    def yz   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @y @z vec2 }
+    def yw   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @y @w vec2 }
+    def zx   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @z @x vec2 }
+    def zy   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @z @y vec2 }
+    def zz   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @z @z vec2 }
+    def zw   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @z @w vec2 }
+    def wx   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @w @x vec2 }
+    def wy   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @w @y vec2 }
+    def wz   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @w @z vec2 }
+    def ww   [ Vec4 -- Vec2 ] { /vec4 \w \z \y \x        @w @w vec2 }
+
+    def xxx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @x @x vec3 }
+    def xxy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @x @y vec3 }
+    def xxz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @x @z vec3 }
+    def xxw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @x @w vec3 }
+    def xyx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @y @x vec3 }
+    def xyy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @y @y vec3 }
+    def xyz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @y @z vec3 }
+    def xyw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @y @w vec3 }
+    def xzx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @z @x vec3 }
+    def xzy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @z @y vec3 }
+    def xzz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @z @z vec3 }
+    def xzw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @z @w vec3 }
+    def xwx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @w @x vec3 }
+    def xwy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @w @y vec3 }
+    def xwz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @w @z vec3 }
+    def xww  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @x @w @w vec3 }
+    def yxx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @x @x vec3 }
+    def yxy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @x @y vec3 }
+    def yxz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @x @z vec3 }
+    def yxw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @x @w vec3 }
+    def yyx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @y @x vec3 }
+    def yyy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @y @y vec3 }
+    def yyz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @y @z vec3 }
+    def yyw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @y @w vec3 }
+    def yzx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @z @x vec3 }
+    def yzy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @z @y vec3 }
+    def yzz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @z @z vec3 }
+    def yzw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @z @w vec3 }
+    def ywx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @w @x vec3 }
+    def ywy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @w @y vec3 }
+    def ywz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @w @z vec3 }
+    def yww  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @y @w @w vec3 }
+    def zxx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @x @x vec3 }
+    def zxy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @x @y vec3 }
+    def zxz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @x @z vec3 }
+    def zxw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @x @w vec3 }
+    def zyx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @y @x vec3 }
+    def zyy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @y @y vec3 }
+    def zyz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @y @z vec3 }
+    def zyw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @y @w vec3 }
+    def zzx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @z @x vec3 }
+    def zzy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @z @y vec3 }
+    def zzz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @z @z vec3 }
+    def zzw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @z @w vec3 }
+    def zwx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @w @x vec3 }
+    def zwy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @w @y vec3 }
+    def zwz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @w @z vec3 }
+    def zww  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @z @w @w vec3 }
+    def wxx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @x @x vec3 }
+    def wxy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @x @y vec3 }
+    def wxz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @x @z vec3 }
+    def wxw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @x @w vec3 }
+    def wyx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @y @x vec3 }
+    def wyy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @y @y vec3 }
+    def wyz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @y @z vec3 }
+    def wyw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @y @w vec3 }
+    def wzx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @z @x vec3 }
+    def wzy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @z @y vec3 }
+    def wzz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @z @z vec3 }
+    def wzw  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @z @w vec3 }
+    def wwx  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @w @x vec3 }
+    def wwy  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @w @y vec3 }
+    def wwz  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @w @z vec3 }
+    def www  [ Vec4 -- Vec3 ] { /vec4 \w \z \y \x     @w @w @w vec3 }
+
+    def xxxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @x @x vec4 }
+    def xxxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @x @y vec4 }
+    def xxxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @x @z vec4 }
+    def xxxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @x @w vec4 }
+    def xxyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @y @x vec4 }
+    def xxyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @y @y vec4 }
+    def xxyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @y @z vec4 }
+    def xxyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @y @w vec4 }
+    def xxzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @z @x vec4 }
+    def xxzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @z @y vec4 }
+    def xxzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @z @z vec4 }
+    def xxzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @z @w vec4 }
+    def xxwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @w @x vec4 }
+    def xxwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @w @y vec4 }
+    def xxwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @w @z vec4 }
+    def xxww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @x @w @w vec4 }
+    def xyxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @x @x vec4 }
+    def xyxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @x @y vec4 }
+    def xyxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @x @z vec4 }
+    def xyxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @x @w vec4 }
+    def xyyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @y @x vec4 }
+    def xyyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @y @y vec4 }
+    def xyyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @y @z vec4 }
+    def xyyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @y @w vec4 }
+    def xyzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @z @x vec4 }
+    def xyzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @z @y vec4 }
+    def xyzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @z @z vec4 }
+    #def xyzw[ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @z @w vec4 }
+    def xywx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @w @x vec4 }
+    def xywy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @w @y vec4 }
+    def xywz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @w @z vec4 }
+    def xyww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @y @w @w vec4 }
+    def xzxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @x @x vec4 }
+    def xzxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @x @y vec4 }
+    def xzxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @x @z vec4 }
+    def xzxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @x @w vec4 }
+    def xzyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @y @x vec4 }
+    def xzyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @y @y vec4 }
+    def xzyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @y @z vec4 }
+    def xzyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @y @w vec4 }
+    def xzzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @z @x vec4 }
+    def xzzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @z @y vec4 }
+    def xzzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @z @z vec4 }
+    def xzzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @z @w vec4 }
+    def xzwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @w @x vec4 }
+    def xzwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @w @y vec4 }
+    def xzwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @w @z vec4 }
+    def xzww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @z @w @w vec4 }
+    def xwxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @x @x vec4 }
+    def xwxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @x @y vec4 }
+    def xwxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @x @z vec4 }
+    def xwxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @x @w vec4 }
+    def xwyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @y @x vec4 }
+    def xwyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @y @y vec4 }
+    def xwyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @y @z vec4 }
+    def xwyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @y @w vec4 }
+    def xwzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @z @x vec4 }
+    def xwzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @z @y vec4 }
+    def xwzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @z @z vec4 }
+    def xwzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @z @w vec4 }
+    def xwwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @w @x vec4 }
+    def xwwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @w @y vec4 }
+    def xwwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @w @z vec4 }
+    def xwww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @x @w @w @w vec4 }
+
+    def yxxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @x @x vec4 }
+    def yxxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @x @y vec4 }
+    def yxxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @x @z vec4 }
+    def yxxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @x @w vec4 }
+    def yxyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @y @x vec4 }
+    def yxyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @y @y vec4 }
+    def yxyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @y @z vec4 }
+    def yxyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @y @w vec4 }
+    def yxzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @z @x vec4 }
+    def yxzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @z @y vec4 }
+    def yxzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @z @z vec4 }
+    def yxzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @z @w vec4 }
+    def yxwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @w @x vec4 }
+    def yxwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @w @y vec4 }
+    def yxwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @w @z vec4 }
+    def yxww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @x @w @w vec4 }
+    def yyxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @x @x vec4 }
+    def yyxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @x @y vec4 }
+    def yyxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @x @z vec4 }
+    def yyxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @x @w vec4 }
+    def yyyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @y @x vec4 }
+    def yyyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @y @y vec4 }
+    def yyyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @y @z vec4 }
+    def yyyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @y @w vec4 }
+    def yyzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @z @x vec4 }
+    def yyzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @z @y vec4 }
+    def yyzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @z @z vec4 }
+    def yyzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @z @w vec4 }
+    def yywx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @w @x vec4 }
+    def yywy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @w @y vec4 }
+    def yywz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @w @z vec4 }
+    def yyww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @y @w @w vec4 }
+    def yzxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @x @x vec4 }
+    def yzxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @x @y vec4 }
+    def yzxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @x @z vec4 }
+    def yzxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @x @w vec4 }
+    def yzyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @y @x vec4 }
+    def yzyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @y @y vec4 }
+    def yzyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @y @z vec4 }
+    def yzyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @y @w vec4 }
+    def yzzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @z @x vec4 }
+    def yzzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @z @y vec4 }
+    def yzzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @z @z vec4 }
+    def yzzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @z @w vec4 }
+    def yzwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @w @x vec4 }
+    def yzwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @w @y vec4 }
+    def yzwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @w @z vec4 }
+    def yzww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @z @w @w vec4 }
+    def ywxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @x @x vec4 }
+    def ywxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @x @y vec4 }
+    def ywxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @x @z vec4 }
+    def ywxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @x @w vec4 }
+    def ywyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @y @x vec4 }
+    def ywyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @y @y vec4 }
+    def ywyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @y @z vec4 }
+    def ywyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @y @w vec4 }
+    def ywzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @z @x vec4 }
+    def ywzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @z @y vec4 }
+    def ywzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @z @z vec4 }
+    def ywzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @z @w vec4 }
+    def ywwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @w @x vec4 }
+    def ywwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @w @y vec4 }
+    def ywwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @w @z vec4 }
+    def ywww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @y @w @w @w vec4 }
+
+    def zxxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @x @x vec4 }
+    def zxxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @x @y vec4 }
+    def zxxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @x @z vec4 }
+    def zxxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @x @w vec4 }
+    def zxyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @y @x vec4 }
+    def zxyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @y @y vec4 }
+    def zxyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @y @z vec4 }
+    def zxyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @y @w vec4 }
+    def zxzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @z @x vec4 }
+    def zxzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @z @y vec4 }
+    def zxzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @z @z vec4 }
+    def zxzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @z @w vec4 }
+    def zxwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @w @x vec4 }
+    def zxwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @w @y vec4 }
+    def zxwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @w @z vec4 }
+    def zxww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @x @w @w vec4 }
+    def zyxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @x @x vec4 }
+    def zyxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @x @y vec4 }
+    def zyxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @x @z vec4 }
+    def zyxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @x @w vec4 }
+    def zyyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @y @x vec4 }
+    def zyyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @y @y vec4 }
+    def zyyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @y @z vec4 }
+    def zyyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @y @w vec4 }
+    def zyzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @z @x vec4 }
+    def zyzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @z @y vec4 }
+    def zyzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @z @z vec4 }
+    def zyzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @z @w vec4 }
+    def zywx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @w @x vec4 }
+    def zywy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @w @y vec4 }
+    def zywz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @w @z vec4 }
+    def zyww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @y @w @w vec4 }
+    def zzxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @x @x vec4 }
+    def zzxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @x @y vec4 }
+    def zzxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @x @z vec4 }
+    def zzxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @x @w vec4 }
+    def zzyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @y @x vec4 }
+    def zzyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @y @y vec4 }
+    def zzyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @y @z vec4 }
+    def zzyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @y @w vec4 }
+    def zzzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @z @x vec4 }
+    def zzzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @z @y vec4 }
+    def zzzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @z @z vec4 }
+    def zzzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @z @w vec4 }
+    def zzwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @w @x vec4 }
+    def zzwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @w @y vec4 }
+    def zzwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @w @z vec4 }
+    def zzww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @z @w @w vec4 }
+    def zwxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @x @x vec4 }
+    def zwxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @x @y vec4 }
+    def zwxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @x @z vec4 }
+    def zwxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @x @w vec4 }
+    def zwyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @y @x vec4 }
+    def zwyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @y @y vec4 }
+    def zwyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @y @z vec4 }
+    def zwyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @y @w vec4 }
+    def zwzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @z @x vec4 }
+    def zwzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @z @y vec4 }
+    def zwzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @z @z vec4 }
+    def zwzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @z @w vec4 }
+    def zwwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @w @x vec4 }
+    def zwwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @w @y vec4 }
+    def zwwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @w @z vec4 }
+    def zwww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @z @w @w @w vec4 }
+
+    def wxxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @x @x vec4 }
+    def wxxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @x @y vec4 }
+    def wxxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @x @z vec4 }
+    def wxxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @x @w vec4 }
+    def wxyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @y @x vec4 }
+    def wxyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @y @y vec4 }
+    def wxyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @y @z vec4 }
+    def wxyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @y @w vec4 }
+    def wxzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @z @x vec4 }
+    def wxzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @z @y vec4 }
+    def wxzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @z @z vec4 }
+    def wxzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @z @w vec4 }
+    def wxwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @w @x vec4 }
+    def wxwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @w @y vec4 }
+    def wxwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @w @z vec4 }
+    def wxww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @x @w @w vec4 }
+    def wyxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @x @x vec4 }
+    def wyxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @x @y vec4 }
+    def wyxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @x @z vec4 }
+    def wyxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @x @w vec4 }
+    def wyyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @y @x vec4 }
+    def wyyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @y @y vec4 }
+    def wyyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @y @z vec4 }
+    def wyyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @y @w vec4 }
+    def wyzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @z @x vec4 }
+    def wyzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @z @y vec4 }
+    def wyzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @z @z vec4 }
+    def wyzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @z @w vec4 }
+    def wywx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @w @x vec4 }
+    def wywy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @w @y vec4 }
+    def wywz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @w @z vec4 }
+    def wyww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @y @w @w vec4 }
+    def wzxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @x @x vec4 }
+    def wzxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @x @y vec4 }
+    def wzxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @x @z vec4 }
+    def wzxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @x @w vec4 }
+    def wzyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @y @x vec4 }
+    def wzyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @y @y vec4 }
+    def wzyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @y @z vec4 }
+    def wzyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @y @w vec4 }
+    def wzzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @z @x vec4 }
+    def wzzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @z @y vec4 }
+    def wzzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @z @z vec4 }
+    def wzzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @z @w vec4 }
+    def wzwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @w @x vec4 }
+    def wzwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @w @y vec4 }
+    def wzwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @w @z vec4 }
+    def wzww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @z @w @w vec4 }
+    def wwxx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @x @x vec4 }
+    def wwxy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @x @y vec4 }
+    def wwxz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @x @z vec4 }
+    def wwxw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @x @w vec4 }
+    def wwyx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @y @x vec4 }
+    def wwyy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @y @y vec4 }
+    def wwyz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @y @z vec4 }
+    def wwyw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @y @w vec4 }
+    def wwzx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @z @x vec4 }
+    def wwzy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @z @y vec4 }
+    def wwzz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @z @z vec4 }
+    def wwzw [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @z @w vec4 }
+    def wwwx [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @w @x vec4 }
+    def wwwy [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @w @y vec4 }
+    def wwwz [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @w @z vec4 }
+    def wwww [ Vec4 -- Vec4 ] { /vec4 \w \z \y \x  @w @w @w @w vec4 }
 }
+
+||| vec2: Construct a Vec2 from elements on the stack.
+patch   Vec2 { inline def vec2 [   Vec2 --   Vec2 ] { } }
+patch U-Vec2 { inline def vec2 [ U-Vec2 -- U-Vec2 ] { } }
+patch V-Vec2 { inline def vec2 [ V-Vec2 -- V-Vec2 ] { } }
+patch P-Vec2 { inline def vec2 [ P-Vec2 -- P-Vec2 ] { } }
+
+patch [ F32 F32 ] { inline def vec2 [ F32 F32 -- Vec2 ] {   >y >x Vec2 } }
+patch [ F32 F64 ] { inline def vec2 [ F32 F64 -- Vec2 ] {     f32 vec2 } }
+patch [ F64 F32 ] { inline def vec2 [ F64 F32 -- Vec2 ] { dip:f32 vec2 } }
+patch [ F64 F64 ] { inline def vec2 [ F64 F64 -- Vec2 ] { dip:f32 vec2 } }
+
+patch [ U-F32   F32 ] { inline def vec2 [ +Shader(*v,*w) |- U-F32   F32 -- U-Vec2 ] { u-f32 vec2 } }
+patch [ U-F32   F64 ] { inline def vec2 [ +Shader(*v,*w) |- U-F32   F64 -- U-Vec2 ] { u-f32 vec2 } }
+patch [   F32 U-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F32 U-F32 -- U-Vec2 ] { dip:u-f32 vec2 } }
+patch [   F64 U-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F64 U-F32 -- U-Vec2 ] { dip:u-f32 vec2 } }
+patch [ U-F32 U-F32 ] { inline def vec2 [ +Shader(*v,*w) |- U-F32 U-F32 -- U-Vec2 ] { U-Vec2.Expr( "vec2(" ; dip:name; "," ; name; ")"; ) } }
+
+patch [ V-F32   F32 ] { inline def vec2 [ +Shader(*v,*w) |- V-F32   F32 -- V-Vec2 ] { v-f32 vec2 } }
+patch [ V-F32   F64 ] { inline def vec2 [ +Shader(*v,*w) |- V-F32   F64 -- V-Vec2 ] { v-f32 vec2 } }
+patch [ V-F32 U-F32 ] { inline def vec2 [ +Shader(*v,*w) |- V-F32 U-F32 -- V-Vec2 ] { v-f32 vec2 } }
+patch [   F32 V-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F32 V-F32 -- V-Vec2 ] { dip:v-f32 vec2 } }
+patch [   F64 V-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F64 V-F32 -- V-Vec2 ] { dip:v-f32 vec2 } }
+patch [ U-F32 V-F32 ] { inline def vec2 [ +Shader(*v,*w) |- U-F32 V-F32 -- V-Vec2 ] { dip:v-f32 vec2 } }
+patch [ V-F32 V-F32 ] { inline def vec2 [ +Shader(*v,*w) |- V-F32 V-F32 -- V-Vec2 ] { V-Vec2.Expr( "vec2(" ; dip:name; "," ; name; ")"; ) } }
+
+patch [ P-F32   F32 ] { inline def vec2 [ +Shader(*v,*w) |- P-F32   F32 -- P-Vec2 ] { p-f32 vec2 } }
+patch [ P-F32   F64 ] { inline def vec2 [ +Shader(*v,*w) |- P-F32   F64 -- P-Vec2 ] { p-f32 vec2 } }
+patch [ P-F32 U-F32 ] { inline def vec2 [ +Shader(*v,*w) |- P-F32 U-F32 -- P-Vec2 ] { p-f32 vec2 } }
+patch [   F32 P-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F32 P-F32 -- P-Vec2 ] { dip:p-f32 vec2 } }
+patch [   F64 P-F32 ] { inline def vec2 [ +Shader(*v,*w) |-   F64 P-F32 -- P-Vec2 ] { dip:p-f32 vec2 } }
+patch [ U-F32 P-F32 ] { inline def vec2 [ +Shader(*v,*w) |- U-F32 P-F32 -- P-Vec2 ] { dip:p-f32 vec2 } }
+patch [ P-F32 P-F32 ] { inline def vec2 [ +Shader(*v,*w) |- P-F32 P-F32 -- P-Vec2 ] { P-Vec2.Expr( "vec2(" ; dip:name; "," ; name; ")"; ) } }
+
+||| vec3: Construct a Vec3 from elements on the stack.
+patch   Vec3 { inline def vec3 [ Vec3 -- Vec3 ] { } }
+patch U-Vec3 { inline def vec3 [ Vec3 -- Vec3 ] { } }
+patch V-Vec3 { inline def vec3 [ Vec3 -- Vec3 ] { } }
+patch P-Vec3 { inline def vec3 [ Vec3 -- Vec3 ] { } }
+
+patch [ Vec2 F32 ] { inline def vec3 [ Vec2 F32 -- Vec3 ] { dip:/vec2 vec3 } }
+patch [ Vec2 F64 ] { inline def vec3 [ Vec2 F64 -- Vec3 ] { dip:/vec2 vec3 } }
+patch [ F32 Vec2 ] { inline def vec3 [ F32 Vec2 -- Vec3 ] { /vec2 vec3 } }
+patch [ F64 Vec2 ] { inline def vec3 [ F64 Vec2 -- Vec3 ] { /vec2 vec3 } }
+patch [ F32 F32 F32 ] { inline def vec3 [ F32 F32 F32 -- Vec3 ] { >z >y >x Vec3 } }
+patch [ F32 F32 F64 ] { inline def vec3 [ F32 F32 F64 -- Vec3 ] {      f32 vec3 } }
+patch [ F32 F64 F32 ] { inline def vec3 [ F32 F64 F32 -- Vec3 ] {  dip:f32 vec3 } }
+patch [ F32 F64 F64 ] { inline def vec3 [ F32 F64 F64 -- Vec3 ] {  dip:f32 vec3 } }
+patch [ F64 F32 F32 ] { inline def vec3 [ F64 F32 F32 -- Vec3 ] { dip2:f32 vec3 } }
+patch [ F64 F32 F64 ] { inline def vec3 [ F64 F32 F64 -- Vec3 ] { dip2:f32 vec3 } }
+patch [ F64 F64 F32 ] { inline def vec3 [ F64 F64 F32 -- Vec3 ] { dip2:f32 vec3 } }
+patch [ F64 F64 F64 ] { inline def vec3 [ F64 F64 F64 -- Vec3 ] { dip2:f32 vec3 } }
+
+patch [ U-Vec2   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-Vec2   F32 -- U-Vec3 ] { u-f32 vec3 } }
+patch [ U-Vec2   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-Vec2   F64 -- U-Vec3 ] { u-f32 vec3 } }
+patch [ U-Vec2 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-Vec2 U-F32 -- U-Vec3 ] { U-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+patch [   F32 U-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-Vec2 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [   F64 U-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-Vec2 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32 U-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-Vec2 -- U-Vec3 ] { U-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+
+patch [   F32   F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F32 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F32   F64 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F64 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F64   F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F32 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F64   F64 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F64 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F32 U-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-F32   F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F32 U-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-F32   F64 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F32 U-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-F32 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F64 U-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-F32   F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F64 U-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-F32   F64 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [   F64 U-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-F32 U-F32 -- U-Vec3 ] { dip2:u-f32 vec3 } }
+patch [ U-F32   F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F32   F32 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32   F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F32   F64 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32   F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F32 U-F32 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32   F64   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F64   F32 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32   F64   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F64   F64 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32   F64 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F64 U-F32 -- U-Vec3 ] { dip:u-f32 vec3 } }
+patch [ U-F32 U-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-F32   F32 -- U-Vec3 ] { u-f32 vec3 } }
+patch [ U-F32 U-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-F32   F64 -- U-Vec3 ] { u-f32 vec3 } }
+patch [ U-F32 U-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32 -- U-Vec3 ] {
+    U-Vec3.Expr("vec3("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+patch [ V-Vec2   F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-Vec2   F32 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-Vec2   F64 ] { inline def vec3 [ +Shader(*v,*w) |- V-Vec2   F64 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-Vec2 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-Vec2 U-F32 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-Vec2 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-Vec2 V-F32 -- V-Vec3 ] { V-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+patch [   F32 V-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 V-Vec2 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [   F64 V-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 V-Vec2 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ U-F32 V-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 V-Vec2 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32 V-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 V-Vec2 -- V-Vec3 ] { V-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+
+patch [   F32   F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32   F64 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F64 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32 U-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64   F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64   F64 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F64 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64 U-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32   F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32   F64 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F64 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32 U-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32 V-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 V-F32   F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32 V-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 V-F32   F64 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32 V-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 V-F32 U-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F32 V-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 V-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64 V-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 V-F32   F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64 V-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 V-F32   F64 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64 V-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 V-F32 U-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [   F64 V-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 V-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32 V-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 V-F32   F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32 V-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 V-F32   F64 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32 V-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 V-F32 U-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+patch [ U-F32 V-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 V-F32 V-F32 -- V-Vec3 ] { dip2:v-f32 vec3 } }
+
+patch [ V-F32   F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F32   F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F32   F64 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F32 U-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F32 V-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F64   F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F64   F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F64   F64 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F64   F64 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F64 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F64 U-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32   F64 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32   F64 V-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32 U-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 U-F32   F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32 U-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 U-F32   F64 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32 U-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 U-F32 U-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+patch [ V-F32 U-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 U-F32 V-F32 -- V-Vec3 ] { dip:v-f32 vec3 } }
+
+patch [ V-F32 V-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 V-F32   F32 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-F32 V-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 V-F32   F64 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-F32 V-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 V-F32 U-F32 -- V-Vec3 ] { v-f32 vec3 } }
+patch [ V-F32 V-F32 V-F32 ] { inline def vec3 [ +Shader(*v,*w) |- V-F32 V-F32 V-F32 -- V-Vec3 ] {
+    V-Vec3.Expr("vec3("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+patch [ P-Vec2   F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-Vec2   F32 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-Vec2   F64 ] { inline def vec3 [ +Shader(*v,*w) |- P-Vec2   F64 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-Vec2 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-Vec2 U-F32 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-Vec2 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-Vec2 P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+patch [   F32 P-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 P-Vec2 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [   F64 P-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 P-Vec2 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ U-F32 P-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 P-Vec2 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32 P-Vec2 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 P-Vec2 -- P-Vec3 ] { P-Vec3.Expr("vec3("; dip:name; ","; name; ")";) } }
+
+patch [   F32   F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32   F64 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32   F64 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32 U-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 U-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64   F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64   F64 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64   F64 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64 U-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 U-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32   F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32   F64 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32   F64 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32 U-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 U-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32 P-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 P-F32   F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32 P-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 P-F32   F64 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32 P-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 P-F32 U-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F32 P-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F32 P-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64 P-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 P-F32   F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64 P-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 P-F32   F64 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64 P-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 P-F32 U-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [   F64 P-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |-   F64 P-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32 P-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 P-F32   F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32 P-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 P-F32   F64 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32 P-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 P-F32 U-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+patch [ U-F32 P-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- U-F32 P-F32 P-F32 -- P-Vec3 ] { dip2:p-f32 vec3 } }
+
+patch [ P-F32   F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F32   F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F32   F64 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F32 U-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F32 P-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F64   F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F64   F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F64   F64 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F64   F64 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F64 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F64 U-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32   F64 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32   F64 P-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32 U-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 U-F32   F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32 U-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 U-F32   F64 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32 U-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 U-F32 U-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+patch [ P-F32 U-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 U-F32 P-F32 -- P-Vec3 ] { dip:p-f32 vec3 } }
+
+patch [ P-F32 P-F32   F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 P-F32   F32 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-F32 P-F32   F64 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 P-F32   F64 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-F32 P-F32 U-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 P-F32 U-F32 -- P-Vec3 ] { p-f32 vec3 } }
+patch [ P-F32 P-F32 P-F32 ] { inline def vec3 [ +Shader(*v,*w) |- P-F32 P-F32 P-F32 -- P-Vec3 ] {
+    P-Vec3.Expr("vec3("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+||| vec4: Construct a Vec4 from elements on the stack.
+patch Vec4 { inline def vec4 [   Vec4 --   Vec4 ] { } }
+
+patch [ Vec3 F32 ] { inline def vec4 [ Vec3 F32 -- Vec4 ] { dip:/vec3 vec4 } }
+patch [ Vec3 F64 ] { inline def vec4 [ Vec3 F64 -- Vec4 ] { dip:/vec3 vec4 } }
+patch [ F32 Vec3 ] { inline def vec4 [ F32 Vec3 -- Vec4 ] { /vec3 vec4 } }
+patch [ F64 Vec3 ] { inline def vec4 [ F64 Vec3 -- Vec4 ] { /vec3 vec4 } }
+patch [ Vec2 Vec2 ] { inline def vec4 [ Vec2 Vec2 -- Vec4 ] { /vec2 vec4 } }
+patch [ Vec2 F32 F32 ] { inline def vec4 [ Vec2 F32 F32 -- Vec4 ] { dip2:/vec2 vec4 } }
+patch [ Vec2 F32 F64 ] { inline def vec4 [ Vec2 F32 F64 -- Vec4 ] { dip2:/vec2 vec4 } }
+patch [ Vec2 F64 F32 ] { inline def vec4 [ Vec2 F64 F32 -- Vec4 ] { dip2:/vec2 vec4 } }
+patch [ Vec2 F64 F64 ] { inline def vec4 [ Vec2 F64 F64 -- Vec4 ] { dip2:/vec2 vec4 } }
+patch [ F32 Vec2 F32 ] { inline def vec4 [ F32 Vec2 F32 -- Vec4 ] {  dip:/vec2 vec4 } }
+patch [ F32 Vec2 F64 ] { inline def vec4 [ F32 Vec2 F64 -- Vec4 ] {  dip:/vec2 vec4 } }
+patch [ F64 Vec2 F32 ] { inline def vec4 [ F64 Vec2 F32 -- Vec4 ] {  dip:/vec2 vec4 } }
+patch [ F64 Vec2 F64 ] { inline def vec4 [ F64 Vec2 F64 -- Vec4 ] {  dip:/vec2 vec4 } }
+patch [ F32 F32 Vec2 ] { inline def vec4 [ F32 F32 Vec2 -- Vec4 ] {      /vec2 vec4 } }
+patch [ F32 F64 Vec2 ] { inline def vec4 [ F32 F64 Vec2 -- Vec4 ] {      /vec2 vec4 } }
+patch [ F64 F32 Vec2 ] { inline def vec4 [ F64 F32 Vec2 -- Vec4 ] {      /vec2 vec4 } }
+patch [ F64 F64 Vec2 ] { inline def vec4 [ F64 F64 Vec2 -- Vec4 ] {      /vec2 vec4 } }
+patch [ F32 F32 F32 F32 ] { inline def vec4 [ F32 F32 F32 F32 -- Vec4 ] { >w >z >y >x Vec4 } }
+patch [ F32 F32 F32 F64 ] { inline def vec4 [ F32 F32 F32 F64 -- Vec4 ] {         f32 vec4 } }
+patch [ F32 F32 F64 F32 ] { inline def vec4 [ F32 F32 F64 F32 -- Vec4 ] {     dip:f32 vec4 } }
+patch [ F32 F32 F64 F64 ] { inline def vec4 [ F32 F32 F64 F64 -- Vec4 ] {     dip:f32 vec4 } }
+patch [ F32 F64 F32 F32 ] { inline def vec4 [ F32 F64 F32 F32 -- Vec4 ] {    dip2:f32 vec4 } }
+patch [ F32 F64 F32 F64 ] { inline def vec4 [ F32 F64 F32 F64 -- Vec4 ] {    dip2:f32 vec4 } }
+patch [ F32 F64 F64 F32 ] { inline def vec4 [ F32 F64 F64 F32 -- Vec4 ] {    dip2:f32 vec4 } }
+patch [ F32 F64 F64 F64 ] { inline def vec4 [ F32 F64 F64 F64 -- Vec4 ] {    dip2:f32 vec4 } }
+patch [ F64 F32 F32 F32 ] { inline def vec4 [ F64 F32 F32 F32 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F32 F32 F64 ] { inline def vec4 [ F64 F32 F32 F64 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F32 F64 F32 ] { inline def vec4 [ F64 F32 F64 F32 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F32 F64 F64 ] { inline def vec4 [ F64 F32 F64 F64 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F64 F32 F32 ] { inline def vec4 [ F64 F64 F32 F32 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F64 F32 F64 ] { inline def vec4 [ F64 F64 F32 F64 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F64 F64 F32 ] { inline def vec4 [ F64 F64 F64 F32 -- Vec4 ] {    dip3:f32 vec4 } }
+patch [ F64 F64 F64 F64 ] { inline def vec4 [ F64 F64 F64 F64 -- Vec4 ] {    dip3:f32 vec4 } }
+
+patch U-Vec4 { inline def vec4 [ U-Vec4 -- U-Vec4 ] { } }
+patch [ U-Vec3 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec3 U-F32  -- U-Vec4 ] { U-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ U-Vec2 U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-Vec2 -- U-Vec4 ] { U-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ U-F32  U-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-Vec3 -- U-Vec4 ] { U-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ U-Vec2 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-F32 U-F32 -- U-Vec4 ] {
+    U-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ U-F32 U-Vec2 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-Vec2 U-F32 -- U-Vec4 ] {
+    U-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ U-F32 U-F32 U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-Vec2 -- U-Vec4 ] {
+    U-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ U-F32 U-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32 U-F32 -- U-Vec4 ] {
+    U-Vec4.Expr("vec4("; dip3:name; ","; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+patch [ Vec3 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- Vec3 U-F32 -- U-Vec4 ] { dip:/vec3 vec4 } }
+patch [ U-F32 Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 Vec3 -- U-Vec4 ] { /vec3 vec4 } }
+patch [ U-Vec3 F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec3 F32 -- U-Vec4 ] { u-f32 vec4 } }
+patch [ F32 U-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- F32 U-Vec3 -- U-Vec4 ] { dip:u-f32 vec4 } }
+
+patch [   Vec2   F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F32  U-F32   -- U-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2   F64  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F64  U-F32   -- U-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 U-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 U-F32    F32   -- U-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 U-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 U-F32    F64   -- U-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 U-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 U-F32  U-F32   -- U-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   F32    Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32    Vec2 U-F32   -- U-Vec4 ] { dip:/vec2 vec4 } }
+patch [   F64    Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64    Vec2 U-F32   -- U-Vec4 ] { dip:/vec2 vec4 } }
+patch [ U-F32    Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    Vec2   F32   -- U-Vec4 ] { dip:/vec2 vec4 } }
+patch [ U-F32    Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    Vec2   F64   -- U-Vec4 ] { dip:/vec2 vec4 } }
+patch [ U-F32    Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    Vec2 U-F32   -- U-Vec4 ] { dip:/vec2 vec4 } }
+patch [   F32  U-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-F32    Vec2  -- U-Vec4 ] { /vec2 vec4 } }
+patch [   F64  U-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-F32    Vec2  -- U-Vec4 ] { /vec2 vec4 } }
+patch [ U-F32    F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    F32    Vec2  -- U-Vec4 ] { /vec2 vec4 } }
+patch [ U-F32    F64    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    F64    Vec2  -- U-Vec4 ] { /vec2 vec4 } }
+patch [ U-F32  U-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-F32    Vec2  -- U-Vec4 ] { /vec2 vec4 } }
+
+patch [ U-Vec2   F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F32    F32   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2   F64    F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F64    F32   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2   F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F32    F64   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2   F64    F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F64    F64   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2   F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F32  U-F32   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2   F64  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F64  U-F32   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-Vec2 U-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-F32    F32   -- U-Vec4 ] { u-f32 vec4 } }
+patch [ U-Vec2 U-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-F32    F64   -- U-Vec4 ] { u-f32 vec4 } }
+
+patch [   F32  U-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-Vec2   F32   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64  U-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-Vec2   F32   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F32  U-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-Vec2   F64   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64  U-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-Vec2   F64   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F32  U-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-Vec2 U-F32   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64  U-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-Vec2 U-F32   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32  U-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-Vec2   F32   -- U-Vec4 ] { u-f32 vec4 } }
+patch [ U-F32  U-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-Vec2   F64   -- U-Vec4 ] { u-f32 vec4 } }
+
+patch [   F32    F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64    F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F32    F64  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64    F64  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F32  U-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [   F64  U-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32  U-Vec2   -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32    F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32  U-Vec2   -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32    F64  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64  U-Vec2   -- U-Vec4 ] { dip:u-f32 vec4 } }
+
+patch [   F32 U-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F64   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F64   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F64   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F64   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F64 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F64 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F64 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F64 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F64   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F64   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F64   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F64   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 U-F32   F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 U-F32   F64 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F64 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32   F64 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64   F64 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F32 U-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+patch [   F64 U-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 U-F32 U-F32 -- U-Vec4 ] { dip3:u-f32 vec4 } }
+
+patch [ U-F32   F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F32   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F32   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F64   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F64   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F32   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F32   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F64   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F64   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 U-F32   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 U-F32   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 U-F32   F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 U-F32   F64 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F32 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F64 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F32 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F64 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 U-F32 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+patch [ U-F32   F64 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 U-F32 U-F32 -- U-Vec4 ] { dip2:u-f32 vec4 } }
+
+patch [ U-F32 U-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F32   F32 -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32 U-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F32   F64 -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32 U-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F64   F32 -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32 U-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F64   F64 -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32 U-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F32 U-F32 -- U-Vec4 ] { dip:u-f32 vec4 } }
+patch [ U-F32 U-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F64 U-F32 -- U-Vec4 ] { dip:u-f32 vec4 } }
+
+patch [ U-F32 U-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32   F32 -- U-Vec4 ] { u-f32 vec4 } }
+patch [ U-F32 U-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32   F64 -- U-Vec4 ] { u-f32 vec4 } }
+
+patch V-Vec4 { inline def vec4 [ V-Vec4 -- V-Vec4 ] { } }
+patch [ V-Vec3 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec3 V-F32  -- V-Vec4 ] { V-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ V-Vec2 V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 V-Vec2 -- V-Vec4 ] { V-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ V-F32  V-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-Vec3 -- V-Vec4 ] { V-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ V-Vec2 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 V-F32 V-F32 -- V-Vec4 ] {
+    V-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ V-F32 V-Vec2 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-Vec2 V-F32 -- V-Vec4 ] {
+    V-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ V-F32 V-F32 V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 V-Vec2 -- V-Vec4 ] {
+    V-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ V-F32 V-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 V-F32 V-F32 -- V-Vec4 ] {
+    V-Vec4.Expr("vec4("; dip3:name; ","; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+patch [   Vec3 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec3 V-F32  -- V-Vec4 ] { dip:/vec3  vec4 } }
+patch [ U-Vec3 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec3 V-F32  -- V-Vec4 ] { dip:v-vec3 vec4 } }
+patch [ V-F32    Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    Vec3 -- V-Vec4 ] {     /vec3  vec4 } }
+patch [ V-F32  U-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-Vec3 -- V-Vec4 ] {     v-vec3 vec4 } }
+patch [ V-Vec3   F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec3   F32  -- V-Vec4 ] {     v-f32  vec4 } }
+patch [ V-Vec3   F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec3   F64  -- V-Vec4 ] {     v-f32  vec4 } }
+patch [ V-Vec3 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec3 U-F32  -- V-Vec4 ] {     v-f32  vec4 } }
+patch [   F32  V-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-Vec3 -- V-Vec4 ] { dip:v-f32  vec4 } }
+patch [   F64  V-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-Vec3 -- V-Vec4 ] { dip:v-f32  vec4 } }
+patch [ U-F32  V-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-Vec3 -- V-Vec4 ] { dip:v-f32  vec4 } }
+
+patch [   Vec2   F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F32  V-F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2   F64  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F64  V-F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 U-F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 U-F32  V-F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 V-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 V-F32    F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 V-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 V-F32    F64   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 V-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 V-F32  U-F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 V-F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 V-F32  V-F32   -- V-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   F32    Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32    Vec2 V-F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [   F64    Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64    Vec2 V-F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ U-F32    Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    Vec2 V-F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ V-F32    Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    Vec2   F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ V-F32    Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    Vec2   F64   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ V-F32    Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    Vec2 U-F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ V-F32    Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    Vec2 V-F32   -- V-Vec4 ] {  dip:/vec2 vec4 } }
+patch [   F32  V-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [   F64  V-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [ U-F32  V-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [ V-F32    F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [ V-F32    F64    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    F64    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [ V-F32  U-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+patch [ V-F32  V-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-F32    Vec2  -- V-Vec4 ] {      /vec2 vec4 } }
+
+patch [ U-Vec2   F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F32  V-F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2   F64  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F64  V-F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2 U-F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-F32  V-F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2 V-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 V-F32    F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2 V-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 V-F32    F64   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2 V-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 V-F32  U-F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [ U-Vec2 V-F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 V-F32  V-F32   -- V-Vec4 ] { dip2:v-vec2 vec4 } }
+patch [   F32  U-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-Vec2 V-F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [   F64  U-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-Vec2 V-F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [ U-F32  U-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-Vec2 V-F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [ V-F32  U-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-Vec2   F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [ V-F32  U-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-Vec2   F64   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [ V-F32  U-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-Vec2 U-F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [ V-F32  U-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-Vec2 V-F32   -- V-Vec4 ] {  dip:v-vec2 vec4 } }
+patch [   F32  V-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [   F64  V-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [ U-F32  V-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [ V-F32    F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [ V-F32    F64  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32    F64  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [ V-F32  U-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  U-F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+patch [ V-F32  V-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-F32  U-Vec2  -- V-Vec4 ] {      v-vec2 vec4 } }
+
+patch [ V-Vec2   F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F32    F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F64    F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F64    F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2 U-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 U-F32    F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F32    F64   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F64    F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F64    F64   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2 U-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 U-F32    F64   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F32  U-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F64  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F64  U-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2 U-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 U-F32  U-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F32  V-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2   F64  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2   F64  V-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2 U-F32  V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 U-F32  V-F32   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-Vec2 V-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 V-F32    F32   -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-Vec2 V-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 V-F32    F64   -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-Vec2 V-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-Vec2 V-F32  U-F32   -- V-Vec4 ] { v-f32 vec4 } }
+
+patch [   F32  V-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-Vec2   F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  V-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-Vec2   F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  V-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-Vec2   F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32  V-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-Vec2   F64   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  V-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-Vec2   F64   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  V-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-Vec2   F64   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32  V-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-Vec2 U-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  V-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-Vec2 U-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  V-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-Vec2 U-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32  V-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  V-Vec2 V-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  V-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  V-Vec2 V-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  V-Vec2 V-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  V-Vec2 V-F32   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32  V-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-Vec2   F32   -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-F32  V-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-Vec2   F64   -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-F32  V-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- V-F32  V-Vec2 U-F32   -- V-Vec4 ] { v-f32 vec4 } }
+
+patch [   F32    F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64    F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32    F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32    F64  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64    F64  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32    F64  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32  U-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  U-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  U-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F32  V-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [   F64  V-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ U-F32  V-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32  V-Vec2   -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32    F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32  V-Vec2   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32    F64  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64  V-Vec2   -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32  U-F32  V-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32  V-Vec2   -- V-Vec4 ] { dip:v-f32 vec4 } }
+
+patch [   F32 V-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F64   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F64   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F64 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 U-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 U-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 U-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F64   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F64   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F64 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 U-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 U-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 U-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F64   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F64   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F64 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 U-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 U-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 U-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 V-F32   F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 V-F32   F64 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 V-F32 U-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32   F64 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 V-F32 U-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32   F64 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 U-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64   F64 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 U-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32   F64 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 U-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F32 V-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [   F64 V-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 V-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+patch [ U-F32 V-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 V-F32 V-F32 V-F32 -- V-Vec4 ] { dip3:v-f32 vec4 } }
+
+patch [ V-F32   F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F64   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F64   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F64 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 U-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 U-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 U-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F64   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F64   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F64 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 U-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 U-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 U-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F64   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F64   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F64 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 U-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 U-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 U-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 V-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 V-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 V-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 V-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 V-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 V-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 V-F32   F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 V-F32   F64 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 V-F32 U-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32   F64 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 U-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64   F64 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 U-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32   F64 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 U-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F32 V-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32   F64 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32   F64 V-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+patch [ V-F32 U-F32 V-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 U-F32 V-F32 V-F32 -- V-Vec4 ] { dip2:v-f32 vec4 } }
+
+patch [ V-F32 V-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F32   F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F32   F64 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F32 U-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F64   F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F64   F64 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F64 U-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 U-F32   F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 U-F32   F64 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 U-F32 U-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F32 V-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32   F64 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32   F64 V-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+patch [ V-F32 V-F32 U-F32 V-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 U-F32 V-F32 -- V-Vec4 ] { dip:v-f32 vec4 } }
+
+patch [ V-F32 V-F32 V-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 V-F32   F32 -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-F32 V-F32 V-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 V-F32   F64 -- V-Vec4 ] { v-f32 vec4 } }
+patch [ V-F32 V-F32 V-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- V-F32 V-F32 V-F32 U-F32 -- V-Vec4 ] { v-f32 vec4 } }
+
+
+patch P-Vec4 { inline def vec4 [ P-Vec4 -- P-Vec4 ] { } }
+patch [ P-Vec3 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec3 P-F32  -- P-Vec4 ] { P-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ P-Vec2 P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 P-Vec2 -- P-Vec4 ] { P-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ P-F32  P-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-Vec3 -- P-Vec4 ] { P-Vec4.Expr("vec4("; dip:name; ","; name; ")";) } }
+patch [ P-Vec2 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 P-F32 P-F32 -- P-Vec4 ] {
+    P-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ P-F32 P-Vec2 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-Vec2 P-F32 -- P-Vec4 ] {
+    P-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ P-F32 P-F32 P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 P-Vec2 -- P-Vec4 ] {
+    P-Vec4.Expr("vec4("; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+patch [ P-F32 P-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 P-F32 P-F32 -- P-Vec4 ] {
+    P-Vec4.Expr("vec4("; dip3:name; ","; dip2:name; ","; dip:name; ","; name; ")";)
+} }
+
+patch [   Vec3 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec3 P-F32  -- P-Vec4 ] { dip:/vec3  vec4 } }
+patch [ U-Vec3 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec3 P-F32  -- P-Vec4 ] { dip:p-vec3 vec4 } }
+patch [ P-F32    Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    Vec3 -- P-Vec4 ] {     /vec3  vec4 } }
+patch [ P-F32  U-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-Vec3 -- P-Vec4 ] {     p-vec3 vec4 } }
+patch [ P-Vec3   F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec3   F32  -- P-Vec4 ] {     p-f32  vec4 } }
+patch [ P-Vec3   F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec3   F64  -- P-Vec4 ] {     p-f32  vec4 } }
+patch [ P-Vec3 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec3 U-F32  -- P-Vec4 ] {     p-f32  vec4 } }
+patch [   F32  P-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-Vec3 -- P-Vec4 ] { dip:p-f32  vec4 } }
+patch [   F64  P-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-Vec3 -- P-Vec4 ] { dip:p-f32  vec4 } }
+patch [ U-F32  P-Vec3 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-Vec3 -- P-Vec4 ] { dip:p-f32  vec4 } }
+
+patch [   Vec2   F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F32  P-F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2   F64  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2   F64  P-F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 U-F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 U-F32  P-F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 P-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 P-F32    F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 P-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 P-F32    F64   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 P-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 P-F32  U-F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   Vec2 P-F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   Vec2 P-F32  P-F32   -- P-Vec4 ] { dip2:/vec2 vec4 } }
+patch [   F32    Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32    Vec2 P-F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [   F64    Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64    Vec2 P-F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ U-F32    Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32    Vec2 P-F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ P-F32    Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    Vec2   F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ P-F32    Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    Vec2   F64   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ P-F32    Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    Vec2 U-F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [ P-F32    Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    Vec2 P-F32   -- P-Vec4 ] {  dip:/vec2 vec4 } }
+patch [   F32  P-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [   F64  P-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [ U-F32  P-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [ P-F32    F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [ P-F32    F64    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    F64    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [ P-F32  U-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+patch [ P-F32  P-F32    Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-F32    Vec2  -- P-Vec4 ] {      /vec2 vec4 } }
+
+patch [ U-Vec2   F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F32  P-F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2   F64  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2   F64  P-F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2 U-F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 U-F32  P-F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2 P-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 P-F32    F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2 P-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 P-F32    F64   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2 P-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 P-F32  U-F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [ U-Vec2 P-F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-Vec2 P-F32  P-F32   -- P-Vec4 ] { dip2:p-vec2 vec4 } }
+patch [   F32  U-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  U-Vec2 P-F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [   F64  U-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  U-Vec2 P-F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [ U-F32  U-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  U-Vec2 P-F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [ P-F32  U-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-Vec2   F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [ P-F32  U-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-Vec2   F64   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [ P-F32  U-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-Vec2 U-F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [ P-F32  U-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-Vec2 P-F32   -- P-Vec4 ] {  dip:p-vec2 vec4 } }
+patch [   F32  P-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [   F64  P-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [ U-F32  P-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [ P-F32    F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [ P-F32    F64  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32    F64  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [ P-F32  U-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  U-F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+patch [ P-F32  P-F32  U-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-F32  U-Vec2  -- P-Vec4 ] {      p-vec2 vec4 } }
+
+patch [ P-Vec2   F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F32    F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F64    F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F64    F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2 U-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 U-F32    F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F32    F64   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F64    F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F64    F64   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2 U-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 U-F32    F64   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F32  U-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F64  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F64  U-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2 U-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 U-F32  U-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F32  P-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2   F64  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2   F64  P-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2 U-F32  P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 U-F32  P-F32   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-Vec2 P-F32    F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 P-F32    F32   -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-Vec2 P-F32    F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 P-F32    F64   -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-Vec2 P-F32  U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-Vec2 P-F32  U-F32   -- P-Vec4 ] { p-f32 vec4 } }
+
+patch [   F32  P-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-Vec2   F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  P-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-Vec2   F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  P-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-Vec2   F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32  P-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-Vec2   F64   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  P-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-Vec2   F64   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  P-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-Vec2   F64   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32  P-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-Vec2 U-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  P-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-Vec2 U-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  P-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-Vec2 U-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32  P-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F32  P-Vec2 P-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  P-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |-   F64  P-Vec2 P-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  P-Vec2 P-F32  ] { inline def vec4 [ +Shader(*v,*w) |- U-F32  P-Vec2 P-F32   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32  P-Vec2   F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-Vec2   F32   -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-F32  P-Vec2   F64  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-Vec2   F64   -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-F32  P-Vec2 U-F32  ] { inline def vec4 [ +Shader(*v,*w) |- P-F32  P-Vec2 U-F32   -- P-Vec4 ] { p-f32 vec4 } }
+
+patch [   F32    F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64    F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32    F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32    F64  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64    F64  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32    F64  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32  U-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  U-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  U-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F32  P-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [   F64  P-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ U-F32  P-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32  P-Vec2   -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32    F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32  P-Vec2   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32    F64  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64  P-Vec2   -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32  U-F32  P-Vec2 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32  P-Vec2   -- P-Vec4 ] { dip:p-f32 vec4 } }
+
+patch [   F32 P-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F64   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F64   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F64 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 U-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 U-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 U-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F64   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F64   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F64 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 U-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 U-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 U-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F64   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F64   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F64 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 U-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 U-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 U-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 P-F32   F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 P-F32   F64 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 P-F32 U-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32   F64 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 P-F32 U-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32   F64 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32   F64 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 U-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 U-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64   F64 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64   F64 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 U-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 U-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32   F64 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32   F64 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 U-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- U-F32 U-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F32 P-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [   F64 P-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F64 P-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+patch [ U-F32 P-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |-   F32 P-F32 P-F32 P-F32 -- P-Vec4 ] { dip3:p-f32 vec4 } }
+
+patch [ P-F32   F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F64   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F64   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F64 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 U-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 U-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 U-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F64   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F64   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F64 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 U-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 U-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 U-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F64   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F64   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F64 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 U-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 U-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 U-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 P-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 P-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 P-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 P-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 P-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 P-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 P-F32   F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 P-F32   F64 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 P-F32 U-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32   F64 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 U-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64   F64 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 U-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32   F64 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 U-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F32 P-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32   F64 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32   F64 P-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+patch [ P-F32 U-F32 P-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 U-F32 P-F32 P-F32 -- P-Vec4 ] { dip2:p-f32 vec4 } }
+
+patch [ P-F32 P-F32   F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F32   F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F32   F64 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F32 U-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F64   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F64   F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F64   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F64   F64 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F64 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F64 U-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32 U-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 U-F32   F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32 U-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 U-F32   F64 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32 U-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 U-F32 U-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F32 P-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32   F64 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32   F64 P-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+patch [ P-F32 P-F32 U-F32 P-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 U-F32 P-F32 -- P-Vec4 ] { dip:p-f32 vec4 } }
+
+patch [ P-F32 P-F32 P-F32   F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 P-F32   F32 -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-F32 P-F32 P-F32   F64 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 P-F32   F64 -- P-Vec4 ] { p-f32 vec4 } }
+patch [ P-F32 P-F32 P-F32 U-F32 ] { inline def vec4 [ +Shader(*v,*w) |- P-F32 P-F32 P-F32 U-F32 -- P-Vec4 ] { p-f32 vec4 } }
+
+
+
+
+||| Add vectors of the same size, or with a scalar used as a vector (same value in every dimension).
+patch [ Vec2 Vec2 ] { def + [ Vec2 Vec2 -- Vec2 ] { dip:/vec2 y:+ x:+ } }
+patch [ F32  Vec2 ] { def + [ F32  Vec2 -- Vec2 ] { dip:dup   y:+ x:+ } }
+patch [ F64  Vec2 ] { inline def + [ F64 Vec2 -- Vec2 ] { dip:f32 + } }
+patch [ Vec2 F32  ] { inline def + [ Vec2 F32 -- Vec2 ] { swap + } }
+patch [ Vec2 F64  ] { inline def + [ Vec2 F64 -- Vec2 ] { f32  + } }
+
+||| Subtract vectors of the same size, or with a scalar used as a vector.
+patch [ Vec2 Vec2 ] { def - [ Vec2 Vec2 -- Vec2 ] { dip:/vec2 y:- x:- } }
+patch [ F32  Vec2 ] { def - [ F32  Vec2 -- Vec2 ] { dip:dup   y:- x:- } }
+patch [ F64  Vec2 ] { def - [ F64  Vec2 -- Vec2 ] { dip:f32 - } }
+patch [ Vec2 F32  ] { def - [ Vec2 F32  -- Vec2 ] { \c y(@c -) x(@c -) } }
+patch [ Vec2 F64  ] { def - [ Vec2 F64  -- Vec2 ] { f32 - } }
+
+patch [ Vec2 Vec2 ] { def * [ Vec2 Vec2 -- Vec2 ] { dip:/vec2 y:* x:* } }
+patch [ F32  Vec2 ] { def * [ F32  Vec2 -- Vec2 ] { dip:dup   y:* x:* } }
+patch [ F64  Vec2 ] { inline def * [ F64 Vec2 -- Vec2 ] { dip:f32 * } }
+patch [ Vec2 F32  ] { inline def * [ Vec2 F32 -- Vec2 ] { swap * } }
+patch [ Vec2 F64  ] { inline def * [ Vec2 F64 -- Vec2 ] { f32  * } }
+
+patch [ Vec2 Vec2 ] { def / [ Vec2 Vec2 -- Vec2 ] { dip:/vec2 y:/ x:/ } }
+patch [ F32  Vec2 ] { def / [ F32  Vec2 -- Vec2 ] { dip:dup   y:/ x:/ } }
+patch [ F64  Vec2 ] { inline def / [ F64 Vec2 -- Vec2 ] { dip:f32 / } }
+patch [ Vec2 F32  ] { inline def / [ Vec2 F32 -- Vec2 ] { swap / } }
+patch [ Vec2 F64  ] { inline def / [ Vec2 F64 -- Vec2 ] { f32  / } }
+
 
 struct IVec2 { x:I32 y:I32 -- }
 struct IVec3 { x:I32 y:I32 z:I32 -- }
@@ -619,72 +2015,15 @@ struct U-F32 {
     def Expr(f) { ShaderType.F32 UniformValue.Expr(f) U-F32 }
     def name; { U-F32 -> name; }
 
-    ||| No-op, already V-F32.
+    ||| No-op, already U-F32.
     inline def u-f32 { }
     inline def f32 { }
 
-    ||| Convert F32 to V-F32.
+    ||| Convert F32 to U-F32.
     def F32.u-f32 [ F32 -- U-F32 ] { U-F32.Lit:float; }
 
-    ||| Convert F64 to V-F32.
+    ||| Convert F64 to U-F32.
     def F64.u-f32 [ F64 -- U-F32 ] { f32 u-f32 }
-
-    ||| Create a vec2 shader value by taking two components from the stack.
-    def vec2 (f{.u-vec2y}) [ ( *x y:U-F32 -- *g v ) *x U-F32 -- *g v ] { >y f }
-    def u-vec2 (f{.u-vec2y}) [ ( *x y:U-F32 -- *g U-Vec2 ) *x U-F32 -- *g U-Vec2 ] { >y f }
-    def vec2y [ +Shader(*v,*w) |- U-F32 y:F32 -- U-Vec2 ] { @y:u-f32 u-vec2y }
-    def u-vec2y [ +Shader(*v,*w) |- U-F32 y:U-F32 -- U-Vec2 ] { U-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
-    def F32.u-vec2 (f{.u-vec2y}) [ (*x y:U-F32 -- *g U-Vec2) *x F32 -- *g U-Vec2 ] { u-f32 >y f }
-    def F32.u-vec2y [ +Shader(*v,*w) |- F32 y:U-F32 -- U-Vec2 ] { u-f32 u-vec2y }
-    def F64.u-vec2 (f{.u-vec2y}) [ (*x y:U-F32 -- *g U-Vec2) *x F64 -- *g U-Vec2 ] { u-f32 >y f }
-    def F64.u-vec2y [ +Shader(*v,*w) |- F64 y:U-F32 -- U-Vec2 ] { u-f32 u-vec2y }
-
-    ||| Create a vec3 shader value by taking three components from the stack.
-    def vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g v ) *xy U-F32 -- *g v ] { >z f }
-    def u-vec3 (f{.u-vec3_z}) [ ( *xy z:U-F32 -- *g U-Vec3 ) *xy U-F32 -- *g U-Vec3 ] { >z f }
-    def vec3z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x U-F32 z:F32 -- *g v ] { >y @z:u-f32 f }
-    def u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x U-F32 z:U-F32 -- *g v ] { >y f }
-    def vec3yz [ +Shader(*v,*w) |- U-F32 y:F32 z:F32 -- U-Vec3 ] { @y:u-f32 @z:u-f32 u-vec3_y_z }
-    def u-vec3_y_z [ +Shader(*v,*w) |- U-F32 y:U-F32 z:U-F32 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
-    def u-vec3_yz  [ +Shader(*v,*w) |- U-F32 yz:U-Vec2 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
-    def F32.u-vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g U-Vec3) *xy F32 -- *g U-Vec3 ] { u-f32 >z f }
-    def F32.u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x F32 z:U-F32 -- *g v ] { u-f32 >y f }
-    def F32.u-vec3_y_z [ +Shader(*v,*w) |- F32 y:U-F32 z:U-F32 -- U-Vec3 ] { u-f32 u-vec3_y_z }
-    def F32.u-vec3_yz  [ +Shader(*v,*w) |- F32 yz:U-Vec2 -- U-Vec3 ] { u-f32 u-vec3_yz }
-    def F64.u-vec3 (f{.u-vec3_z}) [ (*xy z:U-F32 -- *g U-Vec3) *xy F64 -- *g U-Vec3 ] { u-f32 >z f }
-    def F64.u-vec3_z (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g v) *x F64 z:U-F32 -- *g v ] { u-f32 >y f }
-    def F64.u-vec3_y_z [ +Shader(*v,*w) |- F64 y:U-F32 z:U-F32 -- U-Vec3 ] { u-f32 u-vec3_y_z }
-    def F64.u-vec3_yz  [ +Shader(*v,*w) |- F64 yz:U-Vec2 -- U-Vec3 ] { u-f32 u-vec3_yz }
-
-    ||| Create a vec4 shader value by taking three components from the stack.
-    def vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g v) *xyz U-F32 -- *g v ] { >w f }
-    def u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz U-F32 -- *g U-Vec4 ] { >w f }
-    def vec4w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy U-F32 w:F32 -- *g v ] { >z @w:u-f32 f }
-    def u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy U-F32 w:U-F32 -- *g v ] { >z f }
-    def vec4zw (f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g v) *xy U-F32 z:F32 w:F32 -- *g v ] { >y @z:u-f32 @w:u-f32 f }
-    def u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g v) *xy U-F32 z:U-F32 w:U-F32 -- *g v ] { >y f }
-    def u-vec4_zw (f{.u-vec4_y_zw}) [ (*xy y:U-F32 zw:U-Vec2 -- *g v) *xy U-F32 zw:U-Vec2 -- *g v ] { >y f }
-    def vec4yzw [ +Shader(*v,*w) |- U-F32 y:F32 z:F32 w:F32 -- U-Vec4 ] { @y:u-f32 @z:u-f32 @w:u-f32 u-vec4_y_z_w }
-    def u-vec4_y_z_w [ +Shader(*v,*w) |- U-F32 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
-    def u-vec4_y_zw [ +Shader(*v,*w) |- U-F32 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
-    def u-vec4_yz_w [ +Shader(*v,*w) |- U-F32 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
-    def u-vec4_yzw [ +Shader(*v,*w) |- U-F32 yzw:U-Vec3 -- U-Vec4 ] { U-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
-    def F32.u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz F32 -- *g U-Vec4 ] { u-f32 >w f }
-    def F32.u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy F32 w:U-F32 -- *g v ] { u-f32 >z f }
-    def F32.u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g v) *x F32 z:U-F32 w:U-F32 -- *g v ] { u-f32 >y f }
-    def F32.u-vec4_zw (f{.u-vec4_y_zw}) [ (*x y:U-F32 zw:U-Vec2 -- *g v) *x F32 zw:U-Vec2 -- *g v ] { u-f32 >y f }
-    def F32.u-vec4_y_z_w [ +Shader(*v,*w) |- F32 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_y_z_w }
-    def F32.u-vec4_y_zw [ +Shader(*v,*w) |- F32 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { u-f32 u-vec4_y_zw }
-    def F32.u-vec4_yz_w [ +Shader(*v,*w) |- F32 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_yz_w }
-    def F32.u-vec4_yzw [ +Shader(*v,*w) |- F32 yzw:U-Vec3 -- U-Vec4 ] { u-f32 u-vec4_yzw }
-    def F64.u-vec4 (f{.u-vec4_w}) [ (*xyz w:U-F32 -- *g U-Vec4) *xyz F64 -- *g U-Vec4 ] { u-f32 >w f }
-    def F64.u-vec4_w (f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g v) *xy F64 w:U-F32 -- *g v ] { u-f32 >z f }
-    def F64.u-vec4_z_w (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g v) *x F64 z:U-F32 w:U-F32 -- *g v ] { u-f32 >y f }
-    def F64.u-vec4_zw (f{.u-vec4_y_zw}) [ (*x y:U-F32 zw:U-Vec2 -- *g v) *x F64 zw:U-Vec2 -- *g v ] { u-f32 >y f }
-    def F64.u-vec4_y_z_w [ +Shader(*v,*w) |- F64 y:U-F32 z:U-F32 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_y_z_w }
-    def F64.u-vec4_y_zw [ +Shader(*v,*w) |- F64 y:U-F32 zw:U-Vec2 -- U-Vec4 ] { u-f32 u-vec4_y_zw }
-    def F64.u-vec4_yz_w [ +Shader(*v,*w) |- F64 yz:U-Vec2 w:U-F32 -- U-Vec4 ] { u-f32 u-vec4_yz_w }
-    def F64.u-vec4_yzw [ +Shader(*v,*w) |- F64 yzw:U-Vec3 -- U-Vec4 ] { u-f32 u-vec4_yzw }
 }
 
 struct U-Vec2 {
@@ -695,32 +2034,10 @@ struct U-Vec2 {
     def name; { U-Vec2 -> name; }
 
     ||| Already a vec2 value.
-    inline def vec2 { }
     inline def u-vec2 { }
 
     ||| Convert a Vec2 into a U-Vec2.
     def Vec2.u-vec2 [ Vec2 -- U-Vec2 ] { /Vec2 U-Vec2.Lit("vec2(" ; x> float; ","; y> float; ")";) }
-
-    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
-    def vec3 (f{.u-vec3_yz}) [ (*x yz:U-Vec2 -- *g v) *x U-Vec2 -- *g v ] { >yz f }
-    def u-vec3 (f{.u-vec3_yz}) [ (*x yz:U-Vec2 -- *g U-Vec3) *x U-Vec2 -- *g U-Vec3 ] { >yz f }
-    def vec3z [ +Shader(*v,*w) |- U-Vec2 z:F32 -- U-Vec3 ] { @z:u-f32 u-vec3_z }
-    def u-vec3_z [ +Shader(*v,*w) |- U-Vec2 z:U-F32 -- U-Vec3 ] { U-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
-    def Vec2.u-vec3 (f{.u-vec3_y_z}) [ (*x y:U-F32 z:U-F32 -- *g U-Vec3) *x Vec2 -- *g U-Vec3 ] { /vec2 u-f32 >z u-f32 >y f }
-    def Vec2.u-vec3_z [ +Shader(*v,*w) |- Vec2 z:U-F32 -- U-Vec3 ] { /vec2 u-vec3_z }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.u-vec4_zw}) [ (*xy zw:U-Vec2 -- *g v) *xy U-Vec2 -- *g v ] { >zw f }
-    def u-vec4 (f{.u-vec4_zw}) [ (*xy zw:U-Vec2 -- *g U-Vec4) *xy U-Vec2 -- *g U-Vec4 ] { >zw f }
-    def vec4w (f{.u-vec4_yz_w}) [ (*x yz:U-Vec2 w:U-F32 -- *g v) *x U-Vec2 w:F32 -- *g v ] { >yz @w:u-f32 f }
-    def u-vec4_w (f{.u-vec4_yz_w}) [ (*x yz:U-Vec2 w:U-F32 -- *g v) *x U-Vec2 w:U-F32 -- *g v ] { >yz f }
-    def vec4zw [ +Shader(*v,*w) |- U-Vec2 z:F32 w:F32 -- U-Vec4 ] { @z:u-f32 @w:u-f32 u-vec4_z_w }
-    def u-vec4_z_w [ +Shader(*v,*w) |- U-Vec2 z:U-F32 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
-    def u-vec4_zw [ +Shader(*v,*w) |- U-Vec2 zw:U-Vec2 -- U-Vec4 ] { U-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
-    def Vec2.u-vec4(f{.u-vec4_z_w}) [ (*xy z:U-F32 w:U-F32 -- *g U-Vec4 ) *xy Vec2 -- *g U-Vec4 ] { /vec2 u-f32 >w u-f32 >z f }
-    def Vec2.u-vec4_w(f{.u-vec4_y_z_w}) [ (*xy y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4 ) *xy Vec2 w:U-F32 -- *g U-Vec4 ] { /vec2 u-f32 >z u-f32 >y f }
-    def Vec2.u-vec4_z_w [ +Shader(*v,*w) |- Vec2 z:U-F32 w:U-F32 -- U-Vec4 ] { /vec2 u-vec4_z_w }
-    def Vec2.u-vec4_zw [ +Shader(*v,*w) |- Vec2 zw:U-Vec2 -- U-Vec4 ] { /vec2 u-vec4_zw }
 
     ||| Projection / Swizzle
     def x  [ +Shader(*v,*w) |- U-Vec2 -- U-F32  ] { U-F32.Expr(name; ".x" ;) }
@@ -736,19 +2053,10 @@ struct U-Vec3 {
     def name; { U-Vec3 -> name; }
 
     ||| Already a vec3 value.
-    inline def vec3 { }
     inline def u-vec3 { }
 
     ||| Convert a Vec3 into a U-Vec3.
     def Vec3.u-vec3 [ Vec3 -- U-Vec3 ] { /Vec3 U-Vec3.Lit("vec3(" ; x> float; ","; y> float; ","; z> float; ")";) }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.u-vec4_yzw}) [ (*x yzw:U-Vec3 -- *g v) *x U-Vec3 -- *g v ] { >yzw f }
-    def u-vec4 (f{.u-vec4_yzw}) [ (*x yzw:U-Vec3 -- *g U-Vec4) *x U-Vec3 -- *g U-Vec4 ] { >yzw f }
-    def vec4w [ +Shader(*v,*w) |- U-Vec3 w:F32 -- U-Vec4 ] { @w:u-f32 u-vec4_w }
-    def u-vec4_w [ +Shader(*v,*w) |- U-Vec3 w:U-F32 -- U-Vec4 ] { U-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
-    def Vec3.u-vec4 (f{.u-vec4_y_z_w}) [ (*x y:U-F32 z:U-F32 w:U-F32 -- *g U-Vec4) *x Vec3 -- *g U-Vec4 ] { /vec3 u-f32 >w u-f32 >z u-f32 >y f }
-    def Vec3.u-vec4_w [ +Shader(*v,*w) |- Vec3 w:U-F32 -- U-Vec4 ] { /vec3 u-vec4_w }
 
     ||| Projection / Swizzle
     def x   [ +Shader(*v,*w) |- U-Vec3 -- U-F32  ] { U-F32.Expr(name; ".x";) }
@@ -775,7 +2083,6 @@ struct U-Vec4 {
     def name; { U-Vec4 -> name; }
 
     ||| Already a vec4 value.
-    inline def vec4 { }
     inline def u-vec4 { }
 
     ||| Convert a Vec4 into a U-Vec4.
@@ -861,88 +2168,6 @@ struct V-F32 {
 
     ||| Specialize U-F32 to V-F32.
     def U-F32.v-f32 [ U-F32 -- V-F32 ] { U-F32 -> >VertexValue V-F32 }
-
-    ||| Create a vec2 shader value by taking two components from the stack.
-    def vec2 (f{.v-vec2y}) [ ( *x y:V-F32 -- *g v ) *x V-F32 -- *g v ] { >y f }
-    def v-vec2 (f{.v-vec2y}) [ ( *x y:V-F32 -- *g V-Vec2 ) *x V-F32 -- *g V-Vec2 ] { >y f }
-    def vec2y [ +Shader(*v,*w) |- V-F32 y:F32 -- V-Vec2 ] { @y:v-f32 v-vec2y }
-    def u-vec2y [ +Shader(*v,*w) |- V-F32 y:U-F32 -- V-Vec2 ] { @y:v-f32 v-vec2y }
-    def v-vec2y [ +Shader(*v,*w) |- V-F32 y:V-F32 -- V-Vec2 ] { V-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
-    def F32.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x F32 -- *g V-Vec2 ] { v-f32 >y f }
-    def F32.v-vec2y [ +Shader(*v,*w) |- F32 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
-    def F64.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x F64 -- *g V-Vec2 ] { v-f32 >y f }
-    def F64.v-vec2y [ +Shader(*v,*w) |- F64 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
-    def U-F32.v-vec2 (f{.v-vec2y}) [ (*x y:V-F32 -- *g V-Vec2) *x U-F32 -- *g V-Vec2 ] { v-f32 >y f }
-    def U-F32.v-vec2y [ +Shader(*v,*w) |- U-F32 y:V-F32 -- V-Vec2 ] { v-f32 v-vec2y }
-
-    ||| Create a vec3 shader value by taking three components from the stack.
-    def vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g v ) *xy V-F32 -- *g v ] { >z f }
-    def v-vec3 (f{.v-vec3_z}) [ ( *xy z:V-F32 -- *g V-Vec3 ) *xy V-F32 -- *g V-Vec3 ] { >z f }
-    def vec3z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:F32 -- *g v ] { >y @z:v-f32 f }
-    def u-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:U-F32 -- *g v ] { >y @z:v-f32 f }
-    def v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x V-F32 z:V-F32 -- *g v ] { >y f }
-    def vec3yz [ +Shader(*v,*w) |- V-F32 y:F32 z:F32 -- V-Vec3 ] { @y:v-f32 @z:v-f32 v-vec3_y_z }
-    def u-vec3_y_z [ +Shader(*v,*w) |- V-F32 y:U-F32 z:U-F32 -- V-Vec3 ] { @y:v-f32 @z:v-f32 v-vec3_y_z }
-    def v-vec3_y_z [ +Shader(*v,*w) |- V-F32 y:V-F32 z:V-F32 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
-    def u-vec3_yz [ +Shader(*v,*w) |- V-F32 yz:U-Vec2 -- V-Vec3 ] { @yz:v-vec2 v-vec3_yz }
-    def v-vec3_yz  [ +Shader(*v,*w) |- V-F32 yz:V-Vec2 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
-    def F32.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy F32 -- *g V-Vec3 ] { v-f32 >z f }
-    def F32.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x F32 z:V-F32 -- *g v ] { v-f32 >y f }
-    def F32.v-vec3_y_z [ +Shader(*v,*w) |- F32 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
-    def F32.v-vec3_yz  [ +Shader(*v,*w) |- F32 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
-    def F64.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy F64 -- *g V-Vec3 ] { v-f32 >z f }
-    def F64.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x F64 z:V-F32 -- *g v ] { v-f32 >y f }
-    def F64.v-vec3_y_z [ +Shader(*v,*w) |- F64 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
-    def F64.v-vec3_yz  [ +Shader(*v,*w) |- F64 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
-    def U-F32.v-vec3 (f{.v-vec3_z}) [ (*xy z:V-F32 -- *g V-Vec3) *xy U-F32 -- *g V-Vec3 ] { v-f32 >z f }
-    def U-F32.v-vec3_z (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g v) *x U-F32 z:V-F32 -- *g v ] { v-f32 >y f }
-    def U-F32.v-vec3_y_z [ +Shader(*v,*w) |- U-F32 y:V-F32 z:V-F32 -- V-Vec3 ] { v-f32 v-vec3_y_z }
-    def U-F32.v-vec3_yz  [ +Shader(*v,*w) |- U-F32 yz:V-Vec2 -- V-Vec3 ] { v-f32 v-vec3_yz }
-
-    ||| Create a vec4 shader value by taking three components from the stack.
-    def vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g v) *xyz V-F32 -- *g v ] { >w f }
-    def v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz V-F32 -- *g V-Vec4 ] { >w f }
-    def vec4w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:F32 -- *g v ] { >z @w:v-f32 f }
-    def u-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:U-F32 -- *g v ] { >z @w:v-f32 f }
-    def v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy V-F32 w:V-F32 -- *g v ] { >z f }
-    def vec4zw (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:F32 w:F32 -- *g v ] { >y @z:v-f32 @w:v-f32 f }
-    def u-vec4_z_w (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:U-F32 w:U-F32 -- *g v ] { >y @z:v-f32 @w:v-f32 f }
-    def v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g v) *xy V-F32 z:V-F32 w:V-F32 -- *g v ] { >y f }
-    def u-vec4_zw (f{.v-vec4_y_zw}) [ (*xy y:V-F32 zw:V-Vec2 -- *g v) *xy V-F32 zw:U-Vec2 -- *g v ] { >y @zw:v-vec2 f }
-    def v-vec4_zw (f{.v-vec4_y_zw}) [ (*xy y:V-F32 zw:V-Vec2 -- *g v) *xy V-F32 zw:V-Vec2 -- *g v ] { >y f }
-    def vec4yzw [ +Shader(*v,*w) |- V-F32 y:F32 z:F32 w:F32 -- V-Vec4 ] { @y:v-f32 @z:v-f32 @w:v-f32 v-vec4_y_z_w }
-    def u-vec4_y_z_w [ +Shader(*v,*w) |- V-F32 y:U-F32 z:U-F32 w:U-F32 -- V-Vec4 ] { @y:v-f32 @z:v-f32 @w:v-f32 v-vec4_y_z_w }
-    def v-vec4_y_z_w [ +Shader(*v,*w) |- V-F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
-    def u-vec4_y_zw [ +Shader(*v,*w) |- V-F32 y:U-F32 zw:U-Vec2 -- V-Vec4 ] { @y:v-f32 @zw:v-vec2 v-vec4_y_zw }
-    def v-vec4_y_zw [ +Shader(*v,*w) |- V-F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
-    def u-vec4_yz_w [ +Shader(*v,*w) |- V-F32 yz:U-Vec2 w:U-F32 -- V-Vec4 ] { @yz:v-vec2 @w:v-f32 v-vec4_yz_w }
-    def v-vec4_yz_w [ +Shader(*v,*w) |- V-F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
-    def u-vec4_yzw [ +Shader(*v,*w) |- V-F32 yzw:U-Vec3 -- V-Vec4 ] { @yzw:v-vec3 v-vec4_yzw }
-    def v-vec4_yzw [ +Shader(*v,*w) |- V-F32 yzw:V-Vec3 -- V-Vec4 ] { V-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
-    def F32.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz F32 -- *g V-Vec4 ] { v-f32 >w f }
-    def F32.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy F32 w:V-F32 -- *g v ] { v-f32 >z f }
-    def F32.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x F32 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
-    def F32.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x F32 zw:V-Vec2 -- *g v ] { v-f32 >y f }
-    def F32.v-vec4_y_z_w [ +Shader(*v,*w) |- F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
-    def F32.v-vec4_y_zw [ +Shader(*v,*w) |- F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
-    def F32.v-vec4_yz_w [ +Shader(*v,*w) |- F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
-    def F32.v-vec4_yzw [ +Shader(*v,*w) |- F32 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
-    def F64.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz F64 -- *g V-Vec4 ] { v-f32 >w f }
-    def F64.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy F64 w:V-F32 -- *g v ] { v-f32 >z f }
-    def F64.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x F64 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
-    def F64.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x F64 zw:V-Vec2 -- *g v ] { v-f32 >y f }
-    def F64.v-vec4_y_z_w [ +Shader(*v,*w) |- F64 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
-    def F64.v-vec4_y_zw [ +Shader(*v,*w) |- F64 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
-    def F64.v-vec4_yz_w [ +Shader(*v,*w) |- F64 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
-    def F64.v-vec4_yzw [ +Shader(*v,*w) |- F64 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
-    def U-F32.v-vec4 (f{.v-vec4_w}) [ (*xyz w:V-F32 -- *g V-Vec4) *xyz U-F32 -- *g V-Vec4 ] { v-f32 >w f }
-    def U-F32.v-vec4_w (f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g v) *xy U-F32 w:V-F32 -- *g v ] { v-f32 >z f }
-    def U-F32.v-vec4_z_w (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g v) *x U-F32 z:V-F32 w:V-F32 -- *g v ] { v-f32 >y f }
-    def U-F32.v-vec4_zw (f{.v-vec4_y_zw}) [ (*x y:V-F32 zw:V-Vec2 -- *g v) *x U-F32 zw:V-Vec2 -- *g v ] { v-f32 >y f }
-    def U-F32.v-vec4_y_z_w [ +Shader(*v,*w) |- U-F32 y:V-F32 z:V-F32 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_y_z_w }
-    def U-F32.v-vec4_y_zw [ +Shader(*v,*w) |- U-F32 y:V-F32 zw:V-Vec2 -- V-Vec4 ] { v-f32 v-vec4_y_zw }
-    def U-F32.v-vec4_yz_w [ +Shader(*v,*w) |- U-F32 yz:V-Vec2 w:V-F32 -- V-Vec4 ] { v-f32 v-vec4_yz_w }
-    def U-F32.v-vec4_yzw [ +Shader(*v,*w) |- U-F32 yzw:V-Vec3 -- V-Vec4 ] { v-f32 v-vec4_yzw }
 }
 
 struct V-Vec2 {
@@ -960,7 +2185,6 @@ struct V-Vec2 {
     def no-perspective-centroid [ +Shader(*v,*w) |- V-Vec2 -- P-Vec2 ] { V-Vec2 -> no-perspective-centroid P-Vec2 }
 
     ||| Already a vec2 value.
-    inline def vec2 { }
     inline def v-vec2 { }
 
     ||| Convert a Vec2 into a V-Vec2.
@@ -968,37 +2192,6 @@ struct V-Vec2 {
 
     ||| Specialize U-Vec2 to V-Vec2.
     def U-Vec2.v-vec2 [ U-Vec2 -- V-Vec2 ] { U-Vec2 -> >VertexValue V-Vec2 }
-
-    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
-    def vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g v) *x V-Vec2 -- *g v ] { >yz f }
-    def v-vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g V-Vec3) *x V-Vec2 -- *g V-Vec3 ] { >yz f }
-    def vec3z [ +Shader(*v,*w) |- V-Vec2 z:F32 -- V-Vec3 ] { @z:v-f32 v-vec3_z }
-    def u-vec3_z [ +Shader(*v,*w) |- V-Vec2 z:U-F32 -- V-Vec3 ] { @z:v-f32 v-vec3_z }
-    def v-vec3_z [ +Shader(*v,*w) |- V-Vec2 z:V-F32 -- V-Vec3 ] { V-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
-    def Vec2.v-vec3 (f{.v-vec3_y_z}) [ (*x y:V-F32 z:V-F32 -- *g V-Vec3) *x Vec2 -- *g V-Vec3 ] { /vec2 v-f32 >z v-f32 >y f }
-    def Vec2.v-vec3_z [ +Shader(*v,*w) |- Vec2 z:V-F32 -- V-Vec3 ] { /vec2 v-vec3_z }
-    def U-Vec2.v-vec3 (f{.v-vec3_yz}) [ (*x yz:V-Vec2 -- *g V-Vec3) *x U-Vec2 -- *g V-Vec3 ] { v-vec2 >yz f }
-    def U-Vec2.v-vec3_z [ +Shader(*v,*w) |- U-Vec2 z:V-F32 -- V-Vec3 ] { v-vec2 v-vec3_z }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g v) *xy V-Vec2 -- *g v ] { >zw f }
-    def v-vec4 (f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g V-Vec4) *xy V-Vec2 -- *g V-Vec4 ] { >zw f }
-    def vec4w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:F32 -- *g v ] { >yz @w:v-f32 f }
-    def u-vec4_w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:U-F32 -- *g v ] { >yz @w:v-f32 f }
-    def v-vec4_w (f{.v-vec4_yz_w}) [ (*x yz:V-Vec2 w:V-F32 -- *g v) *x V-Vec2 w:V-F32 -- *g v ] { >yz f }
-    def vec4zw [ +Shader(*v,*w) |- V-Vec2 z:F32 w:F32 -- V-Vec4 ] { @z:v-f32 @w:v-f32 v-vec4_z_w }
-    def u-vec4_z_w [ +Shader(*v,*w) |- V-Vec2 z:U-F32 w:U-F32 -- V-Vec4 ] { @z:v-f32 @w:v-f32 v-vec4_z_w }
-    def v-vec4_z_w [ +Shader(*v,*w) |- V-Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
-    def u-vec4_zw [ +Shader(*v,*w) |- V-Vec2 zw:U-Vec2 -- V-Vec4 ] { @zw:v-vec2 v-vec4_zw }
-    def v-vec4_zw [ +Shader(*v,*w) |- V-Vec2 zw:V-Vec2 -- V-Vec4 ] { V-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
-    def Vec2.v-vec4(f{.v-vec4_z_w}) [ (*xy z:V-F32 w:V-F32 -- *g V-Vec4 ) *xy Vec2 -- *g V-Vec4 ] { /vec2 v-f32 >w v-f32 >z f }
-    def Vec2.v-vec4_w(f{.v-vec4_y_z_w}) [ (*xy y:V-F32 z:V-F32 w:V-F32 -- *g V-Vec4 ) *xy Vec2 w:V-F32 -- *g V-Vec4 ] { /vec2 v-f32 >z v-f32 >y f }
-    def Vec2.v-vec4_z_w [ +Shader(*v,*w) |- Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { /vec2 v-vec4_z_w }
-    def Vec2.v-vec4_zw [ +Shader(*v,*w) |- Vec2 zw:V-Vec2 -- V-Vec4 ] { /vec2 v-vec4_zw }
-    def U-Vec2.v-vec4(f{.v-vec4_zw}) [ (*xy zw:V-Vec2 -- *g V-Vec4) *xy U-Vec2 -- *g V-Vec4 ] { v-vec2 >zw f }
-    def U-Vec2.v-vec4_w(f{.v-vec4_yz_w}) [ (*xy yz:V-Vec2 w:V-F32 -- *g v) *xy U-Vec2 w:V-F32 -- *g v ] { v-vec2 >yz f }
-    def U-Vec2.v-vec4_z_w [ +Shader(*v,*w) |- U-Vec2 z:V-F32 w:V-F32 -- V-Vec4 ] { v-vec2 v-vec4_z_w }
-    def U-Vec2.v-vec4_zw [ +Shader(*v,*w) |- U-Vec2 zw:V-Vec2 -- V-Vec4 ] { v-vec2 v-vec4_zw }
 
     ||| Projection / Swizzle
     def x  [ +Shader(*v,*w) |- V-Vec2 -- V-F32  ] { V-F32.Expr(name; ".x" ;) }
@@ -1021,7 +2214,6 @@ struct V-Vec3 {
     def no-perspective-centroid [ +Shader(*v,*w) |- V-Vec3 -- P-Vec3 ] { V-Vec3 -> no-perspective-centroid P-Vec3 }
 
     ||| Already a vec3 value.
-    inline def vec3 { }
     inline def v-vec3 { }
 
     ||| Convert a Vec3 into a V-Vec3.
@@ -1029,17 +2221,6 @@ struct V-Vec3 {
 
     ||| Specialize U-Vec3 to V-Vec3.
     def U-Vec3.v-vec3 [ U-Vec3 -- V-Vec3 ] { U-Vec3 -> >VertexValue V-Vec3 }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g v) *x V-Vec3 -- *g v ] { >yzw f }
-    def v-vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g V-Vec4) *x V-Vec3 -- *g V-Vec4 ] { >yzw f }
-    def vec4w [ +Shader(*v,*w) |- V-Vec3 w:F32 -- V-Vec4 ] { @w:v-f32 v-vec4_w }
-    def u-vec4_w [ +Shader(*v,*w) |- V-Vec3 w:U-F32 -- V-Vec4 ] { @w:v-f32 v-vec4_w }
-    def v-vec4_w [ +Shader(*v,*w) |- V-Vec3 w:V-F32 -- V-Vec4 ] { V-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
-    def Vec3.v-vec4 (f{.v-vec4_y_z_w}) [ (*x y:V-F32 z:V-F32 w:V-F32 -- *g V-Vec4) *x Vec3 -- *g V-Vec4 ] { /vec3 v-f32 >w v-f32 >z v-f32 >y f }
-    def Vec3.v-vec4_w [ +Shader(*v,*w) |- Vec3 w:V-F32 -- V-Vec4 ] { /vec3 v-vec4_w }
-    def UVec3.v-vec4 (f{.v-vec4_yzw}) [ (*x yzw:V-Vec3 -- *g V-Vec4) *x U-Vec3 -- *g V-Vec4 ] { v-vec3 >yzw f }
-    def UVec3.v-vec4_w [ +Shader(*v,*w) |- U-Vec3 w:V-F32 -- V-Vec4 ] { v-vec3 v-vec4_w }
 
     ||| Projection / Swizzle
     def x   [ +Shader(*v,*w) |- V-Vec3 -- V-F32  ] { V-F32.Expr(name; ".x";) }
@@ -1073,7 +2254,6 @@ struct V-Vec4 {
     def no-perspective-centroid [ +Shader(*v,*w) |- V-Vec4 -- P-Vec4 ] { V-Vec4 -> no-perspective-centroid P-Vec4 }
 
     ||| Already a vec4 value.
-    inline def vec4 { }
     inline def v-vec4 { }
 
     ||| Convert a Vec4 intoa a V-Vec4.
@@ -1159,102 +2339,6 @@ struct P-F32 {
 
     ||| Specialize UI-F32 to P-F32
     def UI-F32.p-f32 [ +Shader(*v,*w) |- UI-F32 -- P-F32 ] { in p-f32 }
-
-    ||| Create a vec2 shader value by taking two components from the stack.
-    def vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- ( *x y:P-F32 -- *g v ) *x P-F32 -- *g v ] { >y f }
-    def p-vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- ( *x y:P-F32 -- *g P-Vec2 ) *x P-F32 -- *g P-Vec2 ] { >y f }
-    def vec2y [ +Shader(*v,*w) |- P-F32 y:F32 -- P-Vec2 ] { @y:p-f32 p-vec2y }
-    def u-vec2y [ +Shader(*v,*w) |- P-F32 y:U-F32 -- P-Vec2 ] { @y:p-f32 p-vec2y }
-    def p-vec2y [ +Shader(*v,*w) |- P-F32 y:P-F32 -- P-Vec2 ] { P-Vec2.Expr( "vec2("; name; ","; y> name; ")"; ) }
-    def F32.p-vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- (*x y:P-F32 -- *g P-Vec2) *x F32 -- *g P-Vec2 ] { p-f32 >y f }
-    def F32.p-vec2y [ +Shader(*v,*w) |- F32 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
-    def F64.p-vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- (*x y:P-F32 -- *g P-Vec2) *x F64 -- *g P-Vec2 ] { p-f32 >y f }
-    def F64.p-vec2y [ +Shader(*v,*w) |- F64 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
-    def U-F32.p-vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- (*x y:P-F32 -- *g P-Vec2) *x U-F32 -- *g P-Vec2 ] { p-f32 >y f }
-    def U-F32.p-vec2y [ +Shader(*v,*w) |-  U-F32 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
-    def UI-F32.p-vec2 (f{.p-vec2y}) [ +Shader(*v,*w) |- (*x y:P-F32 -- *g P-Vec2) *x UI-F32 -- *g P-Vec2 ] { p-f32 >y f }
-    def UI-F32.p-vec2y [ +Shader(*v,*w) |- UI-F32 y:P-F32 -- P-Vec2 ] { p-f32 p-vec2y }
-
-    ||| Create a vec3 shader value by taking three components from the stack.
-    def vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- (*xy z:P-F32 -- *g v ) *xy P-F32 -- *g v ] { >z f }
-    def p-vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- ( *xy z:P-F32 -- *g P-Vec3 ) *xy P-F32 -- *g P-Vec3 ] { >z f }
-    def vec3z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:F32 -- *g v ] { >y @z:p-f32 f }
-    def u-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:U-F32 -- *g v ] { >y @z:p-f32 f }
-    def p-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x P-F32 z:P-F32 -- *g v ] { >y f }
-    def vec3yz [ +Shader(*v,*w) |- P-F32 y:F32 z:F32 -- P-Vec3 ] { @y:p-f32 @z:p-f32 p-vec3_y_z }
-    def u-vec3_y_z [ +Shader(*v,*w) |- P-F32 y:U-F32 z:U-F32 -- P-Vec3 ] { @y:p-f32 @z:p-f32 p-vec3_y_z }
-    def p-vec3_y_z [ +Shader(*v,*w) |- P-F32 y:P-F32 z:P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; y> name; ","; z> name; ")";) }
-    def u-vec3_yz [ +Shader(*v,*w) |- P-F32 yz:U-Vec2 -- P-Vec3 ] { @yz:p-vec2 p-vec3_yz }
-    def p-vec3_yz  [ +Shader(*v,*w) |- P-F32 yz:P-Vec2 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; yz> name; ")";) }
-    def F32.p-vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- (*xy z:P-F32 -- *g P-Vec3) *xy F32 -- *g P-Vec3 ] { p-f32 >z f }
-    def F32.p-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x F32 z:P-F32 -- *g v ] { p-f32 >y f }
-    def F32.p-vec3_y_z [ +Shader(*v,*w) |- F32 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
-    def F32.p-vec3_yz  [ +Shader(*v,*w) |- F32 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
-    def F64.p-vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- (*xy z:P-F32 -- *g P-Vec3) *xy F64 -- *g P-Vec3 ] { p-f32 >z f }
-    def F64.p-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x F64 z:P-F32 -- *g v ] { p-f32 >y f }
-    def F64.p-vec3_y_z [ +Shader(*v,*w) |- F64 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
-    def F64.p-vec3_yz  [ +Shader(*v,*w) |- F64 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
-    def U-F32.p-vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- (*xy z:P-F32 -- *g P-Vec3) *xy U-F32 -- *g P-Vec3 ] { p-f32 >z f }
-    def U-F32.p-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x U-F32 z:P-F32 -- *g v ] { p-f32 >y f }
-    def U-F32.p-vec3_y_z [ +Shader(*v,*w) |- U-F32 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
-    def U-F32.p-vec3_yz  [ +Shader(*v,*w) |- U-F32 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
-    def UI-F32.p-vec3 (f{.p-vec3_z}) [ +Shader(*v,*w) |- (*xy z:P-F32 -- *g P-Vec3) *xy UI-F32 -- *g P-Vec3 ] { p-f32 >z f }
-    def UI-F32.p-vec3_z (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g v) *x UI-F32 z:P-F32 -- *g v ] { p-f32 >y f }
-    def UI-F32.p-vec3_y_z [ +Shader(*v,*w) |- UI-F32 y:P-F32 z:P-F32 -- P-Vec3 ] { p-f32 p-vec3_y_z }
-    def UI-F32.p-vec3_yz  [ +Shader(*v,*w) |- UI-F32 yz:P-Vec2 -- P-Vec3 ] { p-f32 p-vec3_yz }
-
-    ||| Create a vec4 shader value by taking three components from the stack.
-    def vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g v) *xyz P-F32 -- *g v ] { >w f }
-    def p-vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g P-Vec4) *xyz P-F32 -- *g P-Vec4 ] { >w f }
-    def vec4w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:F32 -- *g v ] { >z @w:p-f32 f }
-    def u-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:U-F32 -- *g v ] { >z @w:p-f32 f }
-    def p-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy P-F32 w:P-F32 -- *g v ] { >z f }
-    def vec4zw (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:F32 w:F32 -- *g v ] { >y @z:p-f32 @w:p-f32 f }
-    def u-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:U-F32 w:U-F32 -- *g v ] { >y @z:p-f32 @w:p-f32 f }
-    def p-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*xy y:P-F32 z:P-F32 w:P-F32 -- *g v) *xy P-F32 z:P-F32 w:P-F32 -- *g v ] { >y f }
-    def u-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*xy y:P-F32 zw:P-Vec2 -- *g v) *xy P-F32 zw:U-Vec2 -- *g v ] { >y @zw:p-vec2 f }
-    def p-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*xy y:P-F32 zw:P-Vec2 -- *g v) *xy P-F32 zw:P-Vec2 -- *g v ] { >y f }
-    def vec4yzw [ +Shader(*v,*w) |- P-F32 y:F32 z:F32 w:F32 -- P-Vec4 ] { @y:p-f32 @z:p-f32 @w:p-f32 p-vec4_y_z_w }
-    def u-vec4_y_z_w [ +Shader(*v,*w) |- P-F32 y:U-F32 z:U-F32 w:U-F32 -- P-Vec4 ] { @y:p-f32 @z:p-f32 @w:p-f32 p-vec4_y_z_w }
-    def p-vec4_y_z_w [ +Shader(*v,*w) |- P-F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; y> name; ","; z> name; ","; w> name; ")"; ) }
-    def u-vec4_y_zw [ +Shader(*v,*w) |- P-F32 y:U-F32 zw:U-Vec2 -- P-Vec4 ] { @y:p-f32 @zw:p-vec2 p-vec4_y_zw }
-    def p-vec4_y_zw [ +Shader(*v,*w) |- P-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; y> name; ","; zw> name; ")"; ) }
-    def u-vec4_yz_w [ +Shader(*v,*w) |- P-F32 yz:U-Vec2 w:U-F32 -- P-Vec4 ] { @yz:p-vec2 @w:p-f32 p-vec4_yz_w }
-    def p-vec4_yz_w [ +Shader(*v,*w) |- P-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; yz> name; ","; w> name; ")"; ) }
-    def u-vec4_yzw [ +Shader(*v,*w) |- P-F32 yzw:U-Vec3 -- P-Vec4 ] { @yzw:p-vec3 p-vec4_yzw }
-    def p-vec4_yzw [ +Shader(*v,*w) |- P-F32 yzw:P-Vec3 -- P-Vec4 ] { P-Vec4.Expr( "vec4("; name; ","; yzw> name; ")";) }
-    def F32.p-vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g P-Vec4) *xyz F32 -- *g P-Vec4 ] { p-f32 >w f }
-    def F32.p-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy F32 w:P-F32 -- *g v ] { p-f32 >z f }
-    def F32.p-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x F32 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
-    def F32.p-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*x y:P-F32 zw:P-Vec2 -- *g v) *x F32 zw:P-Vec2 -- *g v ] { p-f32 >y f }
-    def F32.p-vec4_y_z_w [ +Shader(*v,*w) |- F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
-    def F32.p-vec4_y_zw [ +Shader(*v,*w) |- F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
-    def F32.p-vec4_yz_w [ +Shader(*v,*w) |- F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
-    def F32.p-vec4_yzw [ +Shader(*v,*w) |- F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
-    def F64.p-vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g P-Vec4) *xyz F64 -- *g P-Vec4 ] { p-f32 >w f }
-    def F64.p-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy F64 w:P-F32 -- *g v ] { p-f32 >z f }
-    def F64.p-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x F64 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
-    def F64.p-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*x y:P-F32 zw:P-Vec2 -- *g v) *x F64 zw:P-Vec2 -- *g v ] { p-f32 >y f }
-    def F64.p-vec4_y_z_w [ +Shader(*v,*w) |- F64 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
-    def F64.p-vec4_y_zw [ +Shader(*v,*w) |- F64 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
-    def F64.p-vec4_yz_w [ +Shader(*v,*w) |- F64 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
-    def F64.p-vec4_yzw [ +Shader(*v,*w) |- F64 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
-    def  U-F32.p-vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g P-Vec4) *xyz U-F32 -- *g P-Vec4 ] { p-f32 >w f }
-    def  U-F32.p-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy U-F32 w:P-F32 -- *g v ] { p-f32 >z f }
-    def  U-F32.p-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x U-F32 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
-    def  U-F32.p-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*x y:P-F32 zw:P-Vec2 -- *g v) *x U-F32 zw:P-Vec2 -- *g v ] { p-f32 >y f }
-    def  U-F32.p-vec4_y_z_w [ +Shader(*v,*w) |- U-F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
-    def  U-F32.p-vec4_y_zw [ +Shader(*v,*w) |- U-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
-    def  U-F32.p-vec4_yz_w [ +Shader(*v,*w) |- U-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
-    def  U-F32.p-vec4_yzw [ +Shader(*v,*w) |- U-F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
-    def UI-F32.p-vec4 (f{.p-vec4_w}) [ +Shader(*v,*w) |- (*xyz w:P-F32 -- *g P-Vec4) *xyz UI-F32 -- *g P-Vec4 ] { p-f32 >w f }
-    def UI-F32.p-vec4_w (f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g v) *xy UI-F32 w:P-F32 -- *g v ] { p-f32 >z f }
-    def UI-F32.p-vec4_z_w (f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 w:P-F32 -- *g v) *x UI-F32 z:P-F32 w:P-F32 -- *g v ] { p-f32 >y f }
-    def UI-F32.p-vec4_zw (f{.p-vec4_y_zw}) [ +Shader(*v,*w) |- (*x y:P-F32 zw:P-Vec2 -- *g v) *x UI-F32 zw:P-Vec2 -- *g v ] { p-f32 >y f }
-    def UI-F32.p-vec4_y_z_w [ +Shader(*v,*w) |- UI-F32 y:P-F32 z:P-F32 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_y_z_w }
-    def UI-F32.p-vec4_y_zw [ +Shader(*v,*w) |- UI-F32 y:P-F32 zw:P-Vec2 -- P-Vec4 ] { p-f32 p-vec4_y_zw }
-    def UI-F32.p-vec4_yz_w [ +Shader(*v,*w) |- UI-F32 yz:P-Vec2 w:P-F32 -- P-Vec4 ] { p-f32 p-vec4_yz_w }
-    def UI-F32.p-vec4_yzw [ +Shader(*v,*w) |- UI-F32 yzw:P-Vec3 -- P-Vec4 ] { p-f32 p-vec4_yzw }
 
     ||| Create vectors with this value repeated. These are modeled after the swizzle operators.
     def xx   [ +Shader(*v,*w) |- P-F32 -- P-Vec2 ] { P-Vec2.Expr("vec2("; name; ")";) }
@@ -1593,7 +2677,6 @@ struct P-Vec2 {
     def name; { P-Vec2 -> name; }
 
     ||| Already a vec2 value.
-    inline def vec2 { }
     inline def p-vec2 { }
 
     ||| Convert a Vec2 into a P-Vec2.
@@ -1604,43 +2687,6 @@ struct P-Vec2 {
 
     ||| Specialize UI-Vec2 to P-Vec2.
     def UI-Vec2.p-vec2 [ +Shader(*v,*w) |- UI-Vec2 -- P-Vec2 ] { in p-vec2 }
-
-    ||| Create a vec3 shader value from the top three stack components. This vector provides two components.
-    def vec3 (f{.p-vec3_yz}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 -- *g v) *x P-Vec2 -- *g v ] { >yz f }
-    def p-vec3 (f{.p-vec3_yz}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 -- *g P-Vec3) *x P-Vec2 -- *g P-Vec3 ] { >yz f }
-    def vec3z [ +Shader(*v,*w) |- P-Vec2 z:F32 -- P-Vec3 ] { @z:p-f32 p-vec3_z }
-    def u-vec3_z [ +Shader(*v,*w) |- P-Vec2 z:U-F32 -- P-Vec3 ] { @z:p-f32 p-vec3_z }
-    def p-vec3_z [ +Shader(*v,*w) |- P-Vec2 z:P-F32 -- P-Vec3 ] { P-Vec3.Expr("vec3("; name; ","; z> name; ")";) }
-    def Vec2.p-vec3 (f{.p-vec3_y_z}) [ +Shader(*v,*w) |- (*x y:P-F32 z:P-F32 -- *g P-Vec3) *x Vec2 -- *g P-Vec3 ] { /vec2 p-f32 >z p-f32 >y f }
-    def Vec2.p-vec3_z [ +Shader(*v,*w) |- Vec2 z:P-F32 -- P-Vec3 ] { /vec2 p-vec3_z }
-    def U-Vec2.p-vec3 (f{.p-vec3_yz}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 -- *g P-Vec3) *x U-Vec2 -- *g P-Vec3 ] { p-vec2 >yz f }
-    def U-Vec2.p-vec3_z [ +Shader(*v,*w) |- U-Vec2 z:P-F32 -- P-Vec3 ] { p-vec2 p-vec3_z }
-    def UI-Vec2.p-vec3 (f{.p-vec3_yz}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 -- *g P-Vec3) *x UI-Vec2 -- *g P-Vec3 ] { p-vec2 >yz f }
-    def UI-Vec2.p-vec3_z [ +Shader(*v,*w) |- UI-Vec2 z:P-F32 -- P-Vec3 ] { p-vec2 p-vec3_z }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.p-vec4_zw}) [ +Shader(*v,*w) |- (*xy zw:P-Vec2 -- *g v) *xy P-Vec2 -- *g v ] { >zw f }
-    def p-vec4 (f{.p-vec4_zw}) [ +Shader(*v,*w) |- (*xy zw:P-Vec2 -- *g P-Vec4) *xy P-Vec2 -- *g P-Vec4 ] { >zw f }
-    def vec4w (f{.p-vec4_yz_w}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:F32 -- *g v ] { >yz @w:p-f32 f }
-    def u-vec4_w (f{.p-vec4_yz_w}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:U-F32 -- *g v ] { >yz @w:p-f32 f }
-    def p-vec4_w (f{.p-vec4_yz_w}) [ +Shader(*v,*w) |- (*x yz:P-Vec2 w:P-F32 -- *g v) *x P-Vec2 w:P-F32 -- *g v ] { >yz f }
-    def vec4zw [ +Shader(*v,*w) |- P-Vec2 z:F32 w:F32 -- P-Vec4 ] { @z:p-f32 @w:p-f32 p-vec4_z_w }
-    def u-vec4_z_w [ +Shader(*v,*w) |- P-Vec2 z:U-F32 w:U-F32 -- P-Vec4 ] { @z:p-f32 @w:p-f32 p-vec4_z_w }
-    def p-vec4_z_w [ +Shader(*v,*w) |- P-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr("vec4("; name; ","; z> name; ","; w> name; ")";) }
-    def u-vec4_zw [ +Shader(*v,*w) |- P-Vec2 zw:U-Vec2 -- P-Vec4 ] { @zw:p-vec2 p-vec4_zw }
-    def p-vec4_zw [ +Shader(*v,*w) |- P-Vec2 zw:P-Vec2 -- P-Vec4 ] { P-Vec4.Expr("vec4("; name; ","; zw> name; ")";) }
-    def Vec2.p-vec4(f{.p-vec4_z_w}) [ +Shader(*v,*w) |- (*xy z:P-F32 w:P-F32 -- *g P-Vec4 ) *xy Vec2 -- *g P-Vec4 ] { /vec2 p-f32 >w p-f32 >z f }
-    def Vec2.p-vec4_w(f{.p-vec4_y_z_w}) [ +Shader(*v,*w) |- (*xy y:P-F32 z:P-F32 w:P-F32 -- *g P-Vec4 ) *xy Vec2 w:P-F32 -- *g P-Vec4 ] { /vec2 p-f32 >z p-f32 >y f }
-    def Vec2.p-vec4_z_w [ +Shader(*v,*w) |- Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { /vec2 p-vec4_z_w }
-    def Vec2.p-vec4_zw [ +Shader(*v,*w) |- Vec2 zw:P-Vec2 -- P-Vec4 ] { /vec2 p-vec4_zw }
-    def U-Vec2.p-vec4(f{.p-vec4_zw}) [ +Shader(*v,*w) |- (*xy zw:P-Vec2 -- *g P-Vec4) *xy U-Vec2 -- *g P-Vec4 ] { p-vec2 >zw f }
-    def U-Vec2.p-vec4_w(f{.p-vec4_yz_w}) [ +Shader(*v,*w) |- (*xy yz:P-Vec2 w:P-F32 -- *g v) *xy U-Vec2 w:P-F32 -- *g v ] { p-vec2 >yz f }
-    def U-Vec2.p-vec4_z_w [ +Shader(*v,*w) |- U-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { p-vec2 p-vec4_z_w }
-    def U-Vec2.p-vec4_zw [ +Shader(*v,*w) |- U-Vec2 zw:P-Vec2 -- P-Vec4 ] { p-vec2 p-vec4_zw }
-    def UI-Vec2.p-vec4(f{.p-vec4_zw}) [ +Shader(*v,*w) |- (*xy zw:P-Vec2 -- *g P-Vec4) *xy UI-Vec2 -- *g P-Vec4 ] { p-vec2 >zw f }
-    def UI-Vec2.p-vec4_w(f{.p-vec4_yz_w}) [ +Shader(*v,*w) |- (*xy yz:P-Vec2 w:P-F32 -- *g v) *xy UI-Vec2 w:P-F32 -- *g v ] { p-vec2 >yz f }
-    def UI-Vec2.p-vec4_z_w [ +Shader(*v,*w) |- UI-Vec2 z:P-F32 w:P-F32 -- P-Vec4 ] { p-vec2 p-vec4_z_w }
-    def UI-Vec2.p-vec4_zw [ +Shader(*v,*w) |- UI-Vec2 zw:P-Vec2 -- P-Vec4 ] { p-vec2 p-vec4_zw }
 
     ||| Projection / Swizzle
     def x [ +Shader(*v,*w) |- P-Vec2 -- P-F32 ] { P-F32.Expr(name; ".x";) }
@@ -2136,7 +3182,6 @@ struct P-Vec3 {
     def name; { P-Vec3 -> name; }
 
     ||| Already a vec3 value.
-    inline def vec3 { }
     inline def p-vec3 { }
 
     ||| Convert a Vec3 into a P-Vec3.
@@ -2147,17 +3192,6 @@ struct P-Vec3 {
 
     ||| Specialize UI-Vec3 to P-Vec3.
     def UI-Vec3.p-vec3 [ +Shader(*v,*w) |- UI-Vec3 -- P-Vec3 ] { in p-vec3 }
-
-    ||| Create a vec4 shader value from the top four stack components. This vector provides two components.
-    def vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g v) *x P-Vec3 -- *g v ] { >yzw f }
-    def p-vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g P-Vec4) *x P-Vec3 -- *g P-Vec4 ] { >yzw f }
-    def vec4w [ +Shader(*v,*w) |- P-Vec3 w:F32 -- P-Vec4 ] { @w:p-f32 p-vec4_w }
-    def u-vec4_w [ +Shader(*v,*w) |- P-Vec3 w:U-F32 -- P-Vec4 ] { @w:p-f32 p-vec4_w }
-    def p-vec4_w [ +Shader(*v,*w) |- P-Vec3 w:P-F32 -- P-Vec4 ] { P-Vec4.Expr("vec4(" ; name; ","; w> name; ")";) }
-    def Vec3.p-vec4 (f{.p-vec4_y_z_w}) [ (*x y:P-F32 z:P-F32 w:P-F32 -- *g P-Vec4) *x Vec3 -- *g P-Vec4 ] { /vec3 p-f32 >w p-f32 >z p-f32 >y f }
-    def Vec3.p-vec4_w [ +Shader(*v,*w) |- Vec3 w:P-F32 -- P-Vec4 ] { /vec3 p-vec4_w }
-    def UVec3.p-vec4 (f{.p-vec4_yzw}) [ (*x yzw:P-Vec3 -- *g P-Vec4) *x U-Vec3 -- *g P-Vec4 ] { p-vec3 >yzw f }
-    def UVec3.p-vec4_w [ +Shader(*v,*w) |- U-Vec3 w:P-F32 -- P-Vec4 ] { p-vec3 p-vec4_w }
 
     ||| Projection / Swizzle
     def x   [ +Shader(*v,*w) |- P-Vec3 -- P-F32  ] { P-F32.Expr(name; ".x";) }
@@ -2754,7 +3788,6 @@ struct P-Vec4 {
     def name; { P-Vec4 -> name; }
 
     ||| Already a vec4 value.
-    inline def vec4 { }
     inline def p-vec4 { }
 
     ||| Convert a Vec4 intoa a P-Vec4.

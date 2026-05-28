@@ -26,11 +26,11 @@ def main {
 	@vsig shader (
 		@vposition in dup
 		1.0 1.0 vec4 position;
-		smooth 1.5 * -0.66 0.0 vec2 + \c
+		smooth 1.5 p-f32 * -0.66 0.0 vec2 p-vec2 + \c
 		@c 23u repeat(
 			\v
 			@v @v x *
-			@v yx -1.0 1.0 vec2 * @v y * +
+			@v yx -1.0 1.0 vec2 p-vec2 * @v y * +
 			@c +
 		)
 	 	dup length 1.0 vec4 color;

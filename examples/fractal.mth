@@ -1,3 +1,7 @@
+########################
+### CURRENTLY BROKEN ###
+########################
+
 module examples.fractal
 
 import std.prelude
@@ -109,7 +113,7 @@ def set_pixel [ +surface:+SDL_Surface Int Int Int -- +surface:+SDL_Surface ] {
 }
 
 def +Mandelbrot.plot! [ +Mandelbrot x:Int y:Int Int -- +Mandelbrot ] {
-    >iterations x> y> iterations> +platform:sdl:set_pixel
+    dip(x> y>) +platform:sdl:set_pixel
 }
 
 def scale_x [ Int -- F64 ] {

@@ -211,7 +211,7 @@ struct +SnakeLogic {
     def alive? [ +SnakeLogic |- Bool ] { dead not }
 
     ||| How many frames between game ticks.
-    def tick-frames { 40u points 5u + div 5u + }
+    def tick-frames { 20u points 5u + div 5u + }
 
     ||| Increase frame counter. If enough frames have passed to warrant a game tick,
     ||| reset frame counter and returns true. Otherwise, return false.

@@ -27,17 +27,17 @@ def main {
 	)
 
 	@vsig shader (
-		@vposition in dup 1 1 vec4 position;
-		smooth 1.5 * -0.66 0.0 vec2 + \c
-		@utime 0.2 p-f32 * cos negate 1.0 + 10.0 * \t
+		@vposition in dup 1.0 1.0 vec4 position;
+		smooth 1.5 p-f32 * -0.66 0.0 vec2 p-vec2 + \c
+		@utime 0.2 p-f32 * cos negate 1.0 p-f32 + 10.0 p-f32 * \t
 		@c 23u repeat(
 			\v
 			@v @v x *
-			@v yx -1 1 vec2 * @v y * +
-			@c +
+			@v yx -1 1 vec2 p-vec2 * @v y * +
+			@c p-vec2 +
 
-			@v swap @t 0.0 1.0 clamp mix
-			@t 1.0 - !t
+			@v swap @t 0.0 p-f32 1.0 p-f32 clamp mix
+			@t 1.0 p-f32 - !t
 		) \v
 		@v @v length 1.0 vec4 color;
 	)
