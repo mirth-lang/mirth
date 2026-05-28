@@ -1418,10 +1418,14 @@ def guess-initial-ctx-type [ +Mirth word:Word |- Ctx ArrowType ] {
     StackType.Fresh! >cod
     @word namespace-hard match(
         Tycon ->
-            full-type-fresh
             @word name can-be-relative? if(
-                @dom(swap T*+),
-                @cod(swap T*+)
+                @dom(swap full-type-fresh T*+),
+                @cod(swap full-type-fresh T*+)
+            ),
+        Stack ->
+            @word name can-be-relative? if(
+                @dom(swap for(full-type-fresh T*+)),
+                @cod(swap for(full-type-fresh T*+))
             ),
         Module ->
             drop

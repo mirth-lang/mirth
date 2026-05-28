@@ -28,19 +28,24 @@ def fact* [ Int Int -- Int ] {
     )
 }
 
+patch [Int Int] {
+    def my-add { + }
+}
+
 def Int.fib {
-    dup 2 < if(
-        id,
+    dup 2 >= then(
         dup dip(1- fib) dip_(2 - fib) prim-int-add # TODO stack namespace
     )
 }
 
 def main {
     "Hello world!" print
+    10 20 my-add str print
     print("[ "; 1 to: 10 for(fact repr; " ";) "]";)
     print("[ "; 1 to: 15 for(fib  repr; " ";) "]";)
 }
 
 # mirth-test # pout # Hello world!
+# mirth-test # pout # 30
 # mirth-test # pout # [ 1 2 6 24 120 720 5040 40320 362880 3628800 ]
 # mirth-test # pout # [ 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 ]
