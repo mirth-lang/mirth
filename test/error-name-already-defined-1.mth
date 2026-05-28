@@ -3,5 +3,6 @@ import(std.prelude)
 def(foo, Int, 0)
 def(foo, Int, 2)
 def(main, +World -- +World, foo drop)
-# mirth-test # merr # 3:5: error: name already defined
+# mirth-test # merr # 4:5: error: mirth-tests.error-name-already-defined-1.foo defined twice (1)
+# mirth-test # merr # 3:5: error: mirth-tests.error-name-already-defined-1.foo defined twice (2)
 # mirth-test # mret # 1
