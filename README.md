@@ -6,11 +6,13 @@ Mirth is inspired by **Forth**, **Joy**, **Haskell**, **Lisp**, and monoidal cat
 
 Useful Links:
 
-- Main repository: [git.sr.ht/~typeswitch/mirth](https://git.sr.ht/~typeswitch/mirth)
-- GitHub mirror: [github.com/mirth-lang/mirth](https://github.com/mirth-lang/mirth)
-- Issue tracker: [todo.sr.ht/~typeswitch/mirth](https://todo.sr.ht/~typeswitch/mirth)
+- Main repository: [codeberg.org/typeswitch/mirth](https://codeberg.org/typeswitch/mirth)
+- Issue tracker: [codeberg.org/typeswitch/mirth/issues](https://codeberg.org/typeswitch/mirth/issues)
+- Mirrors (may not be up-to-date):
+    - Github: [github.com/mirth-lang/mirth](https://github.com/mirth-lang/mirth)
+    - sourcehut: [git.sr.ht/~typeswitch/mirth](https://git.sr.ht/~typeswitch/mirth)
 
-If you are interested in Mirth, please support the development of Mirth on [Patreon](https://patreon.com/typeswitch). Thank you for your time and generosity.
+If you are interested in Mirth, please support its development [Patreon](https://patreon.com/typeswitch). Thank you for your time and generosity.
 
 ### Hello, world!
 
@@ -28,10 +30,10 @@ def main {
 
 | Editor       | Source  | Install                                                                                                                    | Syntax Highlighting | Definition Tracking |
 | ------------ | ------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------- |
-| Vim          | `tools/mirth-vim` | To install as a vim package,  </br> run `make install-vim`.                                                           | ✔️  |  |
-| Sublime Text | `tools/mirth-sublime` | To install sublime package, </br> run `make install-sublime`.</br> Not yet available through Package Control. | ✔️ | ✔️ |
-| VS Code      | `tools/mirth-code` | Ensuring `code` is in your `PATH`, </br> run `make install-code`. </br> Not yet published in the Marketplace.              | ✔️ | |
-| Atom         | `tools/mirth-atom` | Ensuring `apm` is in your `PATH`,  </br> run `make install-atom`. </br> Not yet published in the atom.io package registry. | ✔️ | |
+| Vim          | `tools/mirth-vim` | To install as a vim package,  </br> run `make install-vim`.  | ✔️  |  |
+| Sublime Text | `tools/mirth-sublime` | To install sublime package, </br> run `make install-sublime`.</br> | ✔️ | ✔️ |
+| VS Code      | `tools/mirth-code` | Ensuring `code` is in your `PATH`, </br> run `make install-code`. </br> | ✔️ | |
+| Atom         | `tools/mirth-atom` | Ensuring `apm` is in your `PATH`,  </br> run `make install-atom`. </br> | ✔️ | |
 
 ## License
 
