@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.array</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<b>std.array</b>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_array" href="#std_array" class="module">std.array</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_either.html">std.either</a>
+
+<blockquote id="std_prim_Array_1"> An array of values, tightly packed in linear memory.
+</blockquote>
+<span class="decl macro">patch</span> <a href="#std_prim_Array_1" class="type">Array</a> <span class="syntax">{</span>
+
+    <blockquote id="std_prim_Array_1_Nil"> Empty array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_Nil" class="noun">Nil</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-array-nil</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_New"> Create an array with n copies of the given value.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_New" class="noun">New</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_number.html#std_prim_Nat_u64zeclamp">u64-clamp</a> <span class="verb">prim-array-new</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_Array_1"> Build an array, piece by piece via `+ArrayBuilder`, and give
+ a fill value. For example, `Array(10 ; 20 ; 30 ; 0)`
+ creates an array with three `Int` elements `10`, `20`, `30`,
+ and a fill value of `0`.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_Array_1" class="noun">Array</a>(f) <span class="syntax">[</span> (<a class="type" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a>(a) |- *x -- *y) *x -- *y <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_array_zaArray_1_zaArray_1">+Array</a>(f) <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_thaw"> Prepare array for mutation, turning it into a linear resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_thaw" class="verb">thaw</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="verb">prim-array-thaw</span> <a class="noun" href="std_array.html#std_array_zaArray_1_Unsafe">+Array.Unsafe</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_len"> Get the number of elements in this array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_len" class="verb">len</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-array-len</span> <a class="verb" href="std_number.html#std_prim_U64_nat">nat</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_cat"> Concatenate two arrays. If the first array is unique and has enough
+ space to absorb the second array's elements, this is done in-place
+ in the first array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_cat" class="verb">cat</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-array-cat</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_emptyzy"> Is this array empty?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_emptyzy" class="verb">empty?</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_singlezy"> Does this array contain a single element?
+ If so, return that element.
+ Else return None.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_singlezy" class="verb">single?</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_cond1_3">cond1</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="literal">1u</span> <a class="verb" href="std_prelude.html#std_prelude_zlzg"><></a>, <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <span class="literal">0u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pairzy"> Does this array contain exactly two elements?
+ If so, return those two elements as a pair.
+ Else return None.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pairzy" class="verb">pair?</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<span class="syntax">[</span> a a <span class="syntax">]</span>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_cond1_3">cond1</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="literal">2u</span> <a class="verb" href="std_prelude.html#std_prelude_zlzg"><></a>, <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<span class="literal">0u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a>) <span class="literal">1u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <a class="verb" href="std_prelude.html#std_prelude_pack2">pack2</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_getzy"> Get a value from an array at the given index.
+ If the index is out of bounds, return None.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_getzy" class="verb">get?</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+            <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_get"> Get a value from an array at the given index.
+ If the index is out of bounds, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_get" class="verb">get</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#std_prim_Nat_u64zeclamp">u64-clamp</a> <span class="verb">prim-array-get</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_set"> Set an array value at a given index.
+ If the index is out of bounds, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_set" class="verb">set</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#std_prim_Nat_u64zeclamp">u64-clamp</a> <a class="verb" href="std_prelude.html#std_prelude_dig">dig</a> <span class="verb">prim-array-set</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_getzerightzy"> Get a value from an array at the given index from the right.
+ If the index is out of bounds, return None.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_getzerightzy" class="verb">get-right?</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_array.html#std_prim_Array_1_getzeright">get-right</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_getzeright"> Get a value from an array at the given index from the right.
+ If the index is out of bounds, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_getzeright" class="verb">get-right</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_natzeelse_1">nat-else</a>(<span class="literal">"Array access out of bounds."</span> <a class="verb" href="std_prelude.html#std_prelude_paniczx">panic!</a>)) <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_setzeright"> Set a value from an array at the given index from the right.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_setzeright" class="verb">set-right</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_natzeelse_1">nat-else</a>(<span class="literal">"Array access out of bounds."</span> <a class="verb" href="std_prelude.html#std_prelude_paniczx">panic!</a>)) <a class="verb" href="std_array.html#std_prim_Array_1_set">set</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_push"> Push a value at the end of the array, expanding the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_push" class="verb">push</a> <span class="syntax">[</span> a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="verb">prim-array-push</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_push2"> Push two values at the end of the array, expanding the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_push2" class="verb">push2</a> <span class="syntax">[</span> a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_push2zx">push2!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_push3"> Push three values at the end of the array, expanding the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_push3" class="verb">push3</a> <span class="syntax">[</span> a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_push3zx">push3!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_push4"> Push four values at the end of the array, expanding the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_push4" class="verb">push4</a> <span class="syntax">[</span> a a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_push4zx">push4!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_push5"> Push five values at the end of the array, expanding the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_push5" class="verb">push5</a> <span class="syntax">[</span> a a a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_push5zx">push5!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pop"> Pop a value from the end of the array.
+ If the array is empty, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pop" class="verb">pop</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-array-pop</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pop2"> Pop two values from the end of the array.
+ If the array has fewer than two elements, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pop2" class="verb">pop2</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pop2zx">pop2!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pop3"> Pop three values from the end of the array.
+ If the array has fewer than three elements, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pop3" class="verb">pop3</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pop3zx">pop3!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pop4"> Pop four values from the end of the array.
+ If the array has fewer than four elements, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pop4" class="verb">pop4</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pop4zx">pop4!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pop5"> Pop five values from the end of the array.
+ If the array has fewer than five elements, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pop5" class="verb">pop5</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- a a a a a <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pop5zx">pop5!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_expand"> Expand array up to the given length, using the given value.
+ This is a no-op if the array is big enough already.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_expand" class="verb">expand</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_number.html#std_prim_Nat_u64zeclamp">u64-clamp</a>
+        <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dig">dig</a> <span class="verb">prim-array-expand</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_pushzemany"> Push n copies of a value at the end of the array.
+ Like `Array.expand` but takes the number of copies to push, not the final length.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_pushzemany" class="verb">push-many</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a>) <a class="verb" href="std_array.html#std_prim_Array_1_expand">expand</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_slice"> Get a slice of an array between two indices.
+ This slice is inclusive of the first index, but exclusive of the last index.
+ So for example, `1u 2u @array slice` returns an array containing only the
+ element at index `1u`, but not the element at index `2u`.
+ And `1u 1u @array slice` returns an empty array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_slice" class="verb">slice</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_tuck">tuck</a> <a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_min">min</a>)
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_min">min</a> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_u64zeclamp">u64-clamp</a>)
+        <a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>:<a class="verb" href="std_number.html#std_prim_Nat_u64zeclamp">u64-clamp</a>
+        <a class="verb" href="std_prelude.html#std_prelude_bury">bury</a> <span class="verb">prim-array-slice</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_prefix"> Get a prefix up to a certain index (exclusive).
+ If the index is greater than len, returns the whole array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_prefix" class="verb">prefix</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>:<span class="literal">0u</span> <a class="verb" href="std_array.html#std_prim_Array_1_slice">slice</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_suffix"> Get a suffix, from a starting index.
+ If the index is greater than len, returns an empty array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_suffix" class="verb">suffix</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_array.html#std_prim_Array_1_slice">slice</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_split"> Split array in two at a certain index index.
+ This is the same as getting the prefix and suffix at the same index.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_split" class="verb">split</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_array.html#std_prim_Array_1_suffix">suffix</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_prefix">prefix</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_reverse"> Reverse the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_reverse" class="verb">reverse</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;array</span>
+        <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="label">\n</span>
+        <span class="label">@n</span> <span class="literal">2u</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_div">div</a> <a class="verb" href="std_prelude.html#std_prelude_count_1">count</a>(
+            <span class="label">@n</span> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_swapzeindex">swap-index</a>
+        )
+        <span class="label">array&gt;</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_swapzeindex"> Swap the elements at the given indexes.
+ If either index is out of bounds, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_swapzeindex" class="verb">swap-index</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;array</span> <span class="label">\j</span> <span class="label">\i</span>
+        <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a>
+        <span class="label">@j</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a>
+        <span class="label">@i</span> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_set">set</a>
+        <span class="label">@j</span> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_set">set</a>
+        <span class="label">array&gt;</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_sort"> Sort the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_sort" class="verb">sort</a>(lt <span class="syntax">{</span> < <span class="syntax">}</span>) <span class="syntax">[</span> *x |- (a a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">0u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_array.html#std_prim_Array_1_sortzeslice">sort-slice</a>:lt
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_sortzeby"> Sort the array by some key function.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_sortzeby" class="verb">sort-by</a>(key, lt <span class="syntax">{</span> < <span class="syntax">}</span>) <span class="syntax">[</span> *x |- (a -- b, b b -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_sort">sort</a>(<a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:key lt)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_sortzeslice"> Sort the array between two indices [i,j).
+ This is an unstable quicksort that uses the center as pivot.
+ Worst case is O(n^2) time, but O(n log n) is the typical case.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_sortzeslice" class="verb">sort-slice</a>(lt <span class="syntax">{</span> < <span class="syntax">}</span>) <span class="syntax">[</span>
+        *x |- (a a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;array</span>
+        <span class="literal">0u</span> <span class="literal">0u</span> <a class="noun" href="std_array.html#std_prim_Array_1_New">Array.New</a> <span class="label">\stack</span>
+        <span class="label">@stack</span>:<a class="verb" href="std_array.html#std_prim_Array_1_push2">push2</a>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@stack</span> <a class="verb" href="std_array.html#std_prim_Array_1_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>,
+            <span class="label">@stack</span>:<a class="verb" href="std_array.html#std_prim_Array_1_pop2">pop2</a> <span class="label">\j</span> <span class="label">\i</span>
+            <span class="label">@i</span> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a> <span class="label">@j</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(
+                <span class="label">@i</span> <span class="label">@i</span> <span class="label">@j</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a> <span class="literal">2u</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_div">div</a> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_swapzeindex">swap-index</a>
+                <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <span class="label">\pivot</span>
+                <span class="label">@i</span> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a> <span class="label">\ki</span>
+                <span class="label">@j</span> <span class="label">\kj</span>
+                <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(<span class="label">@ki</span> <span class="label">@kj</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>,
+                    <span class="label">@ki</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <span class="label">@pivot</span> lt <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                        <span class="label">@ki</span>:<a class="verb" href="std_number.html#std_prim_Nat_succ">succ</a>,
+                        <span class="label">@kj</span>:<a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a>
+                        <span class="label">@ki</span> <span class="label">@kj</span> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_swapzeindex">swap-index</a>
+                    )
+                )
+                <span class="label">@ki</span>:<a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a>
+                <span class="label">@i</span> <span class="label">@ki</span> <span class="label">@array</span>:<a class="verb" href="std_array.html#std_prim_Array_1_swapzeindex">swap-index</a>
+                <span class="label">@i</span> <span class="label">@ki</span> <span class="label">@stack</span>:<a class="verb" href="std_array.html#std_prim_Array_1_push2">push2</a>
+                <span class="label">@kj</span> <span class="label">@j</span> <span class="label">@stack</span>:<a class="verb" href="std_array.html#std_prim_Array_1_push2">push2</a>
+            )
+        )
+        <span class="label">array&gt;</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_for_1"> Iterate over every element of the array.
+
+ Also provides the current index <b>i</b> as a stack label.
+ You can manipulate <b>i</b> to skip or repeat parts of the array.
+
+ Note when manipulating <b>i</b>: Since we are iterating upwards,
+ the index <b>i</b> should be set to one index lower than the
+ index of the next iteration. It should be set to any number
+ greater or equal to the length the array, to stop iterating.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_for_1" class="verb">for</a>(f) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a --) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\array</span>
+        <span class="literal">0u</span> <span class="label">\i</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>,
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> f
+            <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_for_2"> Iterate over every element of the array, with a second action
+ to perform between each iteration. AKA fence-post iteration.
+
+ Also provides the current index <b>i</b> as a stack label.
+ You can manipulate <b>i</b> to skip or repeat parts of the array.
+
+ Note when manipulating <b>i</b>: Since we are iterating upwards,
+ the index <b>i</b> should be set to one index lower than the
+ index of the next iteration. It should be set to any number
+ greater or equal to the length the array, to stop iterating.
+
+ In addition, <b>g</b> is always performed between iterations of
+ <b>f</b>. It has access to the previous <b>i</b> under the
+ label <b>previ</b>, and the next i as <b>nexti</b>.
+ Changing <b>previ</b> and <b>nexti</b> does not affect the iteration.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_for_2" class="verb">for</a>(f, g) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a --, *x <span class="label">previ</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="label">nexti</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- --) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\array</span>
+        <a class="noun" href="std_prelude.html#std_prelude_Yes">Yes</a> <span class="label">\first</span>
+        <span class="literal">0u</span> <span class="label">\i</span>
+        <span class="literal">0u</span> <span class="label">\previ</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>,
+            <span class="label">@first</span> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_prelude.html#std_prelude_No">No</a> <span class="label">!first</span>, <span class="label">@i</span> <span class="label">\nexti</span> g)
+            <span class="label">@i</span> <span class="label">!previ</span>
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> f
+            <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_reversezefor_1"> Iterate over every element of the array in reverse.
+
+ Also provides the current index <b>i</b> as a stack label.
+ You can manipulate <b>i</b> to skip or repeat parts of the array.
+
+ Note when manipulating <b>i</b>: Since we are iterating downwards,
+ the index <b>i</b> should be set to one index higher than the
+ index of the next iteration, and should be set to 0 to stop
+ the iterations.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_reversezefor_1" class="verb">reverse-for</a>(f) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a --) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\array</span>
+        <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="label">\i</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@i</span> <span class="literal">0</span> <a class="verb" href="std_prelude.html#std_prelude_zg">></a>,
+            <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a>
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> f
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_map_1"> Create a new array by applying a function
+ to each element of the original array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_map_1" class="verb">map</a>(f) <span class="syntax">[</span> *x |- (a -- b) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_prim_Array_1_Array_1">Array</a>(<a class="verb" href="std_array.html#std_prim_Array_1_for_1">for</a>(f <a class="verb" href="std_array.html#std_array_zaArrayBuilder_1_zj">;</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_filterzesome_1"> Create an array containing only the elements from mapping.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_filterzesome_1" class="verb">filter-some</a>(p) <span class="syntax">[</span> *x |- (a -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_prim_Array_1_Array_1">Array</a>(<a class="verb" href="std_array.html#std_prim_Array_1_for_1">for</a>(p <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_thenzy_1">then?</a>(<a class="verb" href="std_array.html#std_array_zaArrayBuilder_1_zj">;</a>)))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_filter_1"> Create an array containing only the elements that
+ validate a predicate.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_filter_1" class="verb">filter</a>(p) <span class="syntax">[</span> *x |- (a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_prim_Array_1_Array_1">Array</a>(<a class="verb" href="std_array.html#std_prim_Array_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> p <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_array.html#std_array_zaArrayBuilder_1_zj">;</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>)))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_partitionzeeither_1"> Partition array elements into two arrays, based on whether the
+ function returns <b>Left</b> or <b>Right</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_partitionzeeither_1" class="verb">partition-either</a>(p) <span class="syntax">[</span> *x |- (a -- <a class="type" href="std_either.html#std_either_Either_2">Either</a>(b, c)) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(b) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(c) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_prim_Array_1_Nil">Array.Nil</a> <span class="label">&gt;bs</span>
+        <a class="noun" href="std_array.html#std_prim_Array_1_Nil">Array.Nil</a> <span class="label">&gt;cs</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_for_1">for</a>(p <a class="verb" href="std_either.html#std_either_Either_2_for_2">for</a>(<span class="label">@bs</span>:<a class="verb" href="std_array.html#std_prim_Array_1_push">push</a>, <span class="label">@cs</span>:<a class="verb" href="std_array.html#std_prim_Array_1_push">push</a>))
+        <span class="label">bs&gt;</span> <span class="label">cs&gt;</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_partition_1"> Partition array elements into two arrays, based on whether the
+ predicate returns <b>True</b> or <b>False</b>. The rightmost
+ array is the one that carries the true.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_partition_1" class="verb">partition</a>(p) <span class="syntax">[</span> *x |- (a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_partitionzeeither_1">partition-either</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> p <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_either.html#std_either_Right">Right</a>, <a class="noun" href="std_either.html#std_either_Left">Left</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_splitzeat_1"> Split an array into two pieces -- the largest prefix where each
+ element makes the predicate false, and the rest of the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_splitzeat_1" class="verb">split-at</a>(p) <span class="syntax">[</span> *x |- (a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_array.html#std_prim_Array_1_findzeindex_1">find-index</a>(p) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_array.html#std_prim_Array_1_split">split</a>, <a class="noun" href="std_array.html#std_prim_Array_1_Nil">Array.Nil</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_findzesome_1"> Return the first <b>Some</b> value obtained via the predicate <b>p</b>,
+ otherwise return <b>None</b>. Note that <b>p</b> has access to the
+ current index via label <b>i</b>. You can use this to , or to jump
+ around the array as desired.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_findzesome_1" class="verb">find-some</a>(p) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\array</span>
+        <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="label">\n</span>
+        <span class="literal">0u</span> <span class="label">\i</span>
+        <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="label">\result</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@result</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a> <span class="label">@i</span> <span class="label">@n</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and">and</a>,
+            <span class="label">@i</span> <span class="label">@array</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> p <span class="label">!result</span> <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+        )
+        <span class="label">@result</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_findzeindex_1"> Find the first index at which a predicate <b>p</b> returns <b>True</b>.
+ Returns <b>None</b> if the predicate returns <b>False</b> throughout.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_findzeindex_1" class="verb">find-index</a>(p) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_number.html#std_prim_Nat">Nat</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_findzesome_1">find-some</a>(p <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<span class="label">@i</span> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_find_1"> Return the first value that satisfies predicate.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_find_1" class="verb">find</a>(p) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_findzesome_1">find-some</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_any_1"> Does any element of the array satisfy predicate?
+ This returns <b>No</b> if the array is empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_any_1" class="verb">any</a>(p) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_findzeindex_1">find-index</a>(p) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_all_1"> Do all elements of the array satisfy predicate?
+ This returns <b>Yes</b> if the array is empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_all_1" class="verb">all</a>(p) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_prim_Array_1_findzeindex_1">find-index</a>(p <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_reprzj"> Emit a text representation for the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_reprzj" class="verb">repr;</a>(f <span class="syntax">{</span> repr; <span class="syntax">}</span>) <span class="syntax">[</span> *x <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- (a --) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">"Array( "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>
+        <a class="verb" href="std_array.html#std_prim_Array_1_for_1">for</a>(f <span class="literal">" ; "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>)
+        <span class="literal">")"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_zd"> Check two arrays for equality. Equality means they have the
+ same length, and corresponding elements are equal.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_zd" class="verb">=</a>(f <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> *x |- (a a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_and2_2">and2</a>(<a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zd">=</a>,
+            <span class="label">\array2</span> <span class="label">\array1</span>
+            <span class="literal">0u</span> <span class="label">\i</span>
+            <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="label">\result</span>
+            <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+                <span class="label">@result</span>
+                <span class="label">@i</span> <span class="label">@array1</span> <a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and">and</a>,
+                <span class="label">@i</span> <span class="label">@array1</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a>
+                <span class="label">@i</span> <span class="label">@array2</span> <a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> f
+                <span class="label">!result</span>
+                <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+            )
+            <span class="label">@result</span>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Array_1_withzebase_1"> Use the array base pointer. This operation will panic if the array is not flat data,
+ i.e. the array elements must not be reference counted / garbage collected,
+ and it will panic if the array is empty (rather than return a NULL pointer).
+ Only access elements within the array bounds, i.e. with index < len, and
+ only use the pointer to read unless you can guarantee that you own all
+ references to this specific array. It is recommended you go through +Array
+ instead, if you need a pointer to owned array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Array_1_withzebase_1" class="verb">with-base</a>(f) <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- (*x <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> -- *y) *x <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- *y <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<span class="verb">prim-array-base</span> f)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_array_zaArray_1"> Unique array.
+</blockquote>
+<span class="decl macro">data</span> <a href="#std_array_zaArray_1" class="type">+Array</a>(a) <span class="syntax">{</span>
+
+    <blockquote id="std_array_zaArray_1_Unsafe"> Safety condition: Array should have unique reference.
+</blockquote>
+    <a href="#std_array_zaArray_1_Unsafe" class="noun">Unsafe</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span>
+    --
+
+    <blockquote id="std_array_zaArray_1_Nil"> Empty array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_Nil" class="noun">Nil</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_array.html#std_prim_Array_1_Nil">Array.Nil</a> <a class="noun" href="std_array.html#std_array_zaArray_1_Unsafe">+Array.Unsafe</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_New"> Create an array that is n copies of an element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_New" class="noun">New</a> <span class="syntax">[</span> a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_array.html#std_prim_Array_1_New">Array.New</a> <a class="noun" href="std_array.html#std_array_zaArray_1_Unsafe">+Array.Unsafe</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_zaArray_1"> Build an array element by element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_zaArray_1" class="noun">+Array</a>(f) <span class="syntax">[</span> (<a class="type" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a>(a) |- *x -- *y) *x -- *y <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_array.html#std_array_zaArrayBuilder_1_None">+ArrayBuilder.None</a> f <a class="verb" href="std_array.html#std_array_zaArrayBuilder_1_finishzearrayzx">finish-array!</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_freezze"> Freeze the array resource into an immutable value.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_freezze" class="verb">freeze</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1">/Unsafe</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_rdrop"> Destroy this resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_rdrop" class="verb">rdrop</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_rdup"> Create a copy of this resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_rdup" class="verb">rdup</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) -- <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_arrayzo">array@</a> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_arrayzo"> Copy the underlying array as a value.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_arrayzo" class="verb">array@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_array_1"> Access underlying array as a value. This freezes the array resource,
+ uses it as a value, and then thaws it once more. This is safe against
+ potentially non-linear transformations of the array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_array_1" class="verb">array</a>(f) <span class="syntax">[</span> (<a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) |- *x -- *y) <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- *x -- *y <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> f <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_lenzo"> Get length of array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_lenzo" class="verb">len@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_len">len</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_valuezo"> Get value at certain index.
+ If index is greater than length, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_valuezo" class="verb">value@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_get">get</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_valuezx"> Set value at certain index.
+ If index is greater than length, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_valuezx" class="verb">value!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_set">set</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_value_1"> Modify the value at a certain index.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_value_1" class="verb">value</a>(f) <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- (*x a -- *y a) *x <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- *y <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<a class="verb" href="std_array.html#std_array_zaArray_1_valuezo">value@</a> f) <a class="verb" href="std_array.html#std_array_zaArray_1_valuezx">value!</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_replacezx"> Replace the value at a certain index, returning the previous value.
+ Panic if the index is out of bounds ( 0 .. len-1 ).
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_replacezx" class="verb">replace!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_array.html#std_array_zaArray_1_valuezo">value@</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_valuezx">value!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_insertzx"> Insert a value at a certain index, shifting all other values up.
+ If the index is greater than length, the array is expanded until
+ the index equals the length, and then the value is pushed at the
+ end.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_insertzx" class="verb">insert!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_array.html#std_array_zaArray_1_lenzo">len@</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>, <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_replacezx">replace!</a> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>)
+        <a class="verb" href="std_array.html#std_array_zaArray_1_valuezx">value!</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_swapzx"> Swap values at two indexes. If both indices are the same, this is a no-op.
+ If either index is out of bounds, expand the array until they are not.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_swapzx" class="verb">swap!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_valuezo">value@</a>) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_array.html#std_array_zaArray_1_replacezx">replace!</a>) <a class="verb" href="std_array.html#std_array_zaArray_1_valuezx">value!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_catzx"> Concatenate the given array to the end of this array.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_catzx" class="verb">cat!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_array.html#std_prim_Array_1_cat">cat</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_slicezo"> Get a slice of the array between two indices.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_slicezo" class="verb">slice@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_slice">slice</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_prefixzo"> Get a prefix of the array up to a certain index.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_prefixzo" class="verb">prefix@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_prefix">prefix</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_suffixzo"> Get a suffix of the array starting from a certain index.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_suffixzo" class="verb">suffix@</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_prim_Array_1">Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_suffix">suffix</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_truncatezx"> Drop all array values after the given index, resulting in a
+ truncated array of the given length (if there are enough elements).
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_truncatezx" class="verb">truncate!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_prefix">prefix</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_expandzx"> Increase size of the array until it is at least as big
+ as the given length.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_expandzx" class="verb">expand!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_expand">expand</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_resizzezx"> Set the length of the array, truncating or expanding
+ the array as necessary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_resizzezx" class="verb">resize!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_array.html#std_array_zaArray_1_lenzo">len@</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_nip">nip</a> <a class="verb" href="std_array.html#std_array_zaArray_1_truncatezx">truncate!</a>, <a class="verb" href="std_array.html#std_array_zaArray_1_expandzx">expand!</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_splitzx"> Split the array in two at a given index.
+ If the index is out of bounds, the second array will be empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_splitzx" class="verb">split!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_freezze">freeze</a> <a class="verb" href="std_array.html#std_prim_Array_1_split">split</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <a class="verb" href="std_array.html#std_prim_Array_1_thaw">thaw</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_pushzx"> Push at the end of the array, expanding the array as needed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_pushzx" class="verb">push!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_push">push</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_push2zx"> Push two elements to the end of the array, expanding the array as needed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_push2zx" class="verb">push2!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_push3zx"> Push three elements to the end of the array, expanding the array as needed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_push3zx" class="verb">push3!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_push2zx">push2!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_push4zx"> Push four elements to the end of the array, expanding the array as needed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_push4zx" class="verb">push4!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a a -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_push3zx">push3!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_push5zx"> Push five elements to the end of the array, expanding the array as needed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_push5zx" class="verb">push5!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a a a -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_push4zx">push4!</a> <a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_popzx"> Pop an element from the end of the array.
+ If the array is empty, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_popzx" class="verb">pop!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_pop">pop</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_pop2zx"> Pop two elements from the end of the array.
+ If the array does not have enough elements, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_pop2zx" class="verb">pop2!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_popzx">pop!</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_popzx">pop!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_pop3zx"> Pop three values from the end of the array.
+ If the array does not have enough values, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_pop3zx" class="verb">pop3!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_popzx">pop!</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_pop2zx">pop2!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_pop4zx"> Pop four values from the end of the array.
+ If the array does not have enough values, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_pop4zx" class="verb">pop4!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_popzx">pop!</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_pop3zx">pop3!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_pop5zx"> Pop five values from the end of the array.
+ If the array does not have enough values, panic.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_pop5zx" class="verb">pop5!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- a a a a a <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_popzx">pop!</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_pop4zx">pop4!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_array_zaArray_1_base"> Get base pointer to array data. This operation only works when the array has
+ flat data that is not subject to garbage collection / reference counting,
+ like Bool, U8, U16, U32, U64, I8, I16, I32, I64, F32, F64, Ptr, enums,
+ and single-field structs containing flat data. Attempting to use it in
+ other situations will result in a panic. Only access elements within
+ the given size, and only write to the array while you hold ownership.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_array_zaArray_1_base" class="verb">base</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) |- <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_array.html#std_array_zaArray_1_array_1">array</a>:<a class="verb" href="std_array.html#std_prim_Array_1_withzebase_1">with-base</a>:<a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_array_zaArrayBuilder_1" href="#std_array_zaArrayBuilder_1" class="type">+ArrayBuilder</a>(a) <span class="syntax">{</span>
+    <span class="label">+array</span>: <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a)
+    --
+    <span class="decl macro">def</span> <a id="std_array_zaArrayBuilder_1_None" href="#std_array_zaArrayBuilder_1_None" class="noun">None</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a>(a) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_array.html#std_array_zaArray_1_Nil">+Array.Nil</a> <span class="label">&gt;+array</span> <a class="noun" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_array_zaArrayBuilder_1_finishzearrayzx" href="#std_array_zaArrayBuilder_1_finishzearrayzx" class="verb">finish-array!</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a>(a) -- <a class="type" href="std_array.html#std_array_zaArray_1">+Array</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_array_zaArrayBuilder_1">/+ArrayBuilder</a> <span class="label">+array&gt;</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_array_zaArrayBuilder_1_zj" href="#std_array_zaArrayBuilder_1_zj" class="verb">;</a> <span class="syntax">[</span> <a class="type" href="std_array.html#std_array_zaArrayBuilder_1">+ArrayBuilder</a>(a) |- a -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_array.html#std_array_zaArrayBuilder_1">+array</a>:<a class="verb" href="std_array.html#std_array_zaArray_1_pushzx">push!</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

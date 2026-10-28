@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.set</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<b>std.set</b>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_set" href="#std_set" class="module">std.set</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+
+<span class="decl macro">def</span> <a id="std_set_SETzuINITIALzuSIZE" href="#std_set_SETzuINITIALzuSIZE" class="noun">SET_INITIAL_SIZE</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">256u</span> <span class="syntax">}</span>
+
+<blockquote id="std_set_zaSet"> Represents a set as a bit string.
+</blockquote>
+<span class="decl macro">struct</span> <a href="#std_set_zaSet" class="type">+Set</a> <span class="syntax">{</span>
+    <span class="label">+buffer</span>: <a class="type" href="std_buffer.html#std_buffer_zaBuffer">+Buffer</a>
+    --
+    <span class="decl macro">def</span> <a id="std_set_zaSet_Empty" href="#std_set_zaSet_Empty" class="noun">Empty</a> <span class="syntax">[</span> -- <a class="type" href="std_set.html#std_set_zaSet">+Set</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_set.html#std_set_SETzuINITIALzuSIZE">SET_INITIAL_SIZE</a> <a class="noun" href="std_buffer.html#std_buffer_zaBuffer_New">+Buffer.New</a> <span class="label">&gt;+buffer</span>
+        <a class="noun" href="std_set.html#std_set_zaSet">+Set</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_set_zaSet_rdrop" href="#std_set_zaSet_rdrop" class="verb">rdrop</a> <span class="syntax">[</span> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_set.html#std_set_zaSet">/+Set</a>
+        <span class="label">+buffer&gt;</span> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_rdrop">rdrop</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_set_zaSet_offsetzemask" href="#std_set_zaSet_offsetzemask" class="verb">offset-mask</a> <span class="syntax">[</span> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_U8">U8</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">8u8</span> <a class="verb" href="std_prelude.html#std_prelude_divmod">divmod</a>
+        <span class="literal">1u8</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#std_prim_U8_lshift">lshift</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_set_zaSet_memberzy" href="#std_set_zaSet_memberzy" class="verb">member?</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_set.html#std_set_zaSet_offsetzemask">offset-mask</a> <a class="verb" href="std_set.html#std_set_zaSet">+buffer</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zo">u8@</a>) <a class="verb" href="std_number.html#std_prim_U8_and">and</a> <span class="literal">0</span> <a class="verb" href="std_prelude.html#std_prelude_zlzg"><></a>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_set_zaSet_insertzx" href="#std_set_zaSet_insertzx" class="verb">insert!</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> -- <a class="type" href="std_set.html#std_set_zaSet">+Set</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_set.html#std_set_zaSet_offsetzemask">offset-mask</a> <a class="verb" href="std_set.html#std_set_zaSet">+buffer</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zo">u8@</a> <a class="verb" href="std_number.html#std_prim_U8_or">or</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zx">u8!</a>)
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_set_zaSet_removezx" href="#std_set_zaSet_removezx" class="verb">remove!</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_set.html#std_set_zaSet">+Set</a> -- <a class="type" href="std_set.html#std_set_zaSet">+Set</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_set.html#std_set_zaSet_offsetzemask">offset-mask</a> <span class="literal">255u8</span> <a class="verb" href="std_number.html#std_prim_U8_xor">xor</a> <a class="verb" href="std_set.html#std_set_zaSet">+buffer</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zo">u8@</a> <a class="verb" href="std_number.html#std_prim_U8_and">and</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zx">u8!</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

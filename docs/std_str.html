@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.str</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<b>std.str</b>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_str" href="#std_str" class="module">std.str</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_list.html">std.list</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_byte.html">std.byte</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_ctypes.html">std.ctypes</a>
+
+<blockquote id="std_prim_Str"> General string data. Str represents text data as a sequence of bytes.
+
+ In most situations, Str encodes a sequence of Unicode codepoints in UTF-8
+ encoding. But the Str type does not guarantee strict compliance, and it may
+ be useful to differ from UTF-8 in many situations, such as when dealing
+ with file paths, storing arbitrary string slices, and/or dealing with
+ user-specific extensions to the encoding. Thus we say that Str is only
+ "morally UTF-8 encoded".
+
+ For this reason, all of the built-in Str operations will produce or preserve
+ UTF-8 valid strings, unless marked as unsafe. Likewise, with variant encodings
+ of UTF-8 that increase the range of possible strings, such as WTF-8. None of
+ the built-in operations will validate the result for strict UTF-8 compliance.
+
+ [NB: If strict compliance is desired, we suggest implementing a wrapper around Str that has
+ the desired strict validation behavior. Currently there is no such wrapper in the standard
+ library. If there were, it might live in std.unicode instead of std.str. If you develop
+ such a wrapper please consider contributing it to the standard library!]
+</blockquote>
+<span class="decl macro">inline</span> <span class="decl macro">patch</span> <a href="#std_prim_Str" class="type">Str</a> <span class="syntax">{</span>
+
+    <blockquote id="std_prim_Str_Str_1"> Build a string via a string buffer resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_Str_1" class="noun">Str</a>(f) <span class="syntax">[</span> (<a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- *a -- *b) *a -- *b <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">""</span> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> f <a class="verb" href="std_str.html#std_str_zaStr">/+Str</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_numzebytes"> Nmber of bytes in string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_numzebytes" class="verb">num-bytes</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-num-bytes</span> <a class="verb" href="std_number.html#std_prim_U64_nat">nat</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_emptyzy"> Is this the empty string?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_emptyzy" class="verb">empty?</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_ClonePtrSlice"> Copy a slice of data given by base pointer and size in bytes.
+ Safety: Slice of data should be UTF-8 encoded data (or UTF-8 like).
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_ClonePtrSlice" class="noun">ClonePtrSlice</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_number.html#std_prim_Nat_u64">u64</a> <span class="verb">prim-str-copy</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_CloneCStr"> Copy a zero-terminated string (a C-style string).
+ Safety: CStr should point to UTF-8 encoded data (or UTF-8 like) terminated with a zero byte.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_CloneCStr" class="noun">CloneCStr</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_ctypes.html#std_ctypes_CStr_ptr">ptr</a> <a class="verb" href="std_ctypes.html#std_ctypes_CStr_numzebytes">num-bytes</a> <a class="noun" href="std_str.html#std_prim_Str_ClonePtrSlice">Str.ClonePtrSlice</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_thaw"> Convert the string into a string buffer resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_thaw" class="verb">thaw</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_bytezo"> Get nth byte of the string. NUL if index is out of bounds.
+ We use 0-indexing, so 0u "foo" byte@ returns the byte for 'f'.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_bytezo" class="verb">byte@</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>(<a class="verb" href="std_prelude.html#ZB2_std_prim_Natstd_prim_Ptr_za">+</a> <a class="verb" href="std_byte.html#std_prim_Ptr_zoByte">@Byte</a>),
+                <a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a> <a class="noun" href="std_byte.html#std_byte_Byte_BNUL">Byte.BNUL</a>
+            )
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_firstzebyte"> Get the first byte. NUL if the string is empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_firstzebyte" class="verb">first-byte</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">0u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_bytezo">byte@</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_lastzebyte"> Get the last byte. NUL if the string is empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_lastzebyte" class="verb">last-byte</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_bytezo">byte@</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_cat"> Concatenate two strings.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_cat" class="verb">cat</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-cat</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_zd"> Are these two strings equal.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_zd" class="verb">=</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-eq</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_zl"> Is one string less than another, according to a byte-by-byte lexicographical order.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_zl" class="verb"><</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-lt</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_zlzd"> Is one string less than or equal to another, according to a byte-by-byte lexicographical order.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_zlzd" class="verb"><=</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-le</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_compare"> Compare two strings based on lexicographical byte encoding order.
+ This uses a lexicographical order on the underlying bytes the string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_compare" class="verb">compare</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_prelude.html#std_prelude_Comparison">Comparison</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-cmp</span> <a class="verb" href="std_prelude.html#std_prelude_Comparison">Comparison.from-enum-value-unsafe</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_withzedata_1"> Access the string's byte data. This function ensures the
+ string won't be garbage collected while inspecting its data.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_withzedata_1" class="verb">with-data</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- *b) *a <a class="type" href="std_str.html#std_prim_Str">Str</a> -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<span class="verb">prim-str-base</span>) <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> f) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_byteszefor_1"> Iterate over a string byte by byte. This exposes the index as `i`, and
+ you can alter the index to traverse the string nonlinearly.
+ Iteration stops once we reach the end of the string, or when `i`
+ is greater than the number of bytes in the string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_byteszefor_1" class="verb">bytes-for</a>(f) <span class="syntax">[</span> (*x <span class="label">i</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> --) *x |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(
+            <span class="label">\n</span> <span class="label">\ptr</span>
+            <span class="literal">0u</span> <span class="label">\i</span>
+            <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+                <span class="label">@i</span> <span class="label">@n</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>,
+                <span class="label">@ptr</span> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>(<span class="label">@i</span> <a class="verb" href="std_prelude.html#ZB2_std_prim_Ptrstd_prim_Nat_za">+</a> <a class="verb" href="std_byte.html#std_prim_Ptr_zoByte">@Byte</a>) f <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+            )
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_fromzebyteszeunsafe" href="#std_prim_Str_fromzebyteszeunsafe" class="verb">from-bytes-unsafe</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_byte.html#std_byte_Byte">Byte</a>) -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_buffer.html#std_buffer_zaBuffer_Nil">+Buffer.Nil</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_byte.html#std_byte_Byte_u8">u8</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_u8zj">u8;</a>)
+        <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_base">base</a> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_sizze">size</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="noun" href="std_str.html#std_prim_Str_ClonePtrSlice">Str.ClonePtrSlice</a>
+        <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_rdrop">rdrop</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_withzecstr_1" href="#std_prim_Str_withzecstr_1" class="verb">with-cstr</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> -- *b) *a <a class="type" href="std_str.html#std_prim_Str">Str</a> -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>(<a class="verb" href="std_prelude.html#ZB2_std_prim_Natstd_prim_Ptr_za">+</a> <a class="verb" href="std_prelude.html#std_prim_Ptr_zoU8">@U8</a>) <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <a class="verb" href="std_prelude.html#std_prim_Bool_else_1">else</a>(<span class="literal">"tried to use Str as CStr, but Str is not zero terminated as expected"</span> <a class="verb" href="std_prelude.html#std_prelude_paniczx">panic!</a>)
+            <span class="noun">CPtr</span> <a class="noun" href="std_ctypes.html#std_ctypes_CStr">CStr</a> f
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_splitzebyte_1" href="#std_prim_Str_splitzebyte_1" class="verb">split-byte</a>(p) <span class="syntax">[</span> (*a |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_thaw">thaw</a> <a class="verb" href="std_str.html#std_str_zaStr_splitzebytezo_1">split-byte@</a>(p) <a class="verb" href="std_str.html#std_str_zaStr_rdrop">rdrop</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_splitzebyte" href="#std_prim_Str_splitzebyte" class="verb">split-byte</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_thaw">thaw</a> <a class="verb" href="std_str.html#std_str_zaStr_splitzebytezo">split-byte@</a> <a class="verb" href="std_str.html#std_str_zaStr_rdrop">rdrop</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_splitzelastzebyte_1" href="#std_prim_Str_splitzelastzebyte_1" class="verb">split-last-byte</a>(p) <span class="syntax">[</span> (*a |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_thaw">thaw</a> <a class="verb" href="std_str.html#std_str_zaStr_findzelastzebytezo_1">find-last-byte@</a>(p) <a class="verb" href="std_str.html#std_str_zaStr_freezze">freeze</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>(<a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>(
+                <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_number.html#std_prim_Nat_1za">Nat.1+</a> <a class="verb" href="std_str.html#std_prim_Str_suffix">suffix</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_str.html#std_prim_Str_prefix">prefix</a>
+        ))
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_Str_zzencodezj" href="#std_prim_Str_zzencodezj" class="verb">zencode;</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_prim_Str_byteszefor_1">bytes-for</a>(<a class="verb" href="std_byte.html#std_byte_Byte_zzencodezj">zencode;</a>) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_prim_Str_zzencode" href="#std_prim_Str_zzencode" class="verb">zencode</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>:<a class="verb" href="std_str.html#std_prim_Str_zzencodezj">zencode;</a> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_parsezef32"> Convert the initial portion of a string into a 32-bit float.
+ Returns the F32 and the rest of the string.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Str_parsezef32" class="verb">Str.parse-f32</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_number.html#std_prim_F32">F32</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-to-f32</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_parsezef64"> Convert the initial portion of a string into a 64-bit float.
+ Returns the F64 and the rest of the string.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Str_parsezef64" class="verb">Str.parse-f64</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_number.html#std_prim_F64">F64</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="verb">prim-str-to-f64</span> <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_zgF32zy"> Try to parse a string (in its entirety) as a 32-bit float.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_zgF32zy" class="verb">Str.>F32?</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_number.html#std_prim_F32">F32</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <a class="verb" href="std_str.html#std_prim_Str_parsezef32">parse-f32</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_zgF64zy"> Try to parse a full string (in its entirety) as a 64-bit float.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_zgF64zy" class="verb">Str.>F64?</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_number.html#std_prim_F64">F64</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <a class="verb" href="std_str.html#std_prim_Str_parsezef64">parse-f64</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_span"> Get a string slice starting from `offset` with `size` bytes.
+ If the resulting indices are out of bounds they are clamped.
+ Safety: to preserve validity, `offset` and `offset+size` should be code unit boundaries.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_span" class="verb">span</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <span class="label">offset</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">@offset</span> <span class="label">&gt;lo</span>
+        <span class="label">offset&gt;</span> <span class="label">size&gt;</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a> <span class="label">&gt;hi</span>
+        <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_slice"> Obtain a string slice starting from offset `lo` to offset `hi`.
+ The byte at offset `hi` is not included.
+ If the indices are out of bounds they are clamped.
+ Safety: to preserve validity, `lo` and `hi` should be code unit boundaries.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_slice" class="verb">slice</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <span class="label">lo</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="label">hi</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(
+            <span class="label">@hi</span>:<a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_min">min</a>
+            <span class="label">@hi</span> <span class="label">@lo</span>:<a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_min">min</a>
+            <span class="label">@lo</span> <a class="verb" href="std_prelude.html#ZB2_std_prim_Ptrstd_prim_Nat_za">+</a>
+            <span class="label">hi&gt;</span> <span class="label">lo&gt;</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a>
+            <a class="noun" href="std_str.html#std_prim_Str_ClonePtrSlice">Str.ClonePtrSlice</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_suffix"> Get a suffix starting from a given offset.
+ Safety: to preserve validity, the offset must be a code unit boundary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_suffix" class="verb">suffix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<span class="label">&gt;lo</span> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <span class="label">&gt;hi</span> <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_prefix"> Get a prefix ending at a given offset.
+ Safety: to preserve validity, the offset must be a code unit boundary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_prefix" class="verb">prefix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">0u</span> <span class="label">&gt;lo</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<span class="label">&gt;hi</span> <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_splitzeat"> Split string into a prefix and a suffix at a given offset.
+ Safety: to preserve validity, the offset must be a code unit boundary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_splitzeat" class="verb">split-at</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_str.html#std_prim_Str_suffix">suffix</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_str.html#std_prim_Str_prefix">prefix</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_convertzesignedzeoffset"> Convert a signed offset into an unsigned offset.
+ For a positive offset, this leaves it the same.
+ For a negative offset, this adds the string's size, so for example
+ an offset of -1 will represent 1 byte from the end of the string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_convertzesignedzeoffset" class="verb">convert-signed-offset</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Int">Int</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\x</span> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_0zl">0<</a> <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(<span class="label">@x</span> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_number.html#ZB2_std_prim_Intstd_prim_Nat_za">+</a>) <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Str_reprzj"> Append a source representation of the string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Str_reprzj" class="verb">repr;</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">"\""</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">\escape-hex</span> <a class="verb" href="std_str.html#std_prim_Str_byteszefor_1">bytes-for</a>(<a class="verb" href="std_str.html#std_str_zaStr_pushzereprzebytezx">push-repr-byte!</a>) <span class="literal">"\""</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">inline</span> <span class="decl macro">patch</span> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="decl macro">def</span> <a id="ZB3_std_prim_Strstd_prim_Natstd_prim_Nat_slice" href="#ZB3_std_prim_Strstd_prim_Natstd_prim_Nat_slice" class="verb">slice</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="label">&gt;hi</span> <span class="label">&gt;lo</span> <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">inline</span> <span class="decl macro">patch</span> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Nat_prefix" href="#ZB2_std_prim_Strstd_prim_Nat_prefix" class="verb">prefix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_prefix">prefix</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Nat_suffix" href="#ZB2_std_prim_Strstd_prim_Nat_suffix" class="verb">suffix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_suffix">suffix</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Nat_splitzeat" href="#ZB2_std_prim_Strstd_prim_Nat_splitzeat" class="verb">split-at</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_splitzeat">split-at</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">patch</span> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="decl macro">def</span> <a id="ZB3_std_prim_Strstd_prim_Intstd_prim_Int_slice" href="#ZB3_std_prim_Strstd_prim_Intstd_prim_Int_slice" class="verb">slice</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;hi</span> <span class="label">&gt;lo</span>
+        <span class="label">@hi</span>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_convertzesignedzeoffset">convert-signed-offset</a>)
+        <span class="label">@lo</span>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_convertzesignedzeoffset">convert-signed-offset</a>)
+        <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">patch</span> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Int_prefix" href="#ZB2_std_prim_Strstd_prim_Int_prefix" class="verb">prefix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_convertzesignedzeoffset">convert-signed-offset</a> <a class="verb" href="std_str.html#ZB2_std_prim_Strstd_prim_Nat_prefix">prefix</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Int_suffix" href="#ZB2_std_prim_Strstd_prim_Int_suffix" class="verb">suffix</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_convertzesignedzeoffset">convert-signed-offset</a> <a class="verb" href="std_str.html#ZB2_std_prim_Strstd_prim_Nat_suffix">suffix</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="ZB2_std_prim_Strstd_prim_Int_splitzeat" href="#ZB2_std_prim_Strstd_prim_Int_splitzeat" class="verb">split-at</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_convertzesignedzeoffset">convert-signed-offset</a> <a class="verb" href="std_str.html#ZB2_std_prim_Strstd_prim_Nat_splitzeat">split-at</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">inline</span> <span class="decl macro">patch</span> <a id="std_prim_Ptr" href="#std_prim_Ptr" class="type">Ptr</a> <span class="syntax">{</span>
+
+    <blockquote id="std_prim_Ptr_zxStrza"> Copy string bytes to pointer location (without adding 0 at end).
+ Return first unwritten location in second argument.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Ptr_zxStrza" class="verb">!Str+</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> -- <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#ZB2_std_prim_Natstd_prim_Ptr_za">+</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_str.html#std_prim_Ptr_zxStr">!Str</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_prim_Ptr_zxStr"> Copy string bytes to pointer location.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_prim_Ptr_zxStr" class="verb">!Str</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(<a class="verb" href="std_number.html#std_prim_Nat_u64">u64</a> <a class="verb" href="std_prelude.html#std_prelude_rotl">rotl</a> <a class="verb" href="std_prelude.html#std_prim_Ptr_copy">copy</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_str_zaStr"> String buffer resource. Used to efficiently build strings piece by piece.
+</blockquote>
+<span class="decl macro">struct</span> <a href="#std_str_zaStr" class="type">+Str</a> <span class="syntax">{</span>
+    <a class="type" href="std_str.html#std_prim_Str">Str</a>
+    --
+
+    <blockquote id="std_str_zaStr_rdrop"> Drop this resource.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_str_zaStr_rdrop" class="verb">rdrop</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr">/+Str</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_freezze"> Freeze the string buffer into an immutable string.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_str_zaStr_freezze" class="verb">freeze</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr">/+Str</a> <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_strzo"> Get an copy of the string from the string buffer resource.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_str_zaStr_strzo" class="verb">str@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> -> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_strzebyteszy"> Get number of bytes in string buffer.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_str_zaStr_strzebyteszy" class="verb">str-bytes?</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_bytezo" href="#std_str_zaStr_bytezo" class="verb">byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_bytezo">Str.byte@</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_numzebyteszo" href="#std_str_zaStr_numzebyteszo" class="verb">num-bytes@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_lastzebytezo" href="#std_str_zaStr_lastzebytezo" class="verb">last-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_lastzebyte">last-byte</a> <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_zj"> Append string.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_zj" class="verb">;</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_pushzestrzx">push-str!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_pushzebytezeunsafezx"> Push any byte to the end of the string buffer.
+ This is unsafe because it breaks UTF-8 encoding when pushing a non-ascii byte.
+ So it's up to you to ensure a valid encoding is swiftly restored.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_pushzebytezeunsafezx" class="verb">+Str.push-byte-unsafe!</a> <span class="syntax">[</span> <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_byte.html#std_byte_Byte_tozestrzeunsafe">to-str-unsafe</a> <a class="verb" href="std_str.html#std_str_zaStr_pushzestrzx">push-str!</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_pushzebytezeasciizx"> Push an ascii byte to the end of the string buffer.
+ Ignores non-ascii bytes.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_pushzebytezeasciizx" class="verb">+Str.push-byte-ascii!</a> <span class="syntax">[</span> <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_byte.html#std_byte_Byte_tozeasciizestr">to-ascii-str</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_for_1">for</a>(<a class="verb" href="std_str.html#std_str_zaStr_pushzestrzx">push-str!</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_pushzestrzx"> Append the given string into the string buffer.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_pushzestrzx" class="verb">push-str!</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_spanzo"> Obtain a string slice from an `offset` and a `size` in bytes.
+ Safety: to preserve string validity, `offset` and `offset+size` must be code unit boundaries.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_spanzo" class="verb">span@</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <span class="label">offset</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_span">span</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_slicezo"> Obtain string slice from the offset `lo` to the offset `hi`.
+ The byte at offset `hi` is not included.
+ Safety: to preserve string validity, `lo` and `hi` must be code unit boundaries.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_slicezo" class="verb">slice@</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <span class="label">lo</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="label">hi</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_slice">slice</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_suffixzo"> Obtain suffix of a given offset.
+ Safety: to preserve string validity, offset must be a code unit boundary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_suffixzo" class="verb">suffix@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_suffix">suffix</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_prefixzo"> Obtain prefix of a given byte offset.
+ Safety: to preserve string validity, offset must be a code unit boundary.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_prefixzo" class="verb">prefix@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_strzo">str@</a> <a class="verb" href="std_str.html#std_prim_Str_prefix">prefix</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_findzo"> Find the first occurence of a string in the str buf, returning its index.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_findzo" class="verb">find@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_number.html#std_prim_Nat">Nat</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\key</span>
+        <span class="label">@key</span> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <span class="label">\keylen</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <span class="label">\buflen</span>
+        <span class="literal">0u</span> <span class="label">\i</span>
+        <a class="noun" href="std_maybe.html#std_maybe_None">None</a>
+        <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <span class="label">@i</span> <span class="label">@keylen</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a> <span class="label">@buflen</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zlzd"><=</a>,
+            <span class="label">@i</span> <span class="label">&gt;offset</span> <span class="label">@keylen</span> <span class="label">&gt;size</span> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>(<a class="verb" href="std_str.html#std_str_zaStr_spanzo">span@</a> <span class="label">@key</span> <a class="verb" href="std_str.html#std_prim_Str_zd">=</a>) <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(
+                <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="label">@i</span> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>
+                <span class="label">@buflen</span> <span class="label">!i</span>
+            )
+            <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_splitzebytezo_1"> Get non-empty list of all substrings in buffer separated by bytes that satisfy the predicate.
+ Note that bytes satisfying the predicate are not included.
+ Safety: to preserve validity, split only on ascii bytes.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_splitzebytezo_1" class="verb">split-byte@</a>(p) <span class="syntax">[</span> (*a |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_Nest_1_Nest_1">Nest</a>(
+            <span class="literal">0u</span> <span class="label">&gt;lo</span>
+            <span class="literal">0u</span> <span class="label">\i</span>
+            <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+                <span class="label">@i</span> <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_zl"><</a>,
+                <span class="label">@i</span> <a class="verb" href="std_str.html#std_str_zaStr_bytezo">byte@</a> p <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(
+                    <span class="label">@i</span> <span class="label">&gt;hi</span> <a class="verb" href="std_str.html#std_str_zaStr_slicezo">slice@</a> <a class="verb" href="std_list.html#std_list_zaLister_1_zj">+Lister.;</a>
+                    <span class="label">@i</span> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a> <span class="label">&gt;lo</span>
+                )
+                <span class="label">@i</span>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+            )
+            <span class="label">@i</span> <span class="label">&gt;hi</span> <a class="verb" href="std_str.html#std_str_zaStr_slicezo">slice@</a> <a class="verb" href="std_list.html#std_list_zaLister_1_zjza">;+</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_splitzebytezo"> Get non-empty list of all substrings in buffer separated by given byte.
+ Note the splitting byte is not included.
+ Safety: to preserve validity, split only on ascii bytes.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_splitzebytezo" class="verb">split-byte@</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\b</span> <a class="verb" href="std_str.html#std_str_zaStr_splitzebytezo_1">split-byte@</a>(<span class="label">@b</span> <a class="verb" href="std_byte.html#std_byte_Byte_zd">=</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_str_zaStr_findzelastzebytezo_1"> Find the last byte satisfying predicate.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_str_zaStr_findzelastzebytezo_1" class="verb">find-last-byte@</a>(p) <span class="syntax">[</span> (*a <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_number.html#std_prim_Nat">Nat</a>) <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and_1">and</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_0zg">0></a>),
+            <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a> <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(<a class="verb" href="std_str.html#std_str_zaStr_bytezo">byte@</a> p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+        ) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_pushzereprzebytezx" href="#std_str_zaStr_pushzereprzebytezx" class="verb">+Str.push-repr-byte!</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="label">escape-hex</span>: <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_byte.html#std_byte_Byte_BQUOTE">BQUOTE</a> -> <span class="literal">"\\\""</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_byte.html#std_byte_Byte_Bzqzbzq">B'\'</a> -> <span class="literal">"\\\\"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_byte.html#std_byte_Byte_BLF">BLF</a> -> <span class="literal">"\\n"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_byte.html#std_byte_Byte_BCR">BCR</a> -> <span class="literal">"\\r"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_byte.html#std_byte_Byte_BHT">BHT</a> -> <span class="literal">"\\t"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> _ ->
+            <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_byte.html#std_byte_Byte_BSPACE">Byte.BSPACE</a> <a class="noun" href="std_byte.html#std_byte_Byte_Bzqztzq">Byte.B'~'</a> <a class="verb" href="std_prelude.html#std_prelude_inzerange">in-range</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and_1">and</a>(<span class="label">@escape-hex</span> <a class="verb" href="std_prelude.html#std_prim_Bool_and_1">and</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_byte.html#std_byte_Byte_iszehexdigit">is-hexdigit</a>) <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>) <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <a class="verb" href="std_str.html#std_str_zaStr_pushzebytezeasciizx">push-byte-ascii!</a>
+                <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!escape-hex</span>,
+
+                <span class="literal">"\\x"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_byte.html#std_byte_Byte_tozehexdigits">to-hexdigits</a>
+                <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_str.html#std_str_zaStr_pushzebytezeasciizx">push-byte-ascii!</a>
+                <a class="verb" href="std_str.html#std_str_zaStr_pushzebytezeasciizx">push-byte-ascii!</a>
+                <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="label">!escape-hex</span>
+            )
+        <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_firstzebytezo" href="#std_str_zaStr_firstzebytezo" class="verb">+Str.first-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">0u</span> <a class="verb" href="std_str.html#std_str_zaStr_bytezo">byte@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_secondzebytezo" href="#std_str_zaStr_secondzebytezo" class="verb">+Str.second-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">1u</span> <a class="verb" href="std_str.html#std_str_zaStr_bytezo">byte@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_thirdzebytezo" href="#std_str_zaStr_thirdzebytezo" class="verb">+Str.third-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">2u</span> <a class="verb" href="std_str.html#std_str_zaStr_bytezo">byte@</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_firstzetwozebyteszo" href="#std_str_zaStr_firstzetwozebyteszo" class="verb">+Str.first-two-bytes@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">2u</span> <a class="verb" href="std_str.html#std_str_zaStr_prefixzo">prefix@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_lastzetwozebyteszo" href="#std_str_zaStr_lastzetwozebyteszo" class="verb">+Str.last-two-bytes@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <span class="literal">2u</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a> <a class="verb" href="std_str.html#std_str_zaStr_suffixzo">suffix@</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_str_zaStr_dropzefirstzebytezo" href="#std_str_zaStr_dropzefirstzebytezo" class="verb">+Str.drop-first-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">1u</span> <a class="verb" href="std_str.html#std_str_zaStr_suffixzo">suffix@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_dropzefirstzetwozebyteszo" href="#std_str_zaStr_dropzefirstzetwozebyteszo" class="verb">+Str.drop-first-two-bytes@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">2u</span> <a class="verb" href="std_str.html#std_str_zaStr_suffixzo">suffix@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_dropzelastzebytezo" href="#std_str_zaStr_dropzelastzebytezo" class="verb">+Str.drop-last-byte@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <a class="verb" href="std_number.html#std_prim_Nat_1ze">1-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a> <a class="verb" href="std_str.html#std_str_zaStr_prefixzo">prefix@</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_str_zaStr_dropzelastzetwozebyteszo" href="#std_str_zaStr_dropzelastzetwozebyteszo" class="verb">+Str.drop-last-two-bytes@</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_str.html#std_str_zaStr_numzebyteszo">num-bytes@</a> <span class="literal">2</span> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Int_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a> <a class="verb" href="std_str.html#std_str_zaStr_prefixzo">prefix@</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span>(<a id="std_str_zaStr_emptyzy" href="#std_str_zaStr_emptyzy" class="verb">+Str.empty?</a>, <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a>,
+    <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> -> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">Str.empty?</a>)
+
+    <span class="decl macro">def</span>(<a id="std_str_zaStr_clearzx" href="#std_str_zaStr_clearzx" class="verb">+Str.clear!</a>, <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a>,
+    <a class="noun" href="std_str.html#std_str_zaStr">+Str</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="literal">""</span> <a class="noun" href="std_str.html#std_str_zaStr">+Str</a>)
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_str_repr" href="#std_str_repr" class="verb">repr</a>(f <span class="syntax">{</span> repr; <span class="syntax">}</span>) <span class="syntax">[</span> *a |- (<a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- x --) x -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>:f <span class="syntax">}</span>
+</pre></div></body></html>

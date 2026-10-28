@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>examples.program</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><b>examples.program</b>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="examples_program" href="#examples_program" class="module">examples.program</a>
+
+<blockquote> The most important import, provides common functions:
+</blockquote>
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+
+<blockquote> Integer and floating point operations (included with <b>std.prelude</b>):
+</blockquote>
+<span class="decl macro syntax">import</span> <a class="module" href="std_number.html">std.number</a>
+
+<blockquote> Useful data structures:
+</blockquote>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_array.html">std.array</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_either.html">std.either</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_list.html">std.list</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_map.html">std.map</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_set.html">std.set</a>
+
+<blockquote> IO resources, for interacting with the outside world:
+</blockquote>
+<span class="decl macro syntax">import</span> <a class="module" href="std_world.html">std.world</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_file.html">std.file</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_input.html">std.input</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_output.html">std.output</a>
+
+<blockquote id="examples_program_main"> Entry point for the program.
+</blockquote>
+<span class="decl macro">def</span> <a href="#examples_program_main" class="verb">main</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="literal">"Hello World!"</span> <a class="verb" href="std_world.html#std_prim_zaWorld_print">print</a>
+<span class="syntax">}</span>
+</pre></div></body></html>

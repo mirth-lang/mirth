@@ -823,7 +823,7 @@ patch [ F32 F32 ] {
 }
 
 inline patch [ F32 F32 F32 ] {
-    ||| <b>a b x mix</b>: Linear interpolation between <b>a</b> and <b>b</b>:
+    ||| <b>a b x lerp</b>: Linear interpolation between <b>a</b> and <b>b</b>:
     ||| - When <b>x</b> is 0, returns <b>a</b>.
     ||| - When <b>x</b> is 1, returns <b>b</b>.
     ||| - Values fall on a straight line, for all <b>x</b>.
@@ -988,7 +988,7 @@ patch [ F64 F64 ] {
 }
 
 inline patch [ F64 F64 F64 ] {
-    ||| <b>a b x mix</b>: Linear interpolation between <b>a</b> and <b>b</b>:
+    ||| <b>a b x lerp</b>: Linear interpolation between <b>a</b> and <b>b</b>:
     ||| - When <b>x</b> is 0, returns <b>a</b>.
     ||| - When <b>x</b> is 1, returns <b>b</b>.
     ||| - Values fall on a straight line, for all <b>x</b>.

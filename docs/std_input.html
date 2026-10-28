@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.input</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<b>std.input</b>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_input" href="#std_input" class="module">std.input</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_byte.html">std.byte</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_world.html">std.world</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_file.html">std.file</a>
+
+<span class="decl macro">def</span> <a id="std_input_INPUTzuBUFFERzuSIZE" href="#std_input_INPUTzuBUFFERzuSIZE" class="noun">INPUT_BUFFER_SIZE</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">8192u</span> <span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_input_zaInputOpenState" href="#std_input_zaInputOpenState" class="type">+InputOpenState</a> <span class="syntax">{</span>
+    <span class="label">length</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a>
+    <span class="label">offset</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a>
+    <span class="label">+file</span>: <a class="type" href="std_file.html#std_file_zaFile">+File</a>
+    <span class="label">+buffer</span>: <a class="type" href="std_buffer.html#std_buffer_zaBuffer">+Buffer</a>
+    --
+    <span class="decl macro">def</span> <a id="std_input_zaInputOpenState_endzx" href="#std_input_zaInputOpenState_endzx" class="verb">end!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInputOpenState">+InputOpenState</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_input.html#std_input_zaInputOpenState">/+InputOpenState</a> <span class="label">+file&gt;</span> <span class="verb macro">ldrop</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_input_zaInputOpenState_refillzebufferzx" href="#std_input_zaInputOpenState_refillzebufferzx" class="verb">refill-buffer!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInputOpenState">+InputOpenState</a> -- <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_input.html#std_input_zaInputOpenState">+buffer</a>(<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_base">base</a> <span class="label">&gt;ptr</span> <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_sizze">size</a> <span class="label">&gt;size</span>) <a class="verb" href="std_input.html#std_input_zaInputOpenState">+file</a>:<a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_file.html#std_file_zaFile_readzebyteszx">read-bytes!</a> <a class="verb" href="std_result.html#std_result_Result_2_okzy">ok?</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_filter_1">filter</a>(<a class="verb" href="std_prelude.html#std_prelude_0zg">0></a>) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(
+            <a class="verb" href="std_input.html#std_input_zaInputOpenState">length!</a>
+            <span class="literal">0u</span> <a class="verb" href="std_input.html#std_input_zaInputOpenState">offset!</a>
+            <a class="noun" href="std_input.html#std_input_zaInput_Open">+Input.Open</a>,
+
+            <a class="verb" href="std_input.html#std_input_zaInputOpenState_endzx">end!</a> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_input_zaInputOpenState_preparezeforzemorezx"> Refill input buffer if empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_input_zaInputOpenState_preparezeforzemorezx" class="verb">prepare-for-more!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInputOpenState">+InputOpenState</a> -- <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_input.html#std_input_zaInputOpenState">length</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_input.html#std_input_zaInputOpenState_refillzebufferzx">refill-buffer!</a>, <a class="noun" href="std_input.html#std_input_zaInput_Open">+Input.Open</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">data</span> <a id="std_input_zaInput" href="#std_input_zaInput" class="type">+Input</a> <span class="syntax">{</span>
+    <a id="std_input_zaInput_Open" href="#std_input_zaInput_Open" class="noun">Open</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInputOpenState">+InputOpenState</a> <span class="syntax">]</span>
+    <a id="std_input_zaInput_Done" href="#std_input_zaInput_Done" class="noun">Done</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span>
+    --
+    <span class="decl macro">def</span> <a id="std_input_zaInput_startzx" href="#std_input_zaInput_startzx" class="verb">start!</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;+file</span>
+        <a class="noun" href="std_input.html#std_input_INPUTzuBUFFERzuSIZE">INPUT_BUFFER_SIZE</a> <a class="noun" href="std_buffer.html#std_buffer_zaBuffer_New">+Buffer.New</a> <span class="label">&gt;+buffer</span>
+        <span class="literal">0u</span> <span class="label">&gt;length</span>
+        <span class="literal">0u</span> <span class="label">&gt;offset</span>
+        <a class="noun" href="std_input.html#std_input_zaInputOpenState">+InputOpenState</a> <a class="verb" href="std_input.html#std_input_zaInputOpenState_refillzebufferzx">refill-buffer!</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_input_zaInput_stopzx" href="#std_input_zaInput_stopzx" class="verb">stop!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_input.html#std_input_zaInput_endzx">end!</a> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_input_zaInput_endzx" href="#std_input_zaInput_endzx" class="verb">end!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Open">Open</a> -> <a class="verb" href="std_input.html#std_input_zaInputOpenState_endzx">end!</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Done">Done</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_input_zaInput_donezy" href="#std_input_zaInput_donezy" class="verb">done?</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Open">Open</a> -> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <a class="noun" href="std_input.html#std_input_zaInput_Open">+Input.Open</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Done">Done</a> -> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_input_zaInput_peek"> Return the current char in the input buffer.
+ Returns NUL if the file is already exhausted.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_input_zaInput_peek" class="verb">peek</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Open">Open</a> -> <a class="verb" href="std_input.html#std_input_zaInputOpenState">offset</a> <a class="verb" href="std_input.html#std_input_zaInputOpenState">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_bytezo">byte@</a> <a class="noun" href="std_input.html#std_input_zaInput_Open">+Input.Open</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Done">Done</a> -> <a class="noun" href="std_byte.html#std_byte_Byte_BNUL">Byte.BNUL</a> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_input_zaInput_movezx"> Move to next char in input buffer.
+ Does nothing if the file is already exhausted.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_input_zaInput_movezx" class="verb">move!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Open">Open</a> -> <a class="verb" href="std_input.html#std_input_zaInputOpenState">length</a> <a class="verb" href="std_prelude.html#std_prelude_0zg">0></a> <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(<a class="verb" href="std_input.html#std_input_zaInputOpenState">length</a>:<a class="verb" href="std_number.html#std_prim_Nat_pred">pred</a> <a class="verb" href="std_input.html#std_input_zaInputOpenState">offset</a>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>) <a class="verb" href="std_input.html#std_input_zaInputOpenState_preparezeforzemorezx">prepare-for-more!</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Done">Done</a> -> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_input_zaInput_readzechunkzx"> Read a chunk of input.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_input_zaInput_readzechunkzx" class="verb">read-chunk!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Open">Open</a> ->
+            <a class="verb" href="std_input.html#std_input_zaInputOpenState">offset</a> <span class="label">&gt;offset</span> <a class="verb" href="std_input.html#std_input_zaInputOpenState">length</a> <span class="label">&gt;size</span> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_input.html#std_input_zaInputOpenState">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_strzo">str@</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>
+        <a class="verb" href="std_input.html#std_input_zaInputOpenState_refillzebufferzx">refill-buffer!</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_input.html#std_input_zaInput_Done">Done</a> ->
+        <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="noun" href="std_input.html#std_input_zaInput_Done">+Input.Done</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_input_zaInput_readzefilezx"> Read the whole file.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_input_zaInput_readzefilezx" class="verb">read-file!</a> <span class="syntax">[</span> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">""</span> <a class="verb" href="std_maybe.html#std_maybe_whilezesome_2">while-some</a>(<a class="verb" href="std_input.html#std_input_zaInput_readzechunkzx">read-chunk!</a>, <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

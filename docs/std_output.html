@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.output</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<b>std.output</b>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_output" href="#std_output" class="module">std.output</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_byte.html">std.byte</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_file.html">std.file</a>
+
+<span class="decl macro">def</span> <a id="std_output_OUTPUTzuBUFFERzuSIZE" href="#std_output_OUTPUTzuBUFFERzuSIZE" class="noun">OUTPUT_BUFFER_SIZE</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">4096u</span> <span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_output_zaOutput" href="#std_output_zaOutput" class="type">+Output</a> <span class="syntax">{</span>
+    <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a>
+    <span class="label">+file</span>: <a class="type" href="std_file.html#std_file_zaFile">+File</a>
+    <span class="label">+buffer</span>: <a class="type" href="std_buffer.html#std_buffer_zaBuffer">+Buffer</a>
+    --
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_startzx" href="#std_output_zaOutput_startzx" class="verb">start!</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;+file</span>
+        <span class="literal">0u</span> <span class="label">&gt;size</span>
+        <a class="noun" href="std_output.html#std_output_OUTPUTzuBUFFERzuSIZE">OUTPUT_BUFFER_SIZE</a> <a class="noun" href="std_buffer.html#std_buffer_zaBuffer_New">+Buffer.New</a> <span class="label">&gt;+buffer</span>
+        <a class="noun" href="std_output.html#std_output_zaOutput">+Output</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_endzx" href="#std_output_zaOutput_endzx" class="verb">end!</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput_flushzx">flush!</a> <a class="verb" href="std_output.html#std_output_zaOutput">/+Output</a> <span class="label">+file&gt;</span> <span class="verb macro">ldrop</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_flushzx" href="#std_output_zaOutput_flushzx" class="verb">flush!</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_base">base</a> <span class="label">&gt;ptr</span> <a class="verb" href="std_output.html#std_output_zaOutput">size</a> <span class="label">&gt;size</span> <a class="verb" href="std_output.html#std_output_zaOutput">+file</a>:<a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_file.html#std_file_zaFile_writezebyteszx">write-bytes!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+        <span class="literal">0u</span> <a class="verb" href="std_output.html#std_output_zaOutput">size!</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_offset" href="#std_output_zaOutput_offset" class="verb">offset</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput">size</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_capacityzetotal" href="#std_output_zaOutput_capacityzetotal" class="verb">capacity-total</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_output.html#std_output_zaOutput">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_sizze">size</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_capacityzeremaining" href="#std_output_zaOutput_capacityzeremaining" class="verb">capacity-remaining</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_output.html#std_output_zaOutput_capacityzetotal">capacity-total</a> <a class="verb" href="std_output.html#std_output_zaOutput">size</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_fullzy" href="#std_output_zaOutput_fullzy" class="verb">full?</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_output.html#std_output_zaOutput_capacityzeremaining">capacity-remaining</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_put" href="#std_output_zaOutput_put" class="verb">put</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_output.html#std_output_zaOutput_capacityzeremaining">capacity-remaining</a> <a class="verb" href="std_prelude.html#std_prelude_zg">></a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+            <a class="verb" href="std_output.html#std_output_zaOutput_flushzx">flush!</a> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_output.html#std_output_zaOutput_capacityzetotal">capacity-total</a> <a class="verb" href="std_prelude.html#std_prelude_zgzd">>=</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(<span class="label">&gt;size</span> <span class="label">&gt;ptr</span> <a class="verb" href="std_output.html#std_output_zaOutput">+file</a>:<a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_file.html#std_file_zaFile_writezebyteszx">write-bytes!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>),
+                <a class="verb" href="std_output.html#std_output_zaOutput_put">put</a>
+            ),
+
+            <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_output.html#std_output_zaOutput_offset">offset</a> <a class="verb" href="std_output.html#std_output_zaOutput">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_strzx">str!</a>
+            <a class="verb" href="std_str.html#std_prim_Str_numzebytes">num-bytes</a> <a class="verb" href="std_output.html#std_output_zaOutput">size</a>:<a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a>
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_putzebyte" href="#std_output_zaOutput_putzebyte" class="verb">put-byte</a> <span class="syntax">[</span> <a class="type" href="std_byte.html#std_byte_Byte">Byte</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput_fullzy">full?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(<a class="verb" href="std_output.html#std_output_zaOutput_flushzx">flush!</a>)
+        <a class="verb" href="std_output.html#std_output_zaOutput_offset">offset</a> <a class="verb" href="std_output.html#std_output_zaOutput">+buffer</a>:<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_bytezx">byte!</a>
+        <a class="verb" href="std_output.html#std_output_zaOutput">size</a>:<a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_line" href="#std_output_zaOutput_line" class="verb">line</a> <span class="syntax">[</span> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_byte.html#std_byte_Byte_BLF">Byte.BLF</a> <a class="verb" href="std_output.html#std_output_zaOutput_putzebyte">put-byte</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_output_zaOutput_putzeline" href="#std_output_zaOutput_putzeline" class="verb">put-line</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput_put">put</a> <a class="verb" href="std_output.html#std_output_zaOutput_line">line</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

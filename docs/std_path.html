@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.path</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<b>std.path</b>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_path" href="#std_path" class="module">std.path</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_byte.html">std.byte</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_list.html">std.list</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+
+<span class="decl macro">struct</span> <a id="std_path_Path" href="#std_path_Path" class="type">Path</a> <span class="syntax">{</span>
+    <a class="type" href="std_str.html#std_prim_Str">Str</a>
+    --
+    <span class="decl macro">inline</span> <span class="syntax">{</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_str" href="#std_path_Path_str" class="verb">str</a> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path">/Path</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_zd" href="#std_path_Path_zd" class="verb">=</a> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_zd">=</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_zl" href="#std_path_Path_zl" class="verb"><</a> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_zl"><</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_zlzd" href="#std_path_Path_zlzd" class="verb"><=</a> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_zlzd"><=</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_compare" href="#std_path_Path_compare" class="verb">compare</a> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_compare">compare</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_path_Path_emptyzy" href="#std_path_Path_emptyzy" class="verb">empty?</a> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_emptyzy">empty?</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_joinzewith" href="#std_path_Path_joinzewith" class="verb">join-with</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a>) <a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a> <a class="noun" href="std_path.html#std_path_Path">Path</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_join" href="#std_path_Path_join" class="verb">join</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzeos">running-os</a> <a class="verb" href="std_prelude.html#std_prelude_OS_pathzeseparator">path-separator</a>) <a class="verb" href="std_path.html#std_path_Path_joinzewith">join-with</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_path_Path_joinzeunix" href="#std_path_Path_joinzeunix" class="verb">join-unix</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<span class="literal">"/"</span>) <a class="verb" href="std_path.html#std_path_Path_joinzewith">join-with</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_split" href="#std_path_Path_split" class="verb">split</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_path.html#std_path_Path">/Path</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_str.html#std_prim_Str_splitzebyte_1">split-byte</a>(<a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzeos">running-os</a> <a class="verb" href="std_prelude.html#std_prelude_OS_bytezeiszepathzeseparatorzy">byte-is-path-separator?</a>)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_splitzelast" href="#std_path_Path_splitzelast" class="verb">split-last</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_path.html#std_path_Path">/Path</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_str.html#std_prim_Str_splitzelastzebyte_1">split-last-byte</a>(<a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzeos">running-os</a> <a class="verb" href="std_prelude.html#std_prelude_OS_bytezeiszepathzeseparatorzy">byte-is-path-separator?</a>) <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="noun" href="std_path.html#std_path_Path">Path</a>)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_strzj" href="#std_path_Path_strzj" class="verb">str;</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path">/Path</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_path_Path_reprzj" href="#std_path_Path_reprzj" class="verb">repr;</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path">/Path</a> <a class="verb" href="std_str.html#std_prim_Str_reprzj">repr;</a> <span class="literal">" Path"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_path_Path_pathzj" href="#std_path_Path_pathzj" class="verb">path;</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path">/Path</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_path_Path_normalizze" href="#std_path_Path_normalizze" class="verb">normalize</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_path.html#std_path_Path_split">split</a> <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="noun" href="std_path.html#std_path_Path">Path</a>) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="noun" href="std_path.html#std_path_Path">Path</a> <a class="verb" href="std_path.html#std_path_Path_join">join</a>) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_path_Path_parent" href="#std_path_Path_parent" class="verb">parent</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_path.html#std_path_Path_splitzelast">split-last</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_else_1">else</a>(<span class="literal">".."</span> <a class="noun" href="std_path.html#std_path_Path">Path</a> <a class="verb" href="std_path.html#std_path_Path_join">join</a>)
+    <span class="syntax">}</span>
+
+<span class="syntax">}</span>
+</pre></div></body></html>

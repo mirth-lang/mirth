@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.result</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<b>std.result</b>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_result" href="#std_result" class="module">std.result</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_either.html">std.either</a>
+
+<span class="decl macro">alias</span> <a id="std_result_Err" href="#std_result_Err" class="noun">Err</a> <a class="noun" href="std_result.html#std_result_Result_2_Err">Result.Err</a>
+<span class="decl macro">alias</span> <a id="std_result_Ok" href="#std_result_Ok" class="noun">Ok</a> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Result.Ok</a>
+<span class="decl macro">alias</span> <a id="std_result_zaErr" href="#std_result_zaErr" class="noun">+Err</a> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Result.+Err</a>
+<span class="decl macro">alias</span> <a id="std_result_zaOk" href="#std_result_zaOk" class="noun">+Ok</a> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Result.+Ok</a>
+
+<span class="decl macro">data</span> <a id="std_result_Result_2" href="#std_result_Result_2" class="type">Result</a>(e, t) <span class="syntax">{</span>
+    <span class="literal">0</span> <a id="std_result_Result_2_Err" href="#std_result_Result_2_Err" class="noun">Err</a> <span class="syntax">[</span> e <span class="syntax">]</span>
+    <span class="literal">1</span> <a id="std_result_Result_2_Ok" href="#std_result_Result_2_Ok" class="noun">Ok</a> <span class="syntax">[</span> t <span class="syntax">]</span>
+    --
+    <span class="decl macro">def</span> <a id="std_result_Result_2_errzy" href="#std_result_Result_2_errzy" class="verb">err?</a> <span class="syntax">[</span> <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(e) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_okzy" href="#std_result_Result_2_okzy" class="verb">ok?</a> <span class="syntax">[</span> <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_Result_2_if_2" href="#std_result_Result_2_if_2" class="verb">if</a>(f, g) <span class="syntax">[</span> (*a t -- *b, *a e -- *b) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> g <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_then_1" href="#std_result_Result_2_then_1" class="verb">then</a>(f) <span class="syntax">[</span> (*a t -- *a) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_else_1" href="#std_result_Result_2_else_1" class="verb">else</a>(f) <span class="syntax">[</span> (*a e -- *a t) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- *a t <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_and_1" href="#std_result_Result_2_and_1" class="verb">and</a>(f) <span class="syntax">[</span> (*a t1 -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t2)) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t1) -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="noun" href="std_result.html#std_result_Err">Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_or_1" href="#std_result_Result_2_or_1" class="verb">or</a>(f) <span class="syntax">[</span> (*a e1 -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e2, t)) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e1, t) -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e2, t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="noun" href="std_result.html#std_result_Ok">Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_Result_2_map_1" href="#std_result_Result_2_map_1" class="verb">map</a>(f) <span class="syntax">[</span> (*a t1 -- *a t2) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t1) -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> f <a class="noun" href="std_result.html#std_result_Ok">Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="noun" href="std_result.html#std_result_Err">Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_for_1" href="#std_result_Result_2_for_1" class="verb">for</a>(f) <span class="syntax">[</span> (*a t -- *a) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_Result_2_mapzeerr_1" href="#std_result_Result_2_mapzeerr_1" class="verb">map-err</a>(f) <span class="syntax">[</span> (*a e1 -- *a e2) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e1, t) -- *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e2, t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="noun" href="std_result.html#std_result_Ok">Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> f <a class="noun" href="std_result.html#std_result_Err">Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_Result_2_forzeerr_1" href="#std_result_Result_2_forzeerr_1" class="verb">for-err</a>(f) <span class="syntax">[</span> (*a e -- *a) *a <a class="type" href="std_result.html#std_result_Result_2">Result</a>(e, t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">data</span> <a id="std_result_zaResult_2" href="#std_result_zaResult_2" class="type">+Result</a>(e, +t) <span class="syntax">{</span>
+    <span class="literal">0</span> <a id="std_result_zaResult_2_zaErr" href="#std_result_zaResult_2_zaErr" class="noun">+Err</a> <span class="syntax">[</span> e <span class="syntax">]</span>
+    <span class="literal">1</span> <a id="std_result_zaResult_2_zaOk" href="#std_result_zaResult_2_zaOk" class="noun">+Ok</a> <span class="syntax">[</span> +t <span class="syntax">]</span>
+    --
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaerrzy" href="#std_result_zaResult_2_zaerrzy" class="verb">+err?</a> <span class="syntax">[</span> <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(e) <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaokzy" href="#std_result_zaResult_2_zaokzy" class="verb">+ok?</a> <span class="syntax">[</span> <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a>, <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaif_2" href="#std_result_zaResult_2_zaif_2" class="verb">+if</a>(f, g) <span class="syntax">[</span> (*a +t -- *b, *a e -- *b) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> g <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zathen_1" href="#std_result_zaResult_2_zathen_1" class="verb">+then</a>(f) <span class="syntax">[</span> (*a +t -- *a) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaelse_1" href="#std_result_zaResult_2_zaelse_1" class="verb">+else</a>(f) <span class="syntax">[</span> (*a e -- *a +t) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- *a +t <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaand_1" href="#std_result_zaResult_2_zaand_1" class="verb">+and</a>(f) <span class="syntax">[</span> (*a +t1 -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t2)) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t1) -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaor_1" href="#std_result_zaResult_2_zaor_1" class="verb">+or</a>(f) <span class="syntax">[</span> (*a e1 -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e2, +t)) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e1, +t) -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e2, +t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zamap_1" href="#std_result_zaResult_2_zamap_1" class="verb">+map</a>(f) <span class="syntax">[</span> (*a +t1 -- *a +t2) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t1) -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> f <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zafor_1" href="#std_result_zaResult_2_zafor_1" class="verb">+for</a>(f) <span class="syntax">[</span> (*a +t -- *a) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zamapzeerr_1" href="#std_result_zaResult_2_zamapzeerr_1" class="verb">+map-err</a>(f) <span class="syntax">[</span> (*a e1 -- *a e2) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e1, +t) -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e2, +t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> f <a class="noun" href="std_result.html#std_result_zaErr">+Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_result_zaResult_2_zaforzeerr_1" href="#std_result_zaResult_2_zaforzeerr_1" class="verb">+for-err</a>(f) <span class="syntax">[</span> (*a e -- *a) *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) -- *a <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(e, +t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaOk">+Ok</a> -> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_zaResult_2_zaErr">+Err</a> -> <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:f <a class="noun" href="std_result.html#std_result_zaErr">+Err</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

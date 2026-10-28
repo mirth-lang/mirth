@@ -1,0 +1,28 @@
+module examples.program
+
+||| The most important import, provides common functions:
+import std.prelude
+
+||| Integer and floating point operations (included with <b>std.prelude</b>):
+import std.number
+
+||| Useful data structures:
+import std.str
+import std.array
+import std.buffer
+import std.maybe
+import std.either
+import std.list
+import std.map
+import std.set
+
+||| IO resources, for interacting with the outside world:
+import std.world
+import std.file
+import std.input
+import std.output
+
+||| Entry point for the program.
+def main [ +World |- ] {
+    "Hello World!" print
+}

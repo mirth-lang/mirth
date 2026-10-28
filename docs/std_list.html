@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.list</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<b>std.list</b>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_list" href="#std_list" class="module">std.list</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_either.html">std.either</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+
+<span class="decl macro">alias</span> <a id="std_list_L0" href="#std_list_L0" class="noun">L0</a> <a class="noun" href="std_list.html#std_list_List_1_L0">List.L0</a>
+<span class="decl macro">alias</span> <a id="std_list_L1" href="#std_list_L1" class="noun">L1</a> <a class="noun" href="std_list.html#std_list_List_1_L1">List.L1</a> <span class="decl macro">alias</span> <a id="std_list_N1" href="#std_list_N1" class="noun">N1</a> <a class="noun" href="std_list.html#std_list_Nest_1_N1">Nest.N1</a>
+<span class="decl macro">alias</span> <a id="std_list_L2" href="#std_list_L2" class="noun">L2</a> <a class="noun" href="std_list.html#std_list_List_1_L2">List.L2</a> <span class="decl macro">alias</span> <a id="std_list_N2" href="#std_list_N2" class="noun">N2</a> <a class="noun" href="std_list.html#std_list_Nest_1_N2">Nest.N2</a>
+<span class="decl macro">alias</span> <a id="std_list_L3" href="#std_list_L3" class="noun">L3</a> <a class="noun" href="std_list.html#std_list_List_1_L3">List.L3</a> <span class="decl macro">alias</span> <a id="std_list_N3" href="#std_list_N3" class="noun">N3</a> <a class="noun" href="std_list.html#std_list_Nest_1_N3">Nest.N3</a>
+<span class="decl macro">alias</span> <a id="std_list_L4" href="#std_list_L4" class="noun">L4</a> <a class="noun" href="std_list.html#std_list_List_1_L4">List.L4</a> <span class="decl macro">alias</span> <a id="std_list_N4" href="#std_list_N4" class="noun">N4</a> <a class="noun" href="std_list.html#std_list_Nest_1_N4">Nest.N4</a>
+<span class="decl macro">alias</span> <a id="std_list_L5" href="#std_list_L5" class="noun">L5</a> <a class="noun" href="std_list.html#std_list_List_1_L5">List.L5</a> <span class="decl macro">alias</span> <a id="std_list_N5" href="#std_list_N5" class="noun">N5</a> <a class="noun" href="std_list.html#std_list_Nest_1_N5">Nest.N5</a>
+<span class="decl macro">alias</span> <a id="std_list_L6" href="#std_list_L6" class="noun">L6</a> <a class="noun" href="std_list.html#std_list_List_1_L6">List.L6</a> <span class="decl macro">alias</span> <a id="std_list_N6" href="#std_list_N6" class="noun">N6</a> <a class="noun" href="std_list.html#std_list_Nest_1_N6">Nest.N6</a>
+<span class="decl macro">alias</span> <a id="std_list_L7" href="#std_list_L7" class="noun">L7</a> <a class="noun" href="std_list.html#std_list_List_1_L7">List.L7</a> <span class="decl macro">alias</span> <a id="std_list_N7" href="#std_list_N7" class="noun">N7</a> <a class="noun" href="std_list.html#std_list_Nest_1_N7">Nest.N7</a>
+<span class="decl macro">alias</span> <a id="std_list_L8" href="#std_list_L8" class="noun">L8</a> <a class="noun" href="std_list.html#std_list_List_1_L8">List.L8</a> <span class="decl macro">alias</span> <a id="std_list_N8" href="#std_list_N8" class="noun">N8</a> <a class="noun" href="std_list.html#std_list_Nest_1_N8">Nest.N8</a>
+
+<blockquote id="std_list_List_1"> A linked list.
+</blockquote>
+<span class="decl macro">data</span> <a href="#std_list_List_1" class="type">List</a>(t) <span class="syntax">{</span>
+    <span class="literal">0</span> <a id="std_list_List_1_Nil" href="#std_list_List_1_Nil" class="noun">Nil</a>
+    <span class="literal">1</span> <a id="std_list_List_1_Cons" href="#std_list_List_1_Cons" class="noun">Cons</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span>
+    --
+
+    <blockquote id="std_list_List_1_List_1"> Use `+Lister` list builder syntax to construct a list. For example,
+
+   List( 10 ; 20 ; 30 ; )
+
+ creates a three element list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_List_1" class="noun">List</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- *b <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t)) *a -- *b <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="verb" href="std_list.html#std_list_List_1_buildzx">build!</a> f <a class="verb" href="std_list.html#std_list_zaLister_1_donezx">done!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L0"> Create a zero element list. Equivalent to `List.Nil`.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L0" class="noun">L0</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L1"> Create a one element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L1" class="noun">L1</a> <span class="syntax">[</span> t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L2"> Create a two element list
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L2" class="noun">L2</a> <span class="syntax">[</span> t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L1">L1</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L3"> Create a three element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L3" class="noun">L3</a> <span class="syntax">[</span> t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L2">L2</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L4"> Create a four element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L4" class="noun">L4</a> <span class="syntax">[</span> t t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L3">L3</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L5"> Create a five element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L5" class="noun">L5</a> <span class="syntax">[</span> t t t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L4">L4</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L6"> Create a six element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L6" class="noun">L6</a> <span class="syntax">[</span> t t t t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L5">L5</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L7"> Create a seven element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L7" class="noun">L7</a> <span class="syntax">[</span> t t t t t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L6">L6</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_L8"> Create an eight element list.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_list_List_1_L8" class="noun">L8</a> <span class="syntax">[</span> t t t t t t t t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L7">L7</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_emptyzy"> Is this list empty?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_emptyzy" class="verb">empty?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1">enum-value</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_singlezy"> Does this list contain exactly one element? If so, return it.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_singlezy" class="verb">single?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>, <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <a class="verb" href="std_list.html#std_list_List_1_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_pairzy"> Does this list contain exactly two elements? If so, return them.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_pairzy" class="verb">pair?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<span class="syntax">[</span> t t <span class="syntax">]</span>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>,
+        <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <span class="verb macro">match</span> <span class="syntax">{</span>
+            <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>,
+            <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <span class="verb macro">match</span> <span class="syntax">{</span>
+                <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="verb" href="std_prelude.html#std_prelude_pack2">pack2</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>,
+                _ -> <a class="verb" href="std_prelude.html#std_prelude_drop3">drop3</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>
+            <span class="syntax">}</span>
+        <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_zgNestzy"> Convert to a `Nest` (non-empty list) if possible.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_zgNestzy" class="verb">>Nest?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t)) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_len"> Number of elements in the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_len" class="verb">len</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">0u</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_cons"> Add an element to the start of the list. Synonymous with List.Cons
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_cons" class="verb">cons</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">List.Cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_consza"> Add an element to the start of the list and return a `Nest` (a non-empty list).
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_consza" class="verb">cons+</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_Nest_1_Cons">Nest.Cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_uncons"> Take the first element from the start of a list, if possible.
+ Returns the first element (wrapped in `Some`) and the rest of the list.
+ If the list is empty, returns `None` and the empty list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_uncons" class="verb">uncons</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>) <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_Snoc"> Append an element to the end of the list. This is an O(n) operation.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_Snoc" class="noun">Snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_snoc"> Append an element to the end of the list. This is an O(n) operation.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_snoc" class="verb">snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) t -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Snoc">List.Snoc</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_snocza"> Append an element to the end of the list returning a `Nest` (non-empty list). This is an O(n) operation.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_snocza" class="verb">snoc+</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_unsnoc"> Take the last element from the end of the list. This is an O(n) operation.
+ Returns a list containing all but the last element, and the last element (wrapped in `Some`).
+ If the list is empty, returns the empty list and `None`.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_unsnoc" class="verb">unsnoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_cat"> Concatenate two lists. This is an O(n) operation where n is the length of the first list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_cat" class="verb">cat</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> _ -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_reversezefor_1">reverse-for</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>) <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_catza"> Concatenate a non-empty list and a list, returning a non-empty list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_catza" class="verb">cat+</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a>) <a class="verb" href="std_list.html#std_list_List_1_cat">cat</a> <a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_head"> Get the first element of the list, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_head" class="verb">head</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(x) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(x) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_tail"> Get all but the first element of the list.
+ Returns an empty list if the list was empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_tail" class="verb">tail</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(x) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(x) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_first"> Get the first element of the list, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_first" class="verb">first</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1_zgNestzy">>Nest?</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>(<a class="verb" href="std_list.html#std_list_Nest_1">head</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_last"> Get the last element of the list, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_last" class="verb">last</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1_zgNestzy">>Nest?</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>(<a class="verb" href="std_list.html#std_list_Nest_1_last">last</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_dropzeslice"> Return all but some specified number of elements.
+ Returns the empty list if the number of elements exceeds the length of the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_dropzeslice" class="verb">drop-slice</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_list.html#std_list_List_1">List</a>(x) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(x) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_repeat_1">repeat</a>(<a class="verb" href="std_list.html#std_list_List_1_tail">tail</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reverse"> Reverse the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reverse" class="verb">reverse</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_map_1"> Transform each element of the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_map_1" class="verb">map</a>(f) <span class="syntax">[</span> (*c a -- *c b) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>))
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_List_1_ifzecons_2" href="#std_list_List_1_ifzecons_2" class="verb">if-cons</a>(f, g) <span class="syntax">[</span> (*a x <a class="type" href="std_list.html#std_list_List_1">List</a>(x) -- *b, *a -- *b) *a <a class="type" href="std_list.html#std_list_List_1">List</a>(x) -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Cons">Cons</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_List_1_Nil">Nil</a> -> g <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_for_1"> Traverse the list, left to right.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_for_1" class="verb">for</a>(f) <span class="syntax">[</span> (*c a -- *c) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_while_1">while</a>(<a class="verb" href="std_list.html#std_list_List_1_ifzecons_2">if-cons</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="noun" href="std_prelude.html#std_prelude_True">True</a>, <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a>)) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reversezefor_1"> Traverse the list, right to left.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reversezefor_1" class="verb">reverse-for</a>(f) <span class="syntax">[</span> (*c a -- *c) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_for_2"> Traverse the list, left to right, with an action between each item.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_for_2" class="verb">for</a>(f, g) <span class="syntax">[</span> (*a t -- *a, *a -- *a) *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_maybe.html#std_maybe_Maybe_1_for_1">for</a>(f) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(g) f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_fold_1"> Reduce a list via binary operation.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_fold_1" class="verb">fold</a>(g) <span class="syntax">[</span> *c |- (a a -- a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_zgNestzy">>Nest?</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>(<a class="verb" href="std_list.html#std_list_Nest_1_fold_1">fold</a>(g))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_foldl_2"> Reduce a list via binary operations, starting with a base case on the left and iterating.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_foldl_2" class="verb">foldl</a>(f, g) <span class="syntax">[</span> *c |- (b, b a -- b) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_foldr_2"> Reduce a list via binary operations, starting with a base case on the right and iterating.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_foldr_2" class="verb">foldr</a>(f, g) <span class="syntax">[</span> *c |- (b, a b -- b) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_list.html#std_list_List_1_reversezefor_1">reverse-for</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_sum"> Sum together a list of numbers.
+ This relies on an addition method `+` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_sum" class="verb">sum</a>(g <span class="syntax">{</span> + <span class="syntax">}</span>) <span class="syntax">[</span> *c |- (a a -- a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_fold_1">fold</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_product"> Multiply together a list of numbers.
+ This relies on a multiplication method `*` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_product" class="verb">product</a>(g <span class="syntax">{</span> * <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c a) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_fold_1">fold</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_filter_1"> Filter away any list elements that don't satisfy the predicate.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_filter_1" class="verb">filter</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>)))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_flatmap_1"> Transform each element of a list into a new list, and concatenate all these lists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_flatmap_1" class="verb">flatmap</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b)) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>)))
+    <span class="syntax">}</span>
+    <span class="decl macro">alias</span> <a id="std_list_List_1_bind_1" href="#std_list_List_1_bind_1" class="verb">List.bind</a>(f) <a class="verb" href="std_list.html#std_list_List_1_flatmap_1">List.flatmap</a>
+
+    <blockquote id="std_list_List_1_filterzesome_1"> Map each element of a list into the [Maybe] type, and collect all of the
+ [Some] results while discarding all of the [None] results.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_filterzesome_1" class="verb">filter-some</a>(p) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(p) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_for_1">for</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>)))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_findzesome_1"> Find first element that returns [Some], if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_findzesome_1" class="verb">find-some</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_maybe.html#std_maybe_whilezesome_2">while-some</a>(
+            <a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(<a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(f)) <span class="verb macro">match</span>(
+                <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a>,
+                _ -> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a>) <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a>
+            )
+        ) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reversezefindzesome_1"> Find last element that returns Some, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reversezefindzesome_1" class="verb">reverse-find-some</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_List_1_findzesome_1">find-some</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_find_1"> Find the first element that satisfies the predicate, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_find_1" class="verb">find</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_findzesome_1">find-some</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reversezefind_1"> Find the last element that satisfies the predicate, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reversezefind_1" class="verb">reverse-find</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_reversezefindzesome_1">reverse-find-some</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_extract_1"> Extract the first element that satisfies the predicate.
+ Returns the element, if it exists, and the list with the predicate removed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_extract_1" class="verb">extract</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="label">&gt;rprefix</span>
+        <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="label">&gt;suffix</span>
+        <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="label">&gt;found</span>
+        <a class="verb" href="std_maybe.html#std_maybe_whilezesome_2">while-some</a>(
+            <a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>
+            <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<span class="verb macro">ldip</span>(found rprefix suffix, <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>(f))
+            <a class="verb" href="std_prelude.html#std_prelude_dig">dig</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <span class="label">!suffix</span>
+                <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="label">!found</span>
+                <a class="noun" href="std_list.html#std_list_L0">L0</a>,
+
+                <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="label">@rprefix</span>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>
+            )
+        )
+        <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+        <span class="label">found&gt;</span>
+        <span class="label">rprefix&gt;</span> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<span class="label">@suffix</span>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>)
+        <span class="label">suffix&gt;</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_has_1"> Is the predicate true for any element of the list?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_has_1" class="verb">has</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_find_1">find</a>(f) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_all_1"> Is the predicate true for all elements of the list?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_all_1" class="verb">all</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_find_1">find</a>(f <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_allzesome_1"> If the predicate matches all elements of the list, return the result. Otherwise return None.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_allzesome_1" class="verb">all-some</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_list.html#std_list_List_1">List</a>(b)) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">\rest</span> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="label">&gt;ok</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="verb" href="std_list.html#std_list_List_1_buildzx">build!</a> <a class="verb" href="std_maybe.html#std_maybe_whilezesome_2">while-some</a>(
+            <span class="label">@rest</span>:<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a>,
+            <span class="label">@rest</span>(<span class="label">@ok</span>(<a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>:<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f))) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(
+                <a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>,
+                <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">!ok</span>
+                <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <span class="label">!rest</span>
+            )
+        )
+        <span class="label">ok&gt;</span> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_donezx">done!</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_list.html#std_list_zaLister_1_rdrop">rdrop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_zd"> Compare two lists for equality.
+ This relies on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_zd" class="verb">=</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a>) <a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>(<a class="verb" href="std_maybe.html#std_maybe_Maybe_1_zd">=</a>(eq)) <a class="verb" href="std_prelude.html#std_prelude_dig">dig</a>) <a class="verb" href="std_prelude.html#std_prim_Bool_and">and</a>
+            <a class="verb" href="std_prelude.html#std_prelude_over2">over2</a> <a class="verb" href="std_list.html#std_list_List_1_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prelude_over2">over2</a> <a class="verb" href="std_list.html#std_list_List_1_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and">and</a> <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a> <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and">and</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_id">id</a>
+        )
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_findzekey_1"> Find a list element via a key. Return first matching element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_findzekey_1" class="verb">find-key</a>(p) <span class="syntax">[</span> *c |- (k a -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) k <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_find_1">find</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reversezefindzekey_1"> Find a list element via a key. Return last matching element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reversezefindzekey_1" class="verb">reverse-find-key</a>(p) <span class="syntax">[</span> (*c k a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_reversezefind_1">reverse-find</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_member"> Does list contain a given element? This relies on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_member" class="verb">member</a>(p <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c k a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_findzekey_1">find-key</a>(p) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_difference"> Filter out any elements in the first list that also appear in the second,
+ getting the "difference" of these two lists.
+ This relies on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_difference" class="verb">difference</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_filter_1">filter</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_member">member</a>(eq) <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_union"> Combine two lists without adding duplicates.
+ This relies on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_union" class="verb">union</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <a class="type" href="std_list.html#std_list_List_1">List</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_difference">difference</a>(eq)) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_cat">cat</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_unions"> Combine a list of lists into a single list, without duplicates.
+ This relies on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_unions" class="verb">unions</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_list.html#std_list_List_1">List</a>(a)) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_fold_1">fold</a>(<a class="verb" href="std_list.html#std_list_List_1_union">union</a>(eq)) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_unwrap_1">unwrap</a>(<a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_map2_1"> Take items from two lists in lockstep, mapping them with a function to create a new list.
+ This is also known as a "zip" operation sometimes.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_map2_1" class="verb">map2</a>(f) <span class="syntax">[</span> (*c x y -- *c z) *c <a class="type" href="std_list.html#std_list_List_1">List</a>(x) <a class="type" href="std_list.html#std_list_List_1">List</a>(y) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(z) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_collect">collect</a>(<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map2_1">map2</a>:f) <a class="verb" href="std_prelude.html#std_prelude_rotl">rotl</a>) <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_takezewhile_1"> Take elements from a list as long as predicate is true.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_takezewhile_1" class="verb">take-while</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_collect">collect</a>(<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_maybe.html#std_maybe_Maybe_1_filter_1">filter</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_splitzeat_1"> Split a list int two lists at the first element that satisfies a predicate.
+ The left list contains only items that fail the predicate.
+ The right list contains the first item that passes the predicate, followed by the rest of the list.
+ If no element satisfies the predicate, the right list will be empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_splitzeat_1" class="verb">split-at</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_while_1">while</a>(
+                <a class="verb" href="std_list.html#std_list_List_1_ifzecons_2">if-cons</a>(
+                    <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_rotl">rotl</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                        <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a>,
+                        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>) <a class="noun" href="std_prelude.html#std_prelude_True">True</a>
+                    ),
+                    <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a>
+                )
+            )
+        ) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_partitionzeeither_1"> Partition a list into two lists based on a function that maps
+ each element into a left or right list. If the function returns
+ a `Left` value, it goes in the left list. If the function returns
+ a `Right` value, it goes in the right list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_partitionzeeither_1" class="verb">partition-either</a>(p) <span class="syntax">[</span>
+        (*a t -- *a <a class="type" href="std_either.html#std_either_Either_2">Either</a>(t1, t2))
+        *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t1) <a class="type" href="std_list.html#std_list_List_1">List</a>(t2)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <a class="noun" href="std_list.html#std_list_List_1_Nil">List.Nil</a> <a class="verb" href="std_prelude.html#std_prelude_rotl">rotl</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(<a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(p)) <span class="verb macro">match</span>(
+                <a class="noun" href="std_either.html#std_either_Either_2_Left">Left</a> -> <a class="verb" href="std_prelude.html#std_prelude_rotr">rotr</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>,
+                <a class="noun" href="std_either.html#std_either_Either_2_Right">Right</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>
+            )
+        ) <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a>) <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_partition_1"> Partition a list into two lists based on a predicate. The left
+ list contains all the elements that make the predicate false, and
+ the right list contains all the elements that make the predicet true.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_partition_1" class="verb">partition</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_List_1_partitionzeeither_1">partition-either</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_either.html#std_either_Right">Right</a>, <a class="noun" href="std_either.html#std_either_Left">Left</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_reprzj"> Return a code-based representation of the list.
+ This depends on a similar `repr;` method for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_reprzj" class="verb">repr;</a>(f <span class="syntax">{</span> repr; <span class="syntax">}</span>) <span class="syntax">[</span> (t <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a>) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">"List( "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(f <span class="literal">" ; "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>) <span class="literal">")"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_List_1_unique"> Remove duplicate elements via equality comparison. O(n^2) time.
+ This depends on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_List_1_unique" class="verb">unique</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*x t t -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- *x <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>:<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a> <a class="verb" href="std_list.html#std_list_List_1_member">member</a>(eq) <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>, <a class="verb" href="std_list.html#std_list_zaLister_1_pushzx">push!</a>))
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_list_Nest_1"> "Nest" is short for "Non-Empty List". It's a `List` that has at least one element.
+</blockquote>
+<span class="decl macro">struct</span> <a href="#std_list_Nest_1" class="type">Nest</a>(t) <span class="syntax">{</span>
+
+    <blockquote> First element of the list.
+</blockquote>
+    <span class="label">head</span>: t
+
+    
+    <blockquote> Rest of the list.
+</blockquote>
+    <span class="label">tail</span>: <a class="type" href="std_list.html#std_list_List_1">List</a>(t)
+    --
+
+    <blockquote id="std_list_Nest_1_Nest_1"> Use nest builder syntax to construct a list. E.g.
+
+     Nest( 10 ;+ 20 ; 30 ; )
+
+ Creates a non-empty list with three elements: 10, 20, 30.
+ In order for the list to be non-empty you need to mark one
+ of the push operations `;` with a plus, hence the use of `;+`.
+
+ That marks the transition from using a `+Lister` resource to
+ using a `+Nester` resource, to keep track of the in-progress
+ list or nest respectively.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_Nest_1" class="noun">Nest</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- *b <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t)) *a -- *b <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="verb" href="std_list.html#std_list_List_1_buildzx">build!</a> f <a class="verb" href="std_list.html#std_list_zaNester_1_donezx">done!</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N1"> Construct a one element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N1" class="noun">N1</a> <span class="syntax">[</span> t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N2"> Construct a two element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N2" class="noun">N2</a> <span class="syntax">[</span> t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L1">L1</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N3"> Construct a three element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N3" class="noun">N3</a> <span class="syntax">[</span> t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L2">L2</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N4"> Construct a four element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N4" class="noun">N4</a> <span class="syntax">[</span> t t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L3">L3</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N5"> Construct a five element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N5" class="noun">N5</a> <span class="syntax">[</span> t t t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L4">L4</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N6"> Construct a six element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N6" class="noun">N6</a> <span class="syntax">[</span> t t t t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L5">L5</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N7"> Construct a seven element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N7" class="noun">N7</a> <span class="syntax">[</span> t t t t t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L6">L6</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_N8"> Construct a eight element nest.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_N8" class="noun">N8</a> <span class="syntax">[</span> t t t t t t t t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L7">L7</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_Cons"> Create a nest from a first item and a list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_Cons" class="noun">Cons</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_zfCons">
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_zfCons" class="verb">/Cons</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1">/Nest</a> <span class="label">head&gt;</span> <span class="label">tail&gt;</span> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_singlezy" href="#std_list_Nest_1_singlezy" class="verb">single?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1">/Nest</a> <span class="label">head&gt;</span> <span class="label">tail&gt;</span> <a class="verb" href="std_list.html#std_list_List_1_emptyzy">empty?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_pairzy" href="#std_list_Nest_1_pairzy" class="verb">pair?</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<span class="syntax">[</span> t t <span class="syntax">]</span>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_list.html#std_list_List_1_singlezy">single?</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_pack2">pack2</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_zgList" href="#std_list_Nest_1_zgList" class="verb">>List</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_zfCons">/Cons</a> <a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_len" href="#std_list_Nest_1_len" class="verb">len</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1">tail</a> <a class="verb" href="std_list.html#std_list_List_1_len">len</a> <a class="verb" href="std_number.html#std_prim_Nat_1za">1+</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_cons" href="#std_list_Nest_1_cons" class="verb">cons</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <span class="label">&gt;tail</span> <span class="label">&gt;head</span> <a class="noun" href="std_list.html#std_list_Nest_1">Nest</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_uncons" href="#std_list_Nest_1_uncons" class="verb">uncons</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- t <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1">/Nest</a> <span class="label">head&gt;</span> <span class="label">tail&gt;</span> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_Snoc" href="#std_list_Nest_1_Snoc" class="noun">Snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1_snocza">List.snoc+</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_snoc" href="#std_list_Nest_1_snoc" class="verb">snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) t -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a>) <a class="verb" href="std_list.html#std_list_List_1_snocza">List.snoc+</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_unsnoc" href="#std_list_Nest_1_unsnoc" class="verb">unsnoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) t <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_cat" href="#std_list_Nest_1_cat" class="verb">cat</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_reversezefor_1">reverse-for</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_Nest_1_cons">cons</a>) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_catza" href="#std_list_Nest_1_catza" class="verb">cat+</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_catza">cat+</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_first" href="#std_list_Nest_1_first" class="verb">first</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- t <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1">head</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_last" href="#std_list_Nest_1_last" class="verb">last</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- t <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_reverse"> Reverse the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_reverse" class="verb">reverse</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1">/Nest</a> <span class="label">head&gt;</span> <a class="noun" href="std_list.html#std_list_N1">N1</a> <span class="label">tail&gt;</span> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_Nest_1_cons">cons</a>)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_map_1"> Transform each element of the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_map_1" class="verb">map</a>(f) <span class="syntax">[</span> (*c a -- *c b) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_on2_2">on2</a>(f, <a class="verb" href="std_list.html#std_list_List_1_map_1">map</a>(f)) <a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_for_1"> Traverse the list, left to right.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_for_1" class="verb">for</a>(f) <span class="syntax">[</span> (*c a -- *c) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_reversezefor_1"> Traverse the list, right to left.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_reversezefor_1" class="verb">reverse-for</a>(f) <span class="syntax">[</span> (*c a -- *c) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_List_1_reversezefor_1">reverse-for</a>(f)) f
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_for_2"> Traverse the list, left to right, with an action between each item.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_for_2" class="verb">for</a>(f, g) <span class="syntax">[</span> (*a t -- *b, *b -- *a) *a <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(g) f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_fold_1"> Reduce a list via binary operation.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_fold_1" class="verb">fold</a>(g) <span class="syntax">[</span> (*c a a -- *c a) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c a <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_sum"> Sum together a list of numbers.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_sum" class="verb">sum</a>(g <span class="syntax">{</span> + <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c a) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c a <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_fold_1">fold</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_product"> Multiply together a list of numbers.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_product" class="verb">product</a>(g <span class="syntax">{</span> * <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c a) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c a <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_fold_1">fold</a>(g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_filter_1"> Filter away any list elements that don't satisfy the predicate.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_filter_1" class="verb">filter</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_filter_1">filter</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_flatmap_1"> Transform each element of a list into a new list, and concatenate all these lists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_flatmap_1" class="verb">flatmap</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b)) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_flatmap_1">flatmap</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_flatmapza_1"> Transform each element of a list into a new list, and concatenate all these lists.
+ This variant of [List.flatmap] preserves the non-emptiness of the list.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_flatmapza_1" class="verb">flatmap+</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(b)) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="noun" href="std_list.html#std_list_Nest_1_Nest_1">Nest</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_zaLister_1_zjza">;+</a>) <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_list.html#std_list_zaNester_1_zj">;</a>))
+            <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_list.html#std_list_Nest_1_for_1">for</a>(<a class="verb" href="std_list.html#std_list_zaNester_1_zj">;</a>))
+        )
+    <span class="syntax">}</span>
+    <span class="decl macro">alias</span> <a id="std_list_Nest_1_bind_1" href="#std_list_Nest_1_bind_1" class="verb">Nest.bind</a>(f) <a class="verb" href="std_list.html#std_list_Nest_1_flatmapza_1">Nest.flatmap+</a>
+
+    <blockquote id="std_list_Nest_1_filterzesome_1"> Map each element of a list into the [Maybe] type, and collect all of the
+ [Some] results while discarding all of the [None] results.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_filterzesome_1" class="verb">filter-some</a>(p) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_filterzesome_1">filter-some</a>(p)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_findzesome_1"> Find first element that returns [Some], if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_findzesome_1" class="verb">find-some</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_findzesome_1">find-some</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_reversezefindzesome_1"> Find last element that returns Some, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_reversezefindzesome_1" class="verb">reverse-find-some</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_reversezefindzesome_1">reverse-find-some</a>(f)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_find_1"> Find the first element that satisfies the predicate, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_find_1" class="verb">find</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_findzesome_1">find-some</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_reversezefind_1"> Find the last element that satisfies the predicate, if it exists.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_reversezefind_1" class="verb">reverse-find</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_reversezefindzesome_1">reverse-find-some</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>))
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_has_1"> Is the predicate true for any element of the list?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_has_1" class="verb">has</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_find_1">find</a>(f) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_all_1"> Is the predicate true for all elements of the list?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_all_1" class="verb">all</a>(f) <span class="syntax">[</span> (*c a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_find_1">find</a>(f <a class="verb" href="std_prelude.html#std_prim_Bool_not">not</a>) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_zd"> Test two nests for equality.
+ This depends on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_zd" class="verb">=</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c a a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a>) <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_zd">=</a>(eq)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_findzekey_1"> Find nest element via a key. Return first matching element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_findzekey_1" class="verb">find-key</a>(p) <span class="syntax">[</span> (*c k a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_find_1">find</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_reversezefindzekey_1"> Find nest element via a key. Return last matching element.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_reversezefindzekey_1" class="verb">reverse-find-key</a>(p) <span class="syntax">[</span> (*c k a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_reversezefind_1">reverse-find</a>(<a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_list_Nest_1_member"> Does the nest contain an element.
+ This depends on an equality method `=` for list items.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_list_Nest_1_member" class="verb">member</a>(p <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c k a -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(a) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_findzekey_1">find-key</a>(p) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_map2_1" href="#std_list_Nest_1_map2_1" class="verb">map2</a>(f) <span class="syntax">[</span> (*c x y -- *c z) *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(x) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(y) -- *c <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(z) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a>) <a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:f) <a class="verb" href="std_prelude.html#std_prelude_rotl">rotl</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(<a class="verb" href="std_list.html#std_list_List_1_map2_1">map2</a>(f)) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_takezewhile_1" href="#std_list_Nest_1_takezewhile_1" class="verb">take-while</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_takezewhile_1">take-while</a>(p)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_partitionzeeither_1" href="#std_list_Nest_1_partitionzeeither_1" class="verb">partition-either</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_either.html#std_either_Either_2">Either</a>(t1, t2))
+    *a <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t1) <a class="type" href="std_list.html#std_list_List_1">List</a>(t2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_zgList">>List</a> <a class="verb" href="std_list.html#std_list_List_1_partitionzeeither_1">partition-either</a>(p)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_partition_1" href="#std_list_Nest_1_partition_1" class="verb">partition</a>(p) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_list.html#std_list_Nest_1_partitionzeeither_1">partition-either</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(p) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_either.html#std_either_Right">Right</a>, <a class="noun" href="std_either.html#std_either_Left">Left</a>))
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_reprzj" href="#std_list_Nest_1_reprzj" class="verb">repr;</a>(f <span class="syntax">{</span> repr; <span class="syntax">}</span>) <span class="syntax">[</span> (t <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a>) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">"Nest( "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_list.html#std_list_Nest_1_unsnoc">unsnoc</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(f <span class="literal">" ; "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>) f <span class="literal">" ;+ )"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_list_collect"> Build a list through iteration, stopping at the first None.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_list_collect" class="verb">collect</a>(f <span class="syntax">{</span> .next swap <span class="syntax">}</span>) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *a -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_maybe.html#std_maybe_whilezesome_2">while-some</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f), <a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>))
+<span class="syntax">}</span>
+
+<blockquote id="std_list_collectzewhile_2"> Build a list through repetition, stopping when condition becomes false.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_list_collectzewhile_2" class="verb">collect-while</a>(f, g) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>, *a -- *a b) *a -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_list.html#std_list_List_1_List_1">List</a>(<a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(<a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f), <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(g) <a class="verb" href="std_list.html#std_list_zaLister_1_zj">;</a>))
+<span class="syntax">}</span>
+
+<blockquote id="std_prim_Int_range"> Count up, inclusive at both ends.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_prim_Int_range" class="verb">Int.range</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Int">Int</a> <a class="type" href="std_number.html#std_prim_Int">Int</a> -- <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_number.html#std_prim_Int">Int</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_list.html#std_list_collectzewhile_2">collect-while</a>(<a class="verb" href="std_prelude.html#std_prelude_dup2">dup2</a> <a class="verb" href="std_number.html#ZB2_std_prim_Intstd_prim_Int_zlzd"><=</a>, <a class="verb" href="std_prelude.html#std_prelude_over">over</a> <a class="verb" href="std_prelude.html#std_prelude_dip2_1">dip2</a>:<a class="verb" href="std_number.html#std_prim_Int_1za">1+</a>) <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_drop2">drop2</a>
+<span class="syntax">}</span>
+
+<blockquote id="std_prim_Int_to_1"> Count up, inclusive at both ends.
+ Same as [Int.range] but takes the lower bound from the stack,
+ and the upper bound from the parameter `f`.
+
+     1 to: -1 => ( L0 )
+     1 to: 0 => ( L0 )
+     1 to: 1 => ( 1 L1 )
+     1 to: 2 => ( 1 2 L2 )
+     1 to: 3 => ( 1 2 3 L3 )
+     1 to: 4 => ( 1 2 3 4 L4 )
+</blockquote>
+<span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Int_to_1" class="verb">Int.to</a>(f) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_number.html#std_prim_Int">Int</a>) *a <a class="type" href="std_number.html#std_prim_Int">Int</a> -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_number.html#std_prim_Int">Int</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_list.html#std_prim_Int_range">range</a>
+<span class="syntax">}</span>
+
+<blockquote id="std_prim_Int_from_1"> Count up, inclusive at both ends.
+ Same as [Int.range] but takes the upper bound from the stack,
+ and the lower bound from the parameter `f`.
+
+     0 from: 1 => ( L0 )
+     1 from: 1 => ( 1 L1 )
+     2 from: 1 => ( 1 2 L2 )
+     3 from: 1 => ( 1 2 3 L3 )
+     4 from: 1 => ( 1 2 3 4 L4 )
+</blockquote>
+<span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Int_from_1" class="verb">Int.from</a>(f) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_number.html#std_prim_Int">Int</a>) *a <a class="type" href="std_number.html#std_prim_Int">Int</a> -- *a <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_number.html#std_prim_Int">Int</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_list.html#std_prim_Int_range">range</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_list_zaLister_1" href="#std_list_zaLister_1" class="type">+Lister</a>(t) <span class="syntax">{</span>
+    <span class="label">reversed</span>: <a class="type" href="std_list.html#std_list_List_1">List</a>(t)
+    --
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_zaNil" href="#std_list_zaLister_1_zaNil" class="noun">+Nil</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="label">&gt;reversed</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_zaSnoc" href="#std_list_zaLister_1_zaSnoc" class="noun">+Snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) t -- <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_rdrop" href="#std_list_zaLister_1_rdrop" class="verb">rdrop</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> -> <span class="verb macro">ldrop</span> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_rdup" href="#std_list_zaLister_1_rdup" class="verb">rdup</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a> <span class="label">&gt;reversed</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_copyzx" href="#std_list_zaLister_1_copyzx" class="verb">copy!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_donezx" href="#std_list_zaLister_1_donezx" class="verb">done!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> -> <span class="label">reversed&gt;</span> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_List_1_buildzx" href="#std_list_List_1_buildzx" class="verb">List.build!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_List_1">List</a>(t) -- <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <span class="label">&gt;reversed</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_pushzx" href="#std_list_zaLister_1_pushzx" class="verb">push!</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_pushzazx" href="#std_list_zaLister_1_pushzazx" class="verb">push+!</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> -> <span class="label">@reversed</span>:<a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_popzx" href="#std_list_zaLister_1_popzx" class="verb">pop!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a>:<a class="verb" href="std_list.html#std_list_List_1_uncons">uncons</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaLister_1_popzeallzx" href="#std_list_zaLister_1_popzeallzx" class="verb">pop-all!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1">reversed</a>:<a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="verb" href="std_list.html#std_list_List_1_reverse">reverse</a> <span class="syntax">}</span>
+
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_list_zaLister_1_zj" href="#std_list_zaLister_1_zj" class="verb">;</a> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1_pushzx">push!</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_list_zaLister_1_zjza" href="#std_list_zaLister_1_zjza" class="verb">;+</a> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaLister_1_pushzazx">push+!</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+<span class="decl macro">struct</span> <a id="std_list_zaNester_1" href="#std_list_zaNester_1" class="type">+Nester</a>(t) <span class="syntax">{</span>
+    <span class="label">reversed</span>: <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t)
+    --
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_zaSnoc" href="#std_list_zaNester_1_zaSnoc" class="noun">+Snoc</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) t -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> -> <span class="label">@reversed</span>:<a class="verb" href="std_list.html#std_list_List_1_consza">cons+</a> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_rdrop" href="#std_list_zaNester_1_rdrop" class="verb">rdrop</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> -> <span class="verb macro">ldrop</span> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_rdup" href="#std_list_zaNester_1_rdup" class="verb">rdup</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNester_1">reversed</a> <span class="label">&gt;reversed</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_copyzx" href="#std_list_zaNester_1_copyzx" class="verb">copy!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNester_1">reversed</a> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_donezx" href="#std_list_zaNester_1_donezx" class="verb">done!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> -> <span class="label">reversed&gt;</span> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_Nest_1_buildzx" href="#std_list_Nest_1_buildzx" class="verb">Nest.build!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <span class="label">&gt;reversed</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_pushzx" href="#std_list_zaNester_1_pushzx" class="verb">push!</a> <span class="syntax">[</span> t <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNester_1">reversed</a>:<a class="verb" href="std_list.html#std_list_Nest_1_cons">cons</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_popzx" href="#std_list_zaNester_1_popzx" class="verb">pop!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- t <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> -> <span class="label">@reversed</span>:<a class="verb" href="std_list.html#std_list_Nest_1_uncons">uncons</a> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNester_1_popzeallzx" href="#std_list_zaNester_1_popzeallzx" class="verb">pop-all!</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNester_1">+Nester</a>(t) -- <a class="type" href="std_list.html#std_list_Nest_1">Nest</a>(t) <a class="type" href="std_list.html#std_list_zaLister_1">+Lister</a>(t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaNester_1">+Nester</a> -> <span class="label">@reversed</span>:<a class="noun" href="std_list.html#std_list_L0">L0</a> <a class="noun" href="std_list.html#std_list_zaLister_1">+Lister</a> <a class="verb" href="std_list.html#std_list_Nest_1_reverse">reverse</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_list_zaNester_1_zj" href="#std_list_zaNester_1_zj" class="verb">;</a> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNester_1_pushzx">push!</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">data</span> <a id="std_list_zaList_1" href="#std_list_zaList_1" class="type">+List</a>(+t) <span class="syntax">{</span>
+    <a id="std_list_zaList_1_zaNil" href="#std_list_zaList_1_zaNil" class="noun">+Nil</a>
+    <a id="std_list_zaList_1_zaCons" href="#std_list_zaList_1_zaCons" class="noun">+Cons</a> <span class="syntax">[</span> +t <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) <span class="syntax">]</span>
+    --
+    <span class="decl macro">def</span> <a id="std_list_zaList_1_rdrop" href="#std_list_zaList_1_rdrop" class="verb">rdrop</a>(f <span class="syntax">{</span> rdrop <span class="syntax">}</span>) <span class="syntax">[</span> (*x +t -- *x) *x <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) -- *x <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaList_1_zafor_1">+for</a>(f) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaList_1_zafor_1" href="#std_list_zaList_1_zafor_1" class="verb">+for</a>(f) <span class="syntax">[</span> (*x +t -- *x) *x <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) -- *x <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+Nil</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+Cons</a> -> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:f <a class="verb" href="std_list.html#std_list_zaList_1_zafor_1">+for</a>:f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaList_1_zamap_1" href="#std_list_zaList_1_zamap_1" class="verb">+map</a>(f) <span class="syntax">[</span> (*x +a -- *x +b) *x <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+a) -- *x <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+Nil</a> -> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+List.+Nil</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+Cons</a> -> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:f <a class="verb" href="std_prelude.html#std_prelude_rdipzu_1">rdip_</a>(<a class="verb" href="std_list.html#std_list_zaList_1_zamap_1">+map</a>:f) <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+List.+Cons</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaList_1_zafind_3" href="#std_list_zaList_1_zafind_3" class="verb">+find</a>(pred, f, g) <span class="syntax">[</span>
+        (*c +t -- *c +t <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>, *c +t -- *d +t, *c -- *d)
+        *c <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) -- *d <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+Nil</a> -> g <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+List.+Nil</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+Cons</a> ->
+            <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:pred <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:f,
+                <a class="verb" href="std_prelude.html#std_prelude_rdipzu_1">rdip_</a>:<a class="verb" href="std_list.html#std_list_zaList_1_zafind_3">+find</a>(pred, f, g)
+            ) <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+List.+Cons</a>
+        <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_list_zaList_1_zafilterzefor_2" href="#std_list_zaList_1_zafilterzefor_2" class="verb">+filter-for</a>(pred, f) <span class="syntax">[</span>
+        (*c +t -- *c +t <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>, *c +t -- *c)
+        *c <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) -- *c <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+Nil</a> -> <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+List.+Nil</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+Cons</a> ->
+            <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:pred <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+                <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:f <a class="verb" href="std_list.html#std_list_zaList_1_zafilterzefor_2">+filter-for</a>(pred, f),
+                <a class="verb" href="std_prelude.html#std_prelude_rdipzu_1">rdip_</a>:<a class="verb" href="std_list.html#std_list_zaList_1_zafilterzefor_2">+filter-for</a>(pred, f) <a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+List.+Cons</a>
+            )
+        <span class="syntax">}</span>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_list_zaNest_1" href="#std_list_zaNest_1" class="type">+Nest</a>(+t) <span class="syntax">{</span>
+    <span class="label">+head</span>: +t
+    <span class="label">+tail</span>: <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t)
+    --
+    <span class="decl macro">def</span> <a id="std_list_zaNest_1_rdrop" href="#std_list_zaNest_1_rdrop" class="verb">rdrop</a>(f <span class="syntax">{</span> rdrop <span class="syntax">}</span>) <span class="syntax">[</span> (*x +t -- *x) *x <a class="type" href="std_list.html#std_list_zaNest_1">+Nest</a>(+t) -- *x <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNest_1_zauncons">+uncons</a> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:f <a class="verb" href="std_list.html#std_list_zaList_1_rdrop">rdrop</a>:f <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNest_1_zaCons" href="#std_list_zaNest_1_zaCons" class="noun">+Cons</a> <span class="syntax">[</span> +t <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) -- <a class="type" href="std_list.html#std_list_zaNest_1">+Nest</a>(+t) <span class="syntax">]</span> <span class="syntax">{</span> <span class="label">&gt;+tail</span> <span class="label">&gt;+head</span> <a class="noun" href="std_list.html#std_list_zaNest_1">+Nest</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNest_1_zauncons" href="#std_list_zaNest_1_zauncons" class="verb">+uncons</a> <span class="syntax">[</span> <a class="type" href="std_list.html#std_list_zaNest_1">+Nest</a>(+t) -- +t <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(+t) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNest_1">/+Nest</a> <span class="label">+head&gt;</span> <span class="label">+tail&gt;</span> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNest_1_zafor_1" href="#std_list_zaNest_1_zafor_1" class="verb">+for</a>(f) <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNest_1_zauncons">+uncons</a> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_list.html#std_list_zaList_1_zafor_1">+for</a>(f) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_list_zaNest_1_zamap_1" href="#std_list_zaNest_1_zamap_1" class="verb">+map</a>(f) <span class="syntax">{</span> <a class="verb" href="std_list.html#std_list_zaNest_1_zauncons">+uncons</a> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_rdipzu_1">rdip_</a>(<a class="verb" href="std_list.html#std_list_zaList_1_zamap_1">+map</a>(f)) <a class="noun" href="std_list.html#std_list_zaNest_1_zaCons">+Nest.+Cons</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

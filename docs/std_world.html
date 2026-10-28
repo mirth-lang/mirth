@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.world</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<b>std.world</b>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_world" href="#std_world" class="module">std.world</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_path.html">std.path</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_buffer.html">std.buffer</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_ctypes.html">std.ctypes</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_file.html">std.file</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_input.html">std.input</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_output.html">std.output</a>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_printze" href="#std_prim_zaWorld_printze" class="verb">+World.print-</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_stdoutzefile">stdout-file</a> <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(<span class="label">&gt;size</span> <span class="label">&gt;ptr</span> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_file.html#std_file_zaFile_writezebyteszx">write-bytes!</a>) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+<span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_traceze" href="#std_prim_zaWorld_traceze" class="verb">+World.trace-</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_stderrzefile">stderr-file</a> <a class="verb" href="std_str.html#std_prim_Str_withzedata_1">with-data</a>(<span class="label">&gt;size</span> <span class="label">&gt;ptr</span> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_file.html#std_file_zaFile_writezebyteszx">write-bytes!</a>) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_print" href="#std_prim_zaWorld_print" class="verb">+World.print</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a> <a class="verb" href="std_world.html#std_prim_zaWorld_printze">print-</a> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_trace" href="#std_prim_zaWorld_trace" class="verb">+World.trace</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a> <a class="verb" href="std_world.html#std_prim_zaWorld_traceze">trace-</a> <span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_print_1" href="#std_prim_zaWorld_print_1" class="verb">+World.print</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a>) *a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>(f <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>) <a class="verb" href="std_world.html#std_prim_zaWorld_printze">print-</a>
+<span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_trace_1" href="#std_prim_zaWorld_trace_1" class="verb">+World.trace</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a>) *a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>(f <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>) <a class="verb" href="std_world.html#std_prim_zaWorld_traceze">trace-</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stdin_1" href="#std_prim_zaWorld_stdin_1" class="verb">+World.stdin</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_input.html#std_input_zaInput">+Input</a>) *a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_stdinzefile">stdin-file</a> <a class="verb" href="std_file.html#std_file_zaFile_input_1">input</a>(f)
+    <a class="verb" href="std_prelude.html#std_prelude_expectzx_2">expect!</a>(<a class="verb" href="std_file.html#std_file_zaFile_iszestdinzy">is-stdin?</a>, <span class="literal">"expected stdin leaving +World.stdin(f) but got different file"</span>)
+    <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stdout_1" href="#std_prim_zaWorld_stdout_1" class="verb">+World.stdout</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a>) *a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_stdoutzefile">stdout-file</a> <a class="verb" href="std_file.html#std_file_zaFile_output_1">output</a>(f)
+    <a class="verb" href="std_prelude.html#std_prelude_expectzx_2">expect!</a>(<a class="verb" href="std_file.html#std_file_zaFile_iszestdoutzy">is-stdout?</a>, <span class="literal">"expected stdout leaving +World.stdout(f) but got different file"</span>)
+    <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stderr_1" href="#std_prim_zaWorld_stderr_1" class="verb">+World.stderr</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_output.html#std_output_zaOutput">+Output</a>) *a <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_stderrzefile">stderr-file</a> <a class="verb" href="std_file.html#std_file_zaFile_output_1">output</a>(f)
+    <a class="verb" href="std_prelude.html#std_prelude_expectzx_2">expect!</a>(<a class="verb" href="std_file.html#std_file_zaFile_iszestderrzy">is-stderr?</a>, <span class="literal">"expected stderr leaving +World.stderr(f) but got different file"</span>)
+    <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">external</span>(<a id="std_world_posixzestat" href="#std_world_posixzestat" class="verb">posix-stat</a> -> stat <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> -- <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="type">CInt</span> <span class="syntax">]</span>)
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_iszedirectoryzy" href="#std_prim_zaWorld_iszedirectoryzy" class="verb">+World.is-directory?</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="literal">256u</span> <a class="noun" href="std_buffer.html#std_buffer_zaBuffer_New">+Buffer.New</a>
+    <a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_withzecstr_1">with-cstr</a>(
+        <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_base">base</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_world.html#std_world_posixzestat">posix-stat</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a>
+        <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_buffer.html#std_buffer_zaBuffer_base">base</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_world.html#std_world_stzumodezo">st_mode@</a> <a class="noun" href="std_world.html#std_world_SzuISDIR">S_ISDIR</a>, <a class="noun" href="std_prelude.html#std_prelude_False">False</a>)
+    ) <a class="verb" href="std_buffer.html#std_buffer_zaBuffer_rdrop">rdrop</a>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_world_SzuIFMT" href="#std_world_SzuIFMT" class="noun">S_IFMT</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">61440u16</span> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_world_SzuIFDIR" href="#std_world_SzuIFDIR" class="noun">S_IFDIR</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">16384u16</span> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_world_SzuIFBLK" href="#std_world_SzuIFBLK" class="noun">S_IFBLK</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">24576u16</span> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_world_SzuIFREG" href="#std_world_SzuIFREG" class="noun">S_IFREG</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">32768u16</span> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_world_SzuIFLNK" href="#std_world_SzuIFLNK" class="noun">S_IFLNK</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">40960u16</span> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_world_SzuIFSOCK" href="#std_world_SzuIFSOCK" class="noun">S_IFSOCK</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">49152u16</span> <span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_world_SzuISDIR" href="#std_world_SzuISDIR" class="noun">S_ISDIR</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U16">U16</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_world.html#std_world_SzuIFMT">S_IFMT</a> <a class="verb" href="std_number.html#std_prim_U16_and">and</a> <a class="noun" href="std_world.html#std_world_SzuIFDIR">S_IFDIR</a> <a class="verb" href="std_number.html#ZB2_std_prim_U16std_prim_U16_zd">=</a> <span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_world_stzumodezo" href="#std_world_stzumodezo" class="verb">st_mode@</a> <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> -- <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzeos">running-os</a> <span class="verb macro">match</span>(
+        <a class="noun" href="std_prelude.html#std_prelude_OS_Linux">Linux</a> -> <span class="literal">24u</span>,
+        <a class="noun" href="std_prelude.html#std_prelude_OS_Windows">Windows</a> -> <span class="literal">6u</span>,
+        <a class="noun" href="std_prelude.html#std_prelude_OS_Mac">Mac</a> -> <a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzearch">running-arch</a> <a class="noun" href="std_prelude.html#std_prelude_Arch_ARM64">Arch.ARM64</a> <a class="verb" href="std_prelude.html#std_prelude_Arch_zd">=</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<span class="literal">4u</span>, <span class="literal">8u</span>),
+        _ -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="literal">8u</span>
+    ) <a class="verb" href="std_prelude.html#ZB2_std_prim_Ptrstd_prim_Nat_za">+</a> <a class="verb" href="std_prelude.html#std_prim_Ptr_zoU16">@U16</a>
+<span class="syntax">}</span>
+</pre></div></body></html>

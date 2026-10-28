@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.map</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<b>std.map</b>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_map" href="#std_map" class="module">std.map</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_list.html">std.list</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+
+<span class="decl macro">struct</span> <a id="std_map_KeyValuePair_2" href="#std_map_KeyValuePair_2" class="type">KeyValuePair</a>(k, v) <span class="syntax">{</span>
+    <span class="label">key</span>: k
+    <span class="label">value</span>: v
+    --
+    <span class="decl macro">def</span> <a id="std_map_KeyValuePair_2_map_1" href="#std_map_KeyValuePair_2_map_1" class="verb">map</a>(f) <span class="syntax">[</span> (*c1 v1 -- *c2 v2) *c1 <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v1) -- *c2 <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_KeyValuePair_2">/KeyValuePair</a> <span class="verb macro">ldip</span>(key, <span class="label">@value</span>:f) <a class="noun" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_KeyValuePair_2_mapzepair_1" href="#std_map_KeyValuePair_2_mapzepair_1" class="verb">map-pair</a>(f) <span class="syntax">[</span> (*c1 k1 v1 -- *c2 k2 v2) *c1 <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k1, v1) -- *c2 <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k2, v2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_KeyValuePair_2">/KeyValuePair</a>
+        <span class="label">@key</span>:<span class="label">@value</span>:f
+        <a class="noun" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_KeyValuePair_2_pair" href="#std_map_KeyValuePair_2_pair" class="verb">pair</a> <span class="syntax">[</span> <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v) -- k v <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_KeyValuePair_2">/KeyValuePair</a>
+        <span class="label">key&gt;</span> <span class="label">value&gt;</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_KeyValuePair_2_Pair" href="#std_map_KeyValuePair_2_Pair" class="noun">Pair</a> <span class="syntax">[</span> k v -- <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;value</span> <span class="label">&gt;key</span>
+        <a class="noun" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_map_Map_2"> Key-value map, implemented as linear search list.
+</blockquote>
+<span class="decl macro">struct</span> <a href="#std_map_Map_2" class="type">Map</a>(k, v) <span class="syntax">{</span>
+    <span class="label">pairs</span>: <a class="type" href="std_list.html#std_list_List_1">List</a>(<a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v))
+    --
+    <span class="decl macro">def</span> <a id="std_map_Map_2_Nil" href="#std_map_Map_2_Nil" class="noun">Nil</a> <span class="syntax">{</span> <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="label">&gt;pairs</span> <a class="noun" href="std_map.html#std_map_Map_2">Map</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_len" href="#std_map_Map_2_len" class="verb">len</a> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_len">len</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_keys" href="#std_map_Map_2_keys" class="verb">keys</a> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_map_1">map</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">key</a>) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_values" href="#std_map_Map_2_values" class="verb">values</a> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_map_1">map</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">value</a>) <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_insert" href="#std_map_Map_2_insert" class="verb">insert</a> <span class="syntax">[</span> <a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_lookupzepair" href="#std_map_Map_2_lookupzepair" class="verb">lookup-pair</a>(keq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a>(k, v)) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_findzekey_1">find-key</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">.key</a> keq)
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_Map_2_lookup" href="#std_map_Map_2_lookup" class="verb">lookup</a>(keq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c k <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2_lookupzepair">lookup-pair</a>(keq) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">value</a>)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_emptyzy" href="#std_map_Map_2_emptyzy" class="verb">empty?</a> <span class="syntax">[</span> <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_emptyzy">empty?</a> <span class="syntax">}</span>
+
+    <blockquote id="std_map_Map_2_extract"> Extract an entry by key.
+ Returns the entry (if it exists), and the map with the entry removed.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_Map_2_extract" class="verb">extract</a>(keq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c k <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- *c k <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(v) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_extract_1">extract</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">key</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:keq <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <span class="label">&gt;pairs</span> <a class="noun" href="std_map.html#std_map_Map_2">Map</a>
+        <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map_1">map</a>:<a class="verb" href="std_map.html#std_map_KeyValuePair_2">value</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_Map_2_modifyzeentry"> Modify an entry, potentially deleting it or altering the key.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_Map_2_modifyzeentry" class="verb">modify-entry</a>(f, keq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c1 k <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(v) -- *c2 k <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(v),
+        *c1 k k -- *c1 <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c1 k <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- *c2 <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2_extract">extract</a>(keq) <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(
+            <span class="label">&gt;value</span> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="label">&gt;key</span> <a class="noun" href="std_map.html#std_map_KeyValuePair_2">KeyValuePair</a> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_map.html#std_map_Map_2">pairs</a>:<a class="verb" href="std_list.html#std_list_List_1_cons">cons</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a>
+        )
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_Map_2_createzeorzeupdate"> Create or update an entry.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_Map_2_createzeorzeupdate" class="verb">create-or-update</a>(f, g, keq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c1 -- *c2 v,
+            *c1 v -- *c2 v,
+        *c1 k k -- *c1 <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c1 k <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- *c2 <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2_modifyzeentry">modify-entry</a>(
+            <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(g), <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a>) <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>,
+            keq
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_map_1" href="#std_map_Map_2_map_1" class="verb">map</a>(f) <span class="syntax">[</span> *c |- (v1 -- v2) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v1) -- <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">/Map</a> <span class="label">@pairs</span>:<a class="verb" href="std_list.html#std_list_List_1_map_1">map</a>:<a class="verb" href="std_map.html#std_map_KeyValuePair_2_map_1">map</a>(f) <a class="noun" href="std_map.html#std_map_Map_2">Map</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_mapzepairs_1" href="#std_map_Map_2_mapzepairs_1" class="verb">map-pairs</a>(f) <span class="syntax">[</span> *c |- (k1 v1 -- k2 v2) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k1, v1) -- <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k2, v2) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">/Map</a> <span class="label">@pairs</span>:<a class="verb" href="std_list.html#std_list_List_1_map_1">map</a>:<a class="verb" href="std_map.html#std_map_KeyValuePair_2_mapzepair_1">map-pair</a>(f) <a class="noun" href="std_map.html#std_map_Map_2">Map</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_for_1" href="#std_map_Map_2_for_1" class="verb">for</a>(f) <span class="syntax">[</span> *c |- (v --) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">value</a> f)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_forzepairs_1" href="#std_map_Map_2_forzepairs_1" class="verb">for-pairs</a>(f) <span class="syntax">[</span> *c |- (k v --) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_for_1">for</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2_pair">pair</a> f)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_reversezeforzepairs_1" href="#std_map_Map_2_reversezeforzepairs_1" class="verb">reverse-for-pairs</a>(f) <span class="syntax">[</span> *c |- (k v --) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a> <a class="verb" href="std_list.html#std_list_List_1_reversezefor_1">reverse-for</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2_pair">pair</a> f)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_Map_2_filter_1" href="#std_map_Map_2_filter_1" class="verb">filter</a>(f) <span class="syntax">[</span> *c |- (v -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) -- <a class="type" href="std_map.html#std_map_Map_2">Map</a>(k, v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_Map_2">pairs</a>:<a class="verb" href="std_list.html#std_list_List_1_filter_1">filter</a>(<a class="verb" href="std_map.html#std_map_KeyValuePair_2">value</a> f)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_map_zaKeyValuePair_2" href="#std_map_zaKeyValuePair_2" class="type">+KeyValuePair</a>(k, +v) <span class="syntax">{</span>
+    <span class="label">key</span>: k
+    <span class="label">+value</span>: +v
+    --
+    <span class="decl macro">def</span> <a id="std_map_zaKeyValuePair_2_init" href="#std_map_zaKeyValuePair_2_init" class="verb">init</a> <span class="syntax">[</span> k +v -- <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">&gt;key</span> <span class="label">&gt;+value</span> <a class="noun" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_map_zaKeyValuePair_2_zafor_1" href="#std_map_zaKeyValuePair_2_zafor_1" class="verb">+for</a>(f) <span class="syntax">[</span> (*a +v -- *b) *a <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) -- *b <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">/+KeyValuePair</a> <span class="label">key&gt;</span> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="label">+value&gt;</span> f
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_zaKeyValuePair_2_rdrop" href="#std_map_zaKeyValuePair_2_rdrop" class="verb">rdrop</a>(del <span class="syntax">{</span> rdrop <span class="syntax">}</span>) <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_zaKeyValuePair_2_zafor_1">+for</a>(del) <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_zaKeyValuePair_2_zdzd" href="#std_map_zaKeyValuePair_2_zdzd" class="verb">==</a>(eq <span class="syntax">{</span> == <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*a +v +v -- *a +v +v <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *a <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) -- *a <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">!+a</span>:<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">+value</a>:<span class="label">@+a</span>:<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">+value</a>:eq
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_map_zaMap_2" href="#std_map_zaMap_2" class="type">+Map</a>(k, +v) <span class="syntax">{</span>
+    <span class="label">+pairs</span>: <a class="type" href="std_list.html#std_list_zaList_1">+List</a>(<a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v))
+    --
+    <span class="decl macro">def</span> <a id="std_map_zaMap_2_init" href="#std_map_zaMap_2_init" class="verb">init</a> <span class="syntax">[</span> -- <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_list.html#std_list_zaList_1_zaNil">+List.+Nil</a> <span class="label">&gt;+pairs</span> <a class="noun" href="std_map.html#std_map_zaMap_2">+Map</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zainsert"> Insert a key-value pair into the resource map
+ Shadows previous entries for the same key but does not delete them
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zainsert" class="verb">+insert</a> <span class="syntax">[</span> <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_map.html#std_map_zaMap_2">+pairs</a>:<a class="noun" href="std_list.html#std_list_zaList_1_zaCons">+Cons</a> <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zainsert_1"> Inserts the key and value returned by `f` into the map.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zainsert_1" class="verb">+insert</a>(f) <span class="syntax">[</span> (*a -- *b k +v) *a <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *b <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>(f <a class="verb" href="std_map.html#std_map_zaKeyValuePair_2_init">+KeyValuePair.init</a>) <a class="verb" href="std_map.html#std_map_zaMap_2_zainsert">+insert</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zadelete"> Removes all instances of the given key in the map
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zadelete" class="verb">+delete</a>(del <span class="syntax">{</span> rdrop <span class="syntax">}</span>, keq <span class="syntax">{</span> == <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c +v -- *c, *c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c k <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *c <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_zaMap_2">+pairs</a>:<a class="verb" href="std_list.html#std_list_zaList_1_zafilterzefor_2">+filter-for</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">key</a> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:keq), <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2_zafor_1">+for</a>:del) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zafindzepair"> Either calls `f` on the first pair in the map that matches the key, or calls `g`
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zafindzepair" class="verb">+find-pair</a>(f, g, keq <span class="syntax">{</span> == <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v) -- *d <a class="type" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a>(k, +v), *c -- *d, *c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c k <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *d <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_zaMap_2">+pairs</a>:<a class="verb" href="std_list.html#std_list_zaList_1_zafind_3">+find</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dipzu_1">dip_</a>(<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">key</a> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:keq), <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> f, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> g)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zafind"> Either calls `f` on the value in the map that matches the key, or calls `g`
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zafind" class="verb">+find</a>(f, g, keq <span class="syntax">{</span> == <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c +v -- *d +v, *c -- *d, *c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c k <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *d <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_zaMap_2_zafindzepair">+find-pair</a>(<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2">+value</a>:f, g, keq)
+    <span class="syntax">}</span>
+
+    <blockquote id="std_map_zaMap_2_zaupsert"> Find the first value in the map that matches the key (if any), replacing it with the returned resource
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_map_zaMap_2_zaupsert" class="verb">+upsert</a>(f, keq <span class="syntax">{</span> == <span class="syntax">}</span>) <span class="syntax">[</span>
+        (*c <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+v) -- *d +v, *c k k -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>)
+        *c k <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *d <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:<a class="verb" href="std_map.html#std_map_zaMap_2_zafind">+find</a>(<a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> f <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:<a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a>, <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> f <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a>, keq) <a class="verb" href="std_prelude.html#std_prelude_rswap">rswap</a>
+        <a class="verb" href="std_maybe.html#std_maybe_zaMaybe_1_zafor_1">+for</a>(<a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <span class="label">&gt;key</span> <span class="label">&gt;+value</span> <a class="noun" href="std_map.html#std_map_zaKeyValuePair_2">+KeyValuePair</a> <a class="verb" href="std_prelude.html#std_prelude_rswap">rswap</a> <a class="verb" href="std_map.html#std_map_zaMap_2_zainsert">+insert</a>) <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_map_zaMap_2_rdrop" href="#std_map_zaMap_2_rdrop" class="verb">rdrop</a>(f <span class="syntax">{</span> rdrop <span class="syntax">}</span>) <span class="syntax">[</span> (*c +v -- *c) *c <a class="type" href="std_map.html#std_map_zaMap_2">+Map</a>(k, +v) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_map.html#std_map_zaMap_2">/+Map</a> <span class="label">+pairs&gt;</span> <a class="verb" href="std_list.html#std_list_zaList_1_rdrop">rdrop</a>:<a class="verb" href="std_map.html#std_map_zaKeyValuePair_2_rdrop">rdrop</a>:f
+    <span class="syntax">}</span>
+
+<span class="syntax">}</span>
+</pre></div></body></html>

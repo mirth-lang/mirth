@@ -8,7 +8,7 @@ CCSAN=$(CC) -fsanitize=undefined -fsanitize=address
 
 SRCS=lib/std/* lib/arg-parser/* src/*
 
-.PHONY: default show showsan build buildsan debug update check checksan clean \
+.PHONY: default show showsan build buildsan debug update update-docs check checksan clean \
  install-vim install-code install-atom install profile play-snake test test-verify test-update \
  examples check-origin check-origin-fetch check-origin-build check-origin-diff check-origin-fast
 
@@ -27,8 +27,12 @@ build: bin/mirth0 bin/mirth1 bin/mirth2 bin/mirth1.c bin/mirth2.c bin/mirth3.c
 buildsan: bin/mirth0 bin/mirth1 bin/mirth2san bin/mirth1.c bin/mirth2.c bin/mirth3san.c
 debug: bin/mirth3debug
 
-update: bin/mirth0.c bin/mirth3.c
+update: bin/mirth0.c bin/mirth3.c update-docs
 	cp bin/mirth3.c bin/mirth0.c
+
+update-docs: bin/mirth2
+	rm -rf docs/*.html
+	bin/mirth2 examples/program.mth --docs docs -c
 
 check: bin/mirth0.c bin/mirth1.c bin/mirth2.c bin/mirth3.c
 	diff --strip-trailing-cr bin/mirth2.c bin/mirth3.c

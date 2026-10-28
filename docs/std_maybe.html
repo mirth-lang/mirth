@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.maybe</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<b>std.maybe</b>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_maybe" href="#std_maybe" class="module">std.maybe</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_list.html">std.list</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+
+<span class="decl macro">alias</span> <a id="std_maybe_Some" href="#std_maybe_Some" class="noun">Some</a> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Maybe.Some</a>
+<span class="decl macro">alias</span> <a id="std_maybe_None" href="#std_maybe_None" class="noun">None</a> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">Maybe.None</a>
+<span class="decl macro">alias</span> <a id="std_maybe_zaSome" href="#std_maybe_zaSome" class="noun">+Some</a> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Maybe.+Some</a>
+<span class="decl macro">alias</span> <a id="std_maybe_zaNone" href="#std_maybe_zaNone" class="noun">+None</a> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+Maybe.+None</a>
+
+<blockquote id="std_maybe_Maybe_1"> <b>Maybe(t)</b> is an optional value of type <b>t</b>.
+ It is either empty, or it holds a value of type <b>t</b>.
+</blockquote>
+<span class="decl macro">data</span> <a href="#std_maybe_Maybe_1" class="type">Maybe</a>(t) <span class="syntax">{</span>
+    <span class="literal">0</span> <a id="std_maybe_Maybe_1_None" href="#std_maybe_Maybe_1_None" class="noun">None</a>
+    <span class="literal">1</span> <a id="std_maybe_Maybe_1_Some" href="#std_maybe_Maybe_1_Some" class="noun">Some</a> <span class="syntax">[</span> t <span class="syntax">]</span>
+    --
+
+    <blockquote id="std_maybe_Maybe_1_len"> Return the number of items held (0 for <b>None</b>, 1 for <b>Some</b>).
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_len" class="verb">len</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1">enum-value</a> <a class="verb" href="std_number.html#std_prim_I64_nat">nat</a> <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_nonezy"> Is it empty?
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_nonezy" class="verb">none?</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1">enum-value</a> <a class="verb" href="std_prelude.html#std_prelude_0zd">0=</a> <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_somezy"> Is it non-empty?
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_somezy" class="verb">some?</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1">enum-value</a> <a class="verb" href="std_prelude.html#std_prelude_0zlzg">0<></a> <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_bool"> Convert to <b>Bool</b>. Same as <b>Maybe.some?</b>
+</blockquote>
+    <span class="decl macro">alias</span> <a href="#std_maybe_Maybe_1_bool" class="verb">bool</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">Maybe.some?</a>
+
+    <blockquote id="std_maybe_Maybe_1_zgBool"> Convert to <b>Bool</b>. Same as <b>Maybe.some?</b>
+</blockquote>
+    <span class="decl macro">alias</span> <a href="#std_maybe_Maybe_1_zgBool" class="verb">>Bool</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">Maybe.some?</a>
+
+    <blockquote id="std_maybe_Maybe_1_not"> Convert to <b>Bool</b> then negate it. Same as <b>Maybe.none?</b>
+</blockquote>
+    <span class="decl macro">alias</span> <a href="#std_maybe_Maybe_1_not" class="verb">not</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">Maybe.none?</a>
+
+    <blockquote id="std_maybe_Maybe_1_if_2"> Execute <b>f</b> if non-empty, and <b>g</b> if empty.
+ Same as converting to <b>Bool</b> and using <b>Bool.if(f,g)</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_if_2" class="verb">if</a>(f, g) <span class="syntax">[</span> (*x -- *y, *x -- *y) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *y <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(f, g) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_then_1"> Execute <b>f</b> if non-empty, otherwise do nothing.
+ Same as converting to <b>Bool</b> and using <b>Bool.then(f)</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_then_1" class="verb">then</a>(f) <span class="syntax">[</span> (*x -- *x) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_then_1">then</a>(f) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_else_1"> Execute <b>f</b> if empty, otherwise do nothing.
+ Same as converting to <b>Bool</b> and using <b>Bool.else(f)</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_else_1" class="verb">else</a>(f) <span class="syntax">[</span> (*x -- *x) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_else_1">else</a>(f) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_and_1"> Execute <b>f</b> if non-empty, otherwise return <b>False</b>.
+ Same as converting to <b>Bool</b> and using <b>Bool.and(f)</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_and_1" class="verb">and</a>(f) <span class="syntax">[</span> (*x -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_and_1">and</a>(f) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_or_1"> Execute <b>f</b> if empty, otherwise return <b>True</b>.
+ Same as converting to <b>Bool</b> and using <b>Bool.or(f)</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_or_1" class="verb">or</a>(f) <span class="syntax">[</span> (*x -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a> <a class="verb" href="std_prelude.html#std_prim_Bool_or_1">or</a>(f) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_ifzy_2"> Execute <b>f</b> with held value. Otherwise execute <b>g</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_ifzy_2" class="verb">if?</a>(f, g) <span class="syntax">[</span> (*a b -- *c, *a -- *c) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> g <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_thenzy_1"> Execute <b>f</b> with held value, otherwise do nothing.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_thenzy_1" class="verb">then?</a>(f) <span class="syntax">[</span> (*a b -- *a) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_elsezy_1"> Return held value, otherwise execute <b>f</b> to generate a replacement.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_elsezy_1" class="verb">else?</a>(f) <span class="syntax">[</span> (*a -- *a b) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) -- *a b <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_andzy_1"> Execute <b>f</b> with held value, otherwise return <b>None</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_andzy_1" class="verb">and?</a>(f) <span class="syntax">[</span> (*a b -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(c)) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(c) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_orzy_1"> Execute <b>f</b> if <b>Maybe(t)</b> is empty. Otherwise return <b>Maybe(t)</b> unchanged.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_orzy_1" class="verb">or?</a>(f) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> _ -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_unwrap_1"> Extract value out of <b>Maybe(t)</b>, or execute <b>f</b> if empty.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_unwrap_1" class="verb">unwrap</a>(f) <span class="syntax">[</span> (*a -- *a t) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *a t <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_zgList"> Convert <b>Maybe(t)</b> into a <b>List(t)</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_zgList" class="verb">>List</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- <a class="type" href="std_list.html#std_list_List_1">List</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_list.html#std_list_L0">L0</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="noun" href="std_list.html#std_list_L1">L1</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_zd"> Test two <b>Maybe(t)</b> values for equality.
+ Depends on an equality method <b>=</b> for <b>t</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_zd" class="verb">=</a>(eq <span class="syntax">{</span> = <span class="syntax">}</span>) <span class="syntax">[</span> (*c t t -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *c <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_nonezy">none?</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> eq, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a>) <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_compare"> Compare two <b>Maybe(t)</b> values.
+ Depends on a <b>compare</b> method for <b>t</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_compare" class="verb">compare</a>(cmp <span class="syntax">{</span> compare <span class="syntax">}</span>) <span class="syntax">[</span> (*c t t -- *c <a class="type" href="std_prelude.html#std_prelude_Comparison">Comparison</a>) *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *c <a class="type" href="std_prelude.html#std_prelude_Comparison">Comparison</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <span class="verb macro">match</span> <span class="syntax">{</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_prelude.html#std_prelude_Comparison_EQ">Comparison.EQ</a> <span class="syntax">}</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_prelude.html#std_prelude_Comparison_GT">Comparison.GT</a> <span class="syntax">}</span>
+        <span class="syntax">}</span> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="verb macro">match</span> <span class="syntax">{</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_prelude.html#std_prelude_Comparison_LT">Comparison.LT</a> <span class="syntax">}</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> cmp <span class="syntax">}</span>
+        <span class="syntax">}</span> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_map_1"> Transform held value via function.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_map_1" class="verb">map</a>(f) <span class="syntax">[</span> (*x a -- *x b) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_bind_1"> Transform held value via function, and flatten the result. This is a monadic bind.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_bind_1" class="verb">bind</a>(f) <span class="syntax">[</span> (*x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(a) -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_for_1"> Execute action on held value. Otherwise do nothing.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_for_1" class="verb">for</a>(f) <span class="syntax">[</span> (*x t -- *x) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_has_1"> Execute predicate on held value. Otherwise return <b>False</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_has_1" class="verb">has</a>(f) <span class="syntax">[</span> (*x t -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_all_1"> Execute predicate on held value. Otherwise return <b>True</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_all_1" class="verb">all</a>(f) <span class="syntax">[</span> (*x t -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *x <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_filter_1"> Run predicate on held value, discarding held value if predicate returns false.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_filter_1" class="verb">filter</a>(f) <span class="syntax">[</span> (*a t -- *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>(f) <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>) <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_map2_1"> Combine and transform held values of two <b>Maybe</b> values via a function.
+ Return <b>None</b> if any of the values are <b>None</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_map2_1" class="verb">map2</a>(f) <span class="syntax">[</span> (*c x y -- *c z) *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(x) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(y) -- *c <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(z) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> ->
+            <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <span class="verb macro">match</span> <span class="syntax">{</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+                <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> f <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+            <span class="syntax">}</span>
+        <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_zzip_1"> Combine and transform held values of two <b>Maybe</b> values via a function.
+ Return <b>None</b> if any of the values are <b>None</b>. Same as <b>Maybe.map2</b>.
+</blockquote>
+    <span class="decl macro">alias</span> <a href="#std_maybe_Maybe_1_zzip_1" class="verb">zip</a>(f) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map2_1">Maybe.map2</a>
+
+    <blockquote id="std_maybe_Maybe_1_zzip"> Combine held values on two <b>Maybe</b> values into a tuple.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_zzip" class="verb">zip</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(x) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(y) -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<span class="syntax">[</span> x y <span class="syntax">]</span>) <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_map2_1">map2</a>(<a class="verb" href="std_prelude.html#std_prelude_pack2">pack2</a>) <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_Maybe_1_reprzj"> Output code-like string representation of <b>Maybe(t)</b>.
+ Depends on a <b>repr;</b> method for held value.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_Maybe_1_reprzj" class="verb">repr;</a>(f <span class="syntax">{</span> repr; <span class="syntax">}</span>) <span class="syntax">[</span> *x <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- (t --) <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(t) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_None">None</a> -> <span class="literal">"None"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_Maybe_1_Some">Some</a> -> f <span class="literal">" Some"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_zaMaybe_1"> <b>+Maybe(+t)</b> is an optional resource of type <b>+t</b>.
+ It is either empty or holds a resource of type <b>+t</b>.
+</blockquote>
+<span class="decl macro">data</span> <a href="#std_maybe_zaMaybe_1" class="type">+Maybe</a>(+t) <span class="syntax">{</span>
+    <span class="literal">0</span> <a id="std_maybe_zaMaybe_1_zaNone" href="#std_maybe_zaMaybe_1_zaNone" class="noun">+None</a>
+    <span class="literal">1</span> <a id="std_maybe_zaMaybe_1_zaSome" href="#std_maybe_zaMaybe_1_zaSome" class="noun">+Some</a> <span class="syntax">[</span> +t <span class="syntax">]</span>
+    --
+
+    <blockquote id="std_maybe_zaMaybe_1_zanonezy"> Is the resource empty?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zanonezy" class="verb">+none?</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_prelude.html#std_prelude_Yes">Yes</a> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> <a class="noun" href="std_prelude.html#std_prelude_No">No</a> <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zasomezy"> Is the resource non-empty?
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zasomezy" class="verb">+some?</a> <span class="syntax">[</span> <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_prelude.html#std_prelude_No">No</a> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> <a class="noun" href="std_prelude.html#std_prelude_Yes">Yes</a> <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zaif_2"> Execute <b>f</b> with held resource, otherwise execute <b>g</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zaif_2" class="verb">+if</a>(f, g) <span class="syntax">[</span> (*a +b -- *c, *a -- *c) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- *c <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> g <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zathen_1"> Execute <b>f</b> with held resource, otherwise do nothing.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zathen_1" class="verb">+then</a>(f) <span class="syntax">[</span> (*a +b -- *a) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zaelse_1"> Return held resource, otherwise execute <b>f</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zaelse_1" class="verb">+else</a>(f) <span class="syntax">[</span> (*a -- *a +b) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- *a +b <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> f <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zaand_1"> Execute <b>f</b> with held resource, otherwise return <b>+None</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zaand_1" class="verb">+and</a>(f) <span class="syntax">[</span> (*a +b -- *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+c)) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+c) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zaor_1"> Execute <b>f</b> if empty, otherwise return <b>+Maybe(t)</b> as is.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zaor_1" class="verb">+or</a>(f) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b)) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zamap_1"> Transform held resource via function.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zamap_1" class="verb">+map</a>(f) <span class="syntax">[</span> *a |- (+b -- +c) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+c) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zabind_1"> Transform held resource via function, and flatten the result. Same as <b>+Maybe.+and</b>
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zabind_1" class="verb">+bind</a>(f) <span class="syntax">[</span> *a |- (+b -- <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+c)) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+c) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zafor_1"> Execute action with held resource. Otherwise do nothing.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zafor_1" class="verb">+for</a>(f) <span class="syntax">[</span> *a |- (+b --) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="verb" href="std_prelude.html#std_prelude_id">id</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zahas_1"> Run predicate over held resource, otherwise return <b>False</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zahas_1" class="verb">+has</a>(f) <span class="syntax">[</span> (*a +b |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_zaall_1"> Run predicate over held resource, otherwise return <b>True</b>.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_zaall_1" class="verb">+all</a>(f) <span class="syntax">[</span> (*a +b |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>) *a <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+b) |- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_rdrop"> Drop this resource.
+ Depends on an <b>rdrop</b> method for held resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_rdrop" class="verb">rdrop</a>(f <span class="syntax">{</span> rdrop <span class="syntax">}</span>) <span class="syntax">[</span> *a |- (+t --) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <blockquote id="std_maybe_zaMaybe_1_rdup"> Duplicate this resource.
+ Depends on an <b>rdup</b> method for held resource.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_maybe_zaMaybe_1_rdup" class="verb">rdup</a>(f <span class="syntax">{</span> rdup <span class="syntax">}</span>) <span class="syntax">[</span> *a |- (+t -- +t +t) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) -- <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(+t) <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> -> f <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:<a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaSome">+Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> -> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a> <a class="noun" href="std_maybe.html#std_maybe_zaMaybe_1_zaNone">+None</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_whilezesome_2"> Repeat loop while <b>f</b> returns <b>Some</b>, and use held value in <b>g</b>.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_whilezesome_2" class="verb">while-some</a>(f, g) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b), *a b -- *a) *a -- *a <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prelude_while_1">while</a>(f <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(g <a class="noun" href="std_prelude.html#std_prelude_True">True</a>, <a class="noun" href="std_prelude.html#std_prelude_False">False</a>))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_whilezenone_2"> Repeat loop until <b>f</b> returns <b>Some</b>, returning held value.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_whilezenone_2" class="verb">while-none</a>(f, g) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b), *a -- *a) *a -- *a b <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="verb" href="std_prelude.html#std_prelude_while_1">while</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> f <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_if_2">if</a>(<a class="noun" href="std_prelude.html#std_prelude_False">False</a>, <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:g <a class="noun" href="std_prelude.html#std_prelude_True">True</a>))
+    <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_unwrap_1">unwrap</a>(<a class="verb" href="std_prelude.html#std_prelude_impossiblezx">impossible!</a>)
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_whilezenone_1"> Repeat loop until <b>f</b> returns <b>Some</b>, returning held value.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_whilezenone_1" class="verb">while-none</a>(f) <span class="syntax">[</span> (*a -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b)) *a -- *a b <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <a class="verb" href="std_prelude.html#std_prelude_until_1">until</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> f <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_somezy">some?</a>) <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_unwrap_1">unwrap</a>(<a class="verb" href="std_prelude.html#std_prelude_impossiblezx">impossible!</a>)
+<span class="syntax">}</span>
+
+<blockquote id="std_prim_Bool_zgMaybe_1"> Turn <b>Bool</b> into a <b>Maybe</b> by supplying held value via a function <b>f</b>.
+</blockquote>
+<span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Bool_zgMaybe_1" class="verb">Bool.>Maybe</a>(f) <span class="syntax">[</span> (*a -- *a b) *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> -- *a <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(f <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+<span class="syntax">}</span>
+
+<blockquote id="std_prim_Bool_zgMaybe_2"> Turn <b>Bool</b> into a <b>Maybe</b> by supplying held value via a function <b>f</b>, and a backup action <b>g</b>.
+</blockquote>
+<span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_Bool_zgMaybe_2" class="verb">Bool.>Maybe</a>(f, g) <span class="syntax">[</span> (*a -- *b c, *a -- *b) *a <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> -- *b <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(c) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(f <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>, g <a class="noun" href="std_maybe.html#std_maybe_None">None</a>)
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_3"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p</b> returns a <b>Some</b> then execute <b>f</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_3" class="verb">cond?</a>(p, f, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b), *x b -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prelude_sip_1">sip</a>:p <a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_nip">nip</a> f, g)
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_5"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_5" class="verb">cond?</a>(p1, f1, p2, f2, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, g))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_7"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_7" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, g)))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_9"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_9" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, p4, f4, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b4), *x b4 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p4, f4, g))))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_11"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+ If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_11" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, p4, f4, p5, f5, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b4), *x b4 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b5), *x b5 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p4, f4, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p5, f5, g)))))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_13"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+ If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+ If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_13" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, p4, f4, p5, f5, p6, f6, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b4), *x b4 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b5), *x b5 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b6), *x b6 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p4, f4, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p5, f5, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p6, f6, g))))))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_15"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+ If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+ If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+ If <b>p7</b> returns a <b>Some</b> then execute <b>f7</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_15" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, p4, f4, p5, f5, p6, f6, p7, f7, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b4), *x b4 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b5), *x b5 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b6), *x b6 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b7), *x b7 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p4, f4, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p5, f5, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p6, f6, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p7, f7, g)))))))
+<span class="syntax">}</span>
+
+<blockquote id="std_maybe_condzy_17"> Conditional expression with <b>Maybe</b>-valued predicates.
+ If <b>p1</b> returns a <b>Some</b> then execute <b>f1</b> with its value.
+ If <b>p2</b> returns a <b>Some</b> then execute <b>f2</b> with its value.
+ If <b>p3</b> returns a <b>Some</b> then execute <b>f3</b> with its value.
+ If <b>p4</b> returns a <b>Some</b> then execute <b>f4</b> with its value.
+ If <b>p5</b> returns a <b>Some</b> then execute <b>f5</b> with its value.
+ If <b>p6</b> returns a <b>Some</b> then execute <b>f6</b> with its value.
+ If <b>p7</b> returns a <b>Some</b> then execute <b>f7</b> with its value.
+ If <b>p8</b> returns a <b>Some</b> then execute <b>f8</b> with its value.
+ Otherwise execute <b>g</b> as a default action.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_maybe_condzy_17" class="verb">cond?</a>(p1, f1, p2, f2, p3, f3, p4, f4, p5, f5, p6, f6, p7, f7, p8, f8, g) <span class="syntax">[</span>
+    (
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b1), *x b1 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b2), *x b2 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b3), *x b3 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b4), *x b4 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b5), *x b5 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b6), *x b6 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b7), *x b7 -- *y,
+        *x a -- *x <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(b8), *x b8 -- *y,
+        *x a -- *y
+    ) *x a -- *y
+<span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p1, f1, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p2, f2, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p3, f3, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p4, f4,
+    <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p5, f5, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p6, f6, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p7, f7, <a class="verb" href="std_maybe.html#std_maybe_condzy_3">cond?</a>(p8, f8, g))))))))
+<span class="syntax">}</span>
+</pre></div></body></html>

@@ -8,7 +8,7 @@ Useful Links:
 
 - Main repository: [codeberg.org/typeswitch/mirth](https://codeberg.org/typeswitch/mirth)
 - Issue tracker: [codeberg.org/typeswitch/mirth/issues](https://codeberg.org/typeswitch/mirth/issues)
-- Mirrors (may not be up-to-date):
+- Mirrors (may be older versions):
     - Github: [github.com/mirth-lang/mirth](https://github.com/mirth-lang/mirth)
     - sourcehut: [git.sr.ht/~typeswitch/mirth](https://git.sr.ht/~typeswitch/mirth)
 

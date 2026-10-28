@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.posix</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<a class="module" href="std_file.html">std.file</a>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<b>std.posix</b>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_posix" href="#std_posix" class="module">std.posix</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_ctypes.html">std.ctypes</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_path.html">std.path</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_result.html">std.result</a>
+
+<span class="decl macro">struct</span> <a id="std_posix_zaFileDescriptor" href="#std_posix_zaFileDescriptor" class="type">+FileDescriptor</a> <span class="syntax">{</span>
+    <span class="type">CInt</span>
+    --
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_Stdin" href="#std_posix_zaFileDescriptor_Stdin" class="noun">Stdin</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">0</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_Stdout" href="#std_posix_zaFileDescriptor_Stdout" class="noun">Stdout</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">1</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_Stderr" href="#std_posix_zaFileDescriptor_Stderr" class="noun">Stderr</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">]</span> <span class="syntax">{</span> <span class="literal">2</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">}</span>
+
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_rawzefd" href="#std_posix_zaFileDescriptor_rawzefd" class="verb">raw-fd</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> |- <span class="type">CInt</span> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> -> <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_iszestdinzy" href="#std_posix_zaFileDescriptor_iszestdinzy" class="verb">is-stdin?</a> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_rawzefd">raw-fd</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <span class="literal">0</span> <a class="verb" href="std_number.html#ZB2_std_prim_Intstd_prim_Int_zd">=</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_iszestdoutzy" href="#std_posix_zaFileDescriptor_iszestdoutzy" class="verb">is-stdout?</a> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_rawzefd">raw-fd</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <span class="literal">1</span> <a class="verb" href="std_number.html#ZB2_std_prim_Intstd_prim_Int_zd">=</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_iszestderrzy" href="#std_posix_zaFileDescriptor_iszestderrzy" class="verb">is-stderr?</a> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_rawzefd">raw-fd</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <span class="literal">2</span> <a class="verb" href="std_number.html#ZB2_std_prim_Intstd_prim_Int_zd">=</a> <span class="syntax">}</span>
+
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_rdupzeunsafe" href="#std_posix_zaFileDescriptor_rdupzeunsafe" class="verb">rdup-unsafe</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> |- <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_rawzefd">raw-fd</a> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_zaFileDescriptor_rdropzeunsafe" href="#std_posix_zaFileDescriptor_rdropzeunsafe" class="verb">rdrop-unsafe</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> -- <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> -> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">patch</span> <a id="std_prim_zaWorld" href="#std_prim_zaWorld" class="type">+World</a> <span class="syntax">{</span>
+    <span class="decl macro">external</span> <span class="syntax">{</span>
+        <span class="literal">"char* strerror(int);"</span>
+        <span class="literal">"static const char* posix_strerror(int e) { return strerror(e); }"</span>
+        <a id="std_prim_zaWorld_rawzeposixzestrerrorzx" href="#std_prim_zaWorld_rawzeposixzestrerrorzx" class="verb">raw-posix-strerror!</a> -> posix_strerror <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="type">CInt</span> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> <span class="syntax">]</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_prim_zaWorld_posixzestrerrorzx" href="#std_prim_zaWorld_posixzestrerrorzx" class="verb">posix-strerror!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_posix.html#std_posix_Errno_cint">cint</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_rawzeposixzestrerrorzx">raw-posix-strerror!</a> <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="noun" href="std_str.html#std_prim_Str_CloneCStr">Str.CloneCStr</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">external</span> <a id="std_prim_zaWorld_rawzeposixzeexitzx" href="#std_prim_zaWorld_rawzeposixzeexitzx" class="verb">raw-posix-exit!</a> -> exit <span class="syntax">[</span> *a <span class="type">CInt</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <span class="syntax">]</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_prim_zaWorld_posixzeexitzx" href="#std_prim_zaWorld_posixzeexitzx" class="verb">posix-exit!</a> <span class="syntax">[</span> *a <a class="type" href="std_number.html#std_prim_Int">Int</a> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> -- *b <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_rawzeposixzeexitzx">raw-posix-exit!</a> <span class="syntax">}</span>
+
+    <span class="decl macro">external</span> <span class="syntax">{</span>
+        <span class="literal">"static int posix_open (const char* path, int flags, int mode) { return open(path, flags, mode); }"</span>
+        <a id="std_prim_zaWorld_rawzeposixzeopenzx" href="#std_prim_zaWorld_rawzeposixzeopenzx" class="verb">raw-posix-open!</a> -> posix_open <span class="syntax">[</span>
+            <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="label">path</span>: <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> <span class="label">flags</span>: <span class="type">CInt</span> <span class="label">mode</span>: <span class="type">CInt</span> --
+            <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="type">CInt</span>
+        <span class="syntax">]</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_prim_zaWorld_posixzeopenzx" href="#std_prim_zaWorld_posixzeopenzx" class="verb">posix-open!</a> <span class="syntax">[</span>
+        <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="label">path</span>: <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="label">flags</span>: <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <span class="label">mode</span>: <a class="type" href="std_posix.html#std_posix_FileMode">FileMode</a> --
+        <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_maybe.html#std_maybe_zaMaybe_1">+Maybe</a>(<a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a>)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">path&gt;</span> <a class="verb" href="std_path.html#std_path_Path_str">str</a> <a class="verb" href="std_str.html#std_prim_Str_withzecstr_1">with-cstr</a>(<span class="label">&gt;path</span>
+            <span class="label">@mode</span>:<a class="verb" href="std_posix.html#std_posix_FileMode_cint">cint</a>
+            <span class="label">@flags</span>:<a class="verb" href="std_posix.html#std_posix_OpenFlags_cint">cint</a>
+            <a class="verb" href="std_posix.html#std_prim_zaWorld_rawzeposixzeopenzx">raw-posix-open!</a>
+            <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <a class="verb" href="std_prelude.html#std_prelude_0zl">0<</a> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(<a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="noun" href="std_maybe.html#std_maybe_zaNone">+None</a>, <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <a class="noun" href="std_maybe.html#std_maybe_zaSome">+Some</a>)
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">external</span> <a id="std_prim_zaWorld_rawzeposixzeclosezx" href="#std_prim_zaWorld_rawzeposixzeclosezx" class="verb">raw-posix-close!</a> -> close <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="type">CInt</span> <span class="syntax">]</span>
+
+    <blockquote id="std_prim_zaWorld_posixzeclosezx"> Returns True if an error occured.
+</blockquote>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a href="#std_prim_zaWorld_posixzeclosezx" class="verb">posix-close!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_posix.html#std_prim_zaWorld_rawzeposixzeclosezx">raw-posix-close!</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <a class="verb" href="std_prelude.html#std_prelude_0zl">0<</a>
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">patch</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="syntax">{</span>
+    <span class="decl macro">external</span> <a id="std_prelude_zaUnsafe_rawzeposixzereadzx" href="#std_prelude_zaUnsafe_rawzeposixzereadzx" class="verb">raw-posix-read!</a> -> read <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> |- <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="label">size</span>: <span class="type">CUSize</span> -- <span class="type">CInt</span> <span class="syntax">]</span>
+    <span class="decl macro">external</span> <a id="std_prelude_zaUnsafe_rawzeposixzewritezx" href="#std_prelude_zaUnsafe_rawzeposixzewritezx" class="verb">raw-posix-write!</a> -> write <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> |- <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_ctypes_CStr">CStr</a> <span class="label">size</span>: <span class="type">CUSize</span> -- <span class="type">CInt</span> <span class="syntax">]</span>
+
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_prelude_zaUnsafe_posixzereadzx" href="#std_prelude_zaUnsafe_posixzereadzx" class="verb">posix-read!</a> <span class="syntax">[</span>
+        <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> --
+        <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <a class="type" href="std_result.html#std_result_Result_2">Result</a>(<a class="type" href="std_posix.html#std_posix_Errno">Errno</a>, <a class="type" href="std_number.html#std_prim_Nat">Nat</a>)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">@size</span>:<a class="verb" href="std_ctypes.html#std_prim_Nat_cusizze">cusize</a>
+        <a class="verb" href="std_posix.html#std_prelude_zaUnsafe_rawzeposixzereadzx">raw-posix-read!</a>
+        <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <a class="verb" href="std_number.html#std_prim_Int_natzeif_2">nat-if</a>(<a class="noun" href="std_result.html#std_result_Ok">Ok</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzeerrnozx">posix-errno!</a> <a class="noun" href="std_result.html#std_result_Err">Err</a>)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_prelude_zaUnsafe_posixzewritezx" href="#std_prelude_zaUnsafe_posixzewritezx" class="verb">posix-write!</a> <span class="syntax">[</span>
+        <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> --
+        <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <a class="type" href="std_result.html#std_result_Result_2">Result</a>(<a class="type" href="std_posix.html#std_posix_Errno">Errno</a>, <a class="type" href="std_number.html#std_prim_Nat">Nat</a>)
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="label">@ptr</span>:<a class="verb" href="std_ctypes.html#std_prim_Ptr_cstr">cstr</a> <span class="label">@size</span>:<a class="verb" href="std_ctypes.html#std_prim_Nat_cusizze">cusize</a>
+        <a class="verb" href="std_posix.html#std_prelude_zaUnsafe_rawzeposixzewritezx">raw-posix-write!</a>
+        <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <a class="verb" href="std_number.html#std_prim_Int_natzeif_2">nat-if</a>(<a class="noun" href="std_result.html#std_result_Ok">Ok</a>, <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzeerrnozx">posix-errno!</a> <a class="noun" href="std_result.html#std_result_Err">Err</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">inline</span> <span class="decl macro">struct</span> <a id="std_posix_FileMode" href="#std_posix_FileMode" class="type">FileMode</a> <span class="syntax">{</span>
+    <span class="type">CInt</span>
+    --
+    <span class="decl macro">def</span> <a id="std_posix_FileMode_None" href="#std_posix_FileMode_None" class="noun">None</a> <span class="syntax">{</span> <span class="literal">0</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_FileMode">FileMode</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_FileMode_Default" href="#std_posix_FileMode_Default" class="noun">Default</a> <span class="syntax">{</span> <span class="literal">438</span> <a class="verb" href="std_posix.html#std_prim_Int_zgFileMode">>FileMode</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_posix_FileMode_cint" href="#std_posix_FileMode_cint" class="verb">cint</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_FileMode">FileMode</a> -- <span class="type">CInt</span> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_FileMode">/FileMode</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_FileMode_int" href="#std_posix_FileMode_int" class="verb">int</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_FileMode">FileMode</a> -- <a class="type" href="std_number.html#std_prim_Int">Int</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_FileMode_cint">cint</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_FileMode_u16" href="#std_posix_FileMode_u16" class="verb">u16</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_FileMode">FileMode</a> -- <a class="type" href="std_number.html#std_prim_U16">U16</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_FileMode_int">int</a> <a class="verb" href="std_number.html#std_prim_Int_u16">u16</a> <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_prim_CInt_zgFileMode" href="#std_prim_CInt_zgFileMode" class="verb">CInt.>FileMode</a> <span class="syntax">{</span> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_prim_Int_zgFileMode" href="#std_prim_Int_zgFileMode" class="verb">Int.>FileMode</a> <span class="syntax">{</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_FileMode">FileMode</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_prim_U16_zgFileMode" href="#std_prim_U16_zgFileMode" class="verb">U16.>FileMode</a> <span class="syntax">{</span> <a class="verb" href="std_number.html#std_prim_U16_int">int</a> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_FileMode">FileMode</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_posix_OpenFlags" href="#std_posix_OpenFlags" class="type">OpenFlags</a> <span class="syntax">{</span>
+    <span class="type">CInt</span>
+    --
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_OpenFlags_cint" href="#std_posix_OpenFlags_cint" class="verb">cint</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> -- <span class="type">CInt</span> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_OpenFlags">/OpenFlags</a> <span class="syntax">}</span>
+    <span class="decl macro">inline</span> <span class="decl macro">def</span> <a id="std_posix_OpenFlags_u64" href="#std_posix_OpenFlags_u64" class="verb">u64</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> -- <a class="type" href="std_number.html#std_prim_U64">U64</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_OpenFlags_cint">cint</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_int">int</a> <a class="verb" href="std_number.html#std_prim_Int_u64">u64</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_OpenFlags_U64" href="#std_posix_OpenFlags_U64" class="noun">U64</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_U64">U64</a> -- <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_number.html#std_prim_U64_int">int</a> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_OpenFlags_None" href="#std_posix_OpenFlags_None" class="noun">None</a> <span class="syntax">{</span> <span class="literal">0</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_posix_OpenFlags_or" href="#std_posix_OpenFlags_or" class="verb">or</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> -- <a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_posix.html#std_posix_OpenFlags_u64">u64</a> <a class="verb" href="std_number.html#std_prim_U64_or">or</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags_U64">OpenFlags.U64</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_posix_Errno" href="#std_posix_Errno" class="type">Errno</a> <span class="syntax">{</span>
+    <span class="type">CInt</span>
+    --
+    <span class="decl macro">inline</span> <span class="syntax">{</span>
+        <span class="decl macro">def</span> <a id="std_prim_CInt_zgErrno" href="#std_prim_CInt_zgErrno" class="verb">CInt.>Errno</a> <span class="syntax">[</span> <span class="type">CInt</span> -- <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_cint" href="#std_posix_Errno_cint" class="verb">cint</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <span class="type">CInt</span> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_Errno">/Errno</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_i64" href="#std_posix_Errno_i64" class="verb">i64</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_number.html#std_prim_I64">I64</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_Errno_cint">cint</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_i64">i64</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_compare" href="#std_posix_Errno_compare" class="verb">compare</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_prelude.html#std_prelude_Comparison">Comparison</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_posix.html#std_posix_Errno_i64">i64</a> <a class="verb" href="std_number.html#ZB2_std_prim_I64std_prim_I64_compare">compare</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_zd" href="#std_posix_Errno_zd" class="verb">=</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_posix.html#std_posix_Errno_i64">i64</a> <a class="verb" href="std_number.html#ZB2_std_prim_I64std_prim_I64_zd">=</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_zl" href="#std_posix_Errno_zl" class="verb"><</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_posix.html#std_posix_Errno_i64">i64</a> <a class="verb" href="std_number.html#ZB2_std_prim_I64std_prim_I64_zl"><</a> <span class="syntax">}</span>
+        <span class="decl macro">def</span> <a id="std_posix_Errno_zlzd" href="#std_posix_Errno_zlzd" class="verb"><=</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> -- <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_on2_1">on2</a>:<a class="verb" href="std_posix.html#std_posix_Errno_i64">i64</a> <a class="verb" href="std_number.html#ZB2_std_prim_I64std_prim_I64_zlzd"><=</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">external</span> <span class="syntax">{</span>
+        <span class="literal">"#include <errno.h>"</span>
+        <span class="literal">"static int posix_errno (void) { return errno; }"</span>
+        <a id="std_prelude_zaUnsafe_posixzeerrnozx" href="#std_prelude_zaUnsafe_posixzeerrnozx" class="verb">+Unsafe.posix-errno!</a> -> posix_errno <span class="syntax">[</span> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_posix_Errno_reprzj" href="#std_posix_Errno_reprzj" class="verb">repr;</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> -- <a class="type" href="std_str.html#std_str_zaStr">+Str</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_posix.html#std_posix_Errno_cint">cint</a> <a class="verb" href="std_ctypes.html#std_prim_CInt_reprzj">repr;</a> <span class="literal">" Errno"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+<span class="syntax">}</span>
+</pre></div></body></html>

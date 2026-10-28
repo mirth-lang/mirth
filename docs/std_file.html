@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>std.file</title>
+<style>
+:root {
+  color-scheme: dark ;
+}
+
+body {
+  background-color: light-dark(#DDD, #333);
+  color: light-dark(#111, #EEE);
+}
+
+body > div {
+  float: left;
+  height: 100vh;
+  overflow: scroll;
+  margin: 0;
+}
+
+body > div#index {
+  width: 160px;
+}
+
+body > div#code {
+  width: calc(100% - 160px);
+}
+
+body { margin: 0; }
+body > div > pre { margin: 10px; }
+
+a.module { text-decoration: none; color: light-dark(brown, khaki); }
+a.module:hover { text-decoration: underline dotted; }
+
+.verb { color: light-dark(blue, lightblue); }
+a.verb { text-decoration: none; }
+a.verb:hover { text-decoration: underline dotted; }
+
+.noun { color: light-dark(green, lightgreen); }
+a.noun { text-decoration: none; }
+a.noun:hover { text-decoration: underline dotted; }
+
+.type { color: light-dark(red, lightpink); }
+a.type { text-decoration: none; }
+a.type:hover { text-decoration: underline dotted; }
+
+.label { color: light-dark(purple, violet); }
+.literal { color: light-dark(darkgreen, lightgrey); }
+
+.syntax { font-weight: bold;  }
+.macro { font-weight: bold; }
+
+#code details {
+  display: inline;
+}
+
+#code summary {
+  display: inline;
+}
+
+#code details[open] {
+}
+
+#code details[open] > summary > span.open-hide {
+  display:none;
+}
+
+#code details > summary > span.close-hide {
+  display:none;
+}
+
+#code details[open] > summary > span.close-hide {
+  display:inline;
+}
+#code blockquote {
+  display: inline-block;
+  border-left: 1px dotted grey;
+  padding-left: 0.2em;
+  padding-bottom: 0.4em;
+  padding-top: 0.4em;
+  margin: 0;
+  color: light-dark(grey, lightgrey);
+}
+.atom > .type-info { display:none; }
+.atom:hover > .type-info { display:inline-block; offset:0 30px; color:grey; }
+</style>
+</head>
+<body>
+<div id="index"><pre><a class="module" href="examples_program.html">examples.program</a>
+<a class="module" href="std_array.html">std.array</a>
+<a class="module" href="std_buffer.html">std.buffer</a>
+<a class="module" href="std_byte.html">std.byte</a>
+<a class="module" href="std_ctypes.html">std.ctypes</a>
+<a class="module" href="std_either.html">std.either</a>
+<b>std.file</b>
+<a class="module" href="std_input.html">std.input</a>
+<a class="module" href="std_list.html">std.list</a>
+<a class="module" href="std_map.html">std.map</a>
+<a class="module" href="std_maybe.html">std.maybe</a>
+<a class="module" href="std_number.html">std.number</a>
+<a class="module" href="std_output.html">std.output</a>
+<a class="module" href="std_path.html">std.path</a>
+<a class="module" href="std_posix.html">std.posix</a>
+<a class="module" href="std_prelude.html">std.prelude</a>
+<a class="module" href="std_result.html">std.result</a>
+<a class="module" href="std_set.html">std.set</a>
+<a class="module" href="std_str.html">std.str</a>
+<a class="module" href="std_world.html">std.world</a>
+</pre></div>
+<div id="code"><pre><span class="decl macro syntax">module</span> <a id="std_file" href="#std_file" class="module">std.file</a>
+
+<span class="decl macro syntax">import</span> <a class="module" href="std_prelude.html">std.prelude</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_path.html">std.path</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_str.html">std.str</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_world.html">std.world</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_input.html">std.input</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_output.html">std.output</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_posix.html">std.posix</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_ctypes.html">std.ctypes</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_maybe.html">std.maybe</a>
+<span class="decl macro syntax">import</span> <a class="module" href="std_result.html">std.result</a>
+
+<span class="decl macro">data</span> <a id="std_file_IOError" href="#std_file_IOError" class="type">IOError</a> <span class="syntax">{</span>
+    <a id="std_file_IOError_OpenFailed" href="#std_file_IOError_OpenFailed" class="noun">OpenFailed</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    <a id="std_file_IOError_CreateFailed" href="#std_file_IOError_CreateFailed" class="noun">CreateFailed</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    <a id="std_file_IOError_CreateUnsupported" href="#std_file_IOError_CreateUnsupported" class="noun">CreateUnsupported</a> <span class="syntax">[</span> <a class="type" href="std_path.html#std_path_Path">Path</a> <span class="syntax">]</span>
+    <a id="std_file_IOError_CloseFailed" href="#std_file_IOError_CloseFailed" class="noun">CloseFailed</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    <a id="std_file_IOError_ReadFailed" href="#std_file_IOError_ReadFailed" class="noun">ReadFailed</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    <a id="std_file_IOError_WriteFailed" href="#std_file_IOError_WriteFailed" class="noun">WriteFailed</a> <span class="syntax">[</span> <a class="type" href="std_number.html#std_prim_Nat">Nat</a> <a class="type" href="std_posix.html#std_posix_Errno">Errno</a> <span class="syntax">]</span>
+    --
+    <span class="decl macro">def</span> <a id="std_file_IOError_messagezj" href="#std_file_IOError_messagezj" class="verb">message;</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- <a class="type" href="std_file.html#std_file_IOError">IOError</a> -- <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_OpenFailed">OpenFailed</a> -> <span class="literal">"Failed to open "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_path.html#std_path_Path_pathzj">path;</a> <span class="literal">": "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzestrerrorzx">posix-strerror!</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_CreateFailed">CreateFailed</a> -> <span class="literal">"Failed to create "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_prelude.html#std_prelude_dip_1">dip</a>:<a class="verb" href="std_path.html#std_path_Path_pathzj">path;</a> <span class="literal">": "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzestrerrorzx">posix-strerror!</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_CreateUnsupported">CreateUnsupported</a> -> <span class="literal">"Failed to create "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_path.html#std_path_Path_pathzj">path;</a> <span class="literal">": Unsupported platform"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_CloseFailed">CloseFailed</a> -> <span class="literal">"Close file failed: "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzestrerrorzx">posix-strerror!</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_ReadFailed">ReadFailed</a> -> <span class="literal">"Failed to read from file: "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzestrerrorzx">posix-strerror!</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_file.html#std_file_IOError_WriteFailed">WriteFailed</a> -> <span class="literal">"Failed to write to file: "</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzestrerrorzx">posix-strerror!</a> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a> <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="syntax">}</span>
+    <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_file_IOError_message" href="#std_file_IOError_message" class="verb">message</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_file.html#std_file_IOError">IOError</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>:<a class="verb" href="std_file.html#std_file_IOError_messagezj">message;</a>
+    <span class="syntax">}</span>
+
+<span class="syntax">}</span>
+
+<span class="decl macro">struct</span> <a id="std_file_zaFile" href="#std_file_zaFile" class="type">+File</a> <span class="syntax">{</span>
+    <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a>
+    <span class="label">owned</span>: <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a>
+    --
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_withzefd_1" href="#std_file_zaFile_withzefd_1" class="verb">with-fd</a>(f) <span class="syntax">[</span>
+        (*a <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> -- *b <span class="label">+fd</span>: <a class="type" href="std_posix.html#std_posix_zaFileDescriptor">+FileDescriptor</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a>)
+        *a <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> -- *b <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a>
+    <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_file.html#std_file_zaFile">+fd</a>(<span class="label">!+fd</span>:f)
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_iszestdinzy" href="#std_file_zaFile_iszestdinzy" class="verb">is-stdin?</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_file.html#std_file_zaFile">+fd</a>:<a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_iszestdinzy">is-stdin?</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_file_zaFile_iszestdoutzy" href="#std_file_zaFile_iszestdoutzy" class="verb">is-stdout?</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_file.html#std_file_zaFile">+fd</a>:<a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_iszestdoutzy">is-stdout?</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_file_zaFile_iszestderrzy" href="#std_file_zaFile_iszestderrzy" class="verb">is-stderr?</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prim_Bool">Bool</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_file.html#std_file_zaFile">+fd</a>:<a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_iszestderrzy">is-stderr?</a> <span class="syntax">}</span>
+
+    <blockquote id="std_file_zaFile_closezefilezx"> Close an open file.
+ This function does not close stdin, stdout, stderr file handles.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_file_zaFile_closezefilezx" class="verb">close-file!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_file.html#std_file_zaFile">/+File</a> <span class="label">owned&gt;</span> <a class="verb" href="std_prelude.html#std_prim_Bool_if_2">if</a>(
+            <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzeclosezx">posix-close!</a> <a class="verb" href="std_maybe.html#std_prim_Bool_zgMaybe_1">>Maybe</a>(<a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzeerrnozx">posix-errno!</a> <a class="noun" href="std_file.html#std_file_IOError_CloseFailed">IOError.CloseFailed</a>),
+            <span class="label">+fd&gt;</span> <a class="verb" href="std_posix.html#std_posix_zaFileDescriptor_rdropzeunsafe">rdrop-unsafe</a> <a class="noun" href="std_maybe.html#std_maybe_None">None</a>
+        )
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_readzefilezx" href="#std_file_zaFile_readzefilezx" class="verb">read-file!</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_input.html#std_input_zaInput_startzx">+Input.start!</a>
+        <a class="verb" href="std_input.html#std_input_zaInput_readzefilezx">read-file!</a>
+        <a class="verb" href="std_input.html#std_input_zaInput_endzx">end!</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_writezx" href="#std_file_zaFile_writezx" class="verb">write!</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_output.html#std_output_zaOutput_startzx">+Output.start!</a>
+        <a class="verb" href="std_output.html#std_output_zaOutput_put">put</a> <a class="verb" href="std_output.html#std_output_zaOutput_endzx">end!</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_writezelinezx" href="#std_file_zaFile_writezelinezx" class="verb">write-line!</a> <span class="syntax">[</span> <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+        <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_prim_Str_cat">cat</a> <a class="verb" href="std_file.html#std_file_zaFile_writezx">write!</a>
+    <span class="syntax">}</span>
+
+    <span class="decl macro">def</span> <a id="std_file_zaFile_write_1" href="#std_file_zaFile_write_1" class="verb">write</a>(f) <span class="syntax">[</span> (<a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- *x -- *y) <a class="type" href="std_file.html#std_file_zaFile">+File</a> |- *x -- *y <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:<a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>(f) <a class="verb" href="std_file.html#std_file_zaFile_writezx">write!</a> <span class="syntax">}</span>
+    <span class="decl macro">def</span> <a id="std_file_zaFile_writezeline_1" href="#std_file_zaFile_writezeline_1" class="verb">write-line</a>(f) <span class="syntax">[</span> (<a class="type" href="std_str.html#std_str_zaStr">+Str</a> |- *x -- *y) <a class="type" href="std_file.html#std_file_zaFile">+File</a> |- *x -- *y <span class="syntax">]</span> <span class="syntax">{</span> <a class="verb" href="std_prelude.html#std_prelude_rdip_1">rdip</a>:<a class="noun" href="std_str.html#std_prim_Str_Str_1">Str</a>(f <span class="literal">"\n"</span> <a class="verb" href="std_str.html#std_str_zaStr_zj">;</a>) <a class="verb" href="std_file.html#std_file_zaFile_writezx">write!</a> <span class="syntax">}</span>
+
+    <span class="decl macro">inline</span>(
+        <span class="decl macro">def</span> <a id="std_file_zaFile_input_1" href="#std_file_zaFile_input_1" class="verb">input</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_input.html#std_input_zaInput">+Input</a> -- *b <a class="type" href="std_input.html#std_input_zaInput">+Input</a>) *a <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- *b <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+            <a class="verb" href="std_input.html#std_input_zaInput_startzx">+Input.start!</a> f <a class="verb" href="std_input.html#std_input_zaInput_endzx">+Input.end!</a>
+        <span class="syntax">}</span>
+
+        <span class="decl macro">def</span> <a id="std_file_zaFile_output_1" href="#std_file_zaFile_output_1" class="verb">output</a>(f) <span class="syntax">[</span> (*a <a class="type" href="std_output.html#std_output_zaOutput">+Output</a> -- *b <a class="type" href="std_output.html#std_output_zaOutput">+Output</a>) *a <a class="type" href="std_file.html#std_file_zaFile">+File</a> -- *b <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span>
+            <a class="verb" href="std_output.html#std_output_zaOutput_startzx">+Output.start!</a> f <a class="verb" href="std_output.html#std_output_zaOutput_endzx">+Output.end!</a>
+        <span class="syntax">}</span>
+    )
+
+    <blockquote id="std_file_zaFile_readzebyteszx"> Read from an open file into a buffer.
+</blockquote>
+    <span class="decl macro">def</span> <a href="#std_file_zaFile_readzebyteszx" class="verb">read-bytes!</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_result.html#std_result_Result_2">Result</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>, <a class="type" href="std_number.html#std_prim_Nat">Nat</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+        <a class="verb" href="std_file.html#std_file_zaFile_withzefd_1">with-fd</a>:<a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzereadzx">posix-read!</a>
+        <a class="verb" href="std_result.html#std_result_Result_2_if_2">if</a>(<a class="noun" href="std_result.html#std_result_Ok">Ok</a>, <a class="noun" href="std_file.html#std_file_IOError_ReadFailed">IOError.ReadFailed</a> <a class="noun" href="std_result.html#std_result_Err">Err</a>)
+    <span class="syntax">}</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_openzefilezx" href="#std_prim_zaWorld_openzefilezx" class="verb">+World.open-file!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>, <a class="type" href="std_file.html#std_file_zaFile">+File</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <span class="label">&gt;path</span>
+    <a class="noun" href="std_posix.html#std_posix_OpenFlags_None">OpenFlags.None</a> <span class="label">&gt;flags</span>
+    <a class="noun" href="std_posix.html#std_posix_FileMode_None">FileMode.None</a> <span class="label">&gt;mode</span>
+    <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzeopenzx">posix-open!</a> <a class="verb" href="std_maybe.html#std_maybe_zaMaybe_1_zaif_2">+if</a>(
+        <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="label">&gt;+fd</span> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="label">&gt;owned</span> <a class="noun" href="std_file.html#std_file_zaFile">+File</a> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a>,
+        <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzeerrnozx">posix-errno!</a> <a class="noun" href="std_file.html#std_file_IOError_OpenFailed">IOError.OpenFailed</a> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a>
+    )
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_createzefilezx" href="#std_prim_zaWorld_createzefilezx" class="verb">+World.create-file!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_result.html#std_result_zaResult_2">+Result</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>, <a class="type" href="std_file.html#std_file_zaFile">+File</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_createzefilezeflags">create-file-flags</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(
+        <span class="label">&gt;flags</span>
+        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <span class="label">&gt;path</span>
+        <a class="noun" href="std_posix.html#std_posix_FileMode_Default">FileMode.Default</a> <span class="label">&gt;mode</span>
+        <a class="verb" href="std_posix.html#std_prim_zaWorld_posixzeopenzx">posix-open!</a> <a class="verb" href="std_maybe.html#std_maybe_zaMaybe_1_zaif_2">+if</a>(
+            <a class="verb" href="std_prelude.html#std_prelude_drop">drop</a> <span class="label">&gt;+fd</span> <a class="noun" href="std_prelude.html#std_prelude_True">True</a> <span class="label">&gt;owned</span> <a class="noun" href="std_file.html#std_file_zaFile">+File</a> <a class="noun" href="std_result.html#std_result_zaOk">+Ok</a>,
+            <a class="verb" href="std_prelude.html#std_prelude_unsafe_1">unsafe</a>:<a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzeerrnozx">posix-errno!</a> <a class="noun" href="std_file.html#std_file_IOError_CreateFailed">IOError.CreateFailed</a> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a>
+        ),
+        <a class="noun" href="std_file.html#std_file_IOError_CreateUnsupported">IOError.CreateUnsupported</a> <a class="noun" href="std_result.html#std_result_zaErr">+Err</a>
+    )
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stdinzefile" href="#std_prim_zaWorld_stdinzefile" class="verb">+World.stdin-file</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor_Stdin">+FileDescriptor.Stdin</a> <span class="label">&gt;+fd</span> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">&gt;owned</span> <a class="noun" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stdoutzefile" href="#std_prim_zaWorld_stdoutzefile" class="verb">+World.stdout-file</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor_Stdout">+FileDescriptor.Stdout</a> <span class="label">&gt;+fd</span> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">&gt;owned</span> <a class="noun" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">}</span>
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_stderrzefile" href="#std_prim_zaWorld_stderrzefile" class="verb">+World.stderr-file</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">]</span> <span class="syntax">{</span> <a class="noun" href="std_posix.html#std_posix_zaFileDescriptor_Stderr">+FileDescriptor.Stderr</a> <span class="label">&gt;+fd</span> <a class="noun" href="std_prelude.html#std_prelude_False">False</a> <span class="label">&gt;owned</span> <a class="noun" href="std_file.html#std_file_zaFile">+File</a> <span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_createzefilezeflags" href="#std_prim_zaWorld_createzefilezeflags" class="verb">+World.create-file-flags</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_prelude.html#std_prim_zaWorld_runningzeos">running-os</a> <span class="verb macro">match</span>(
+        <span class="syntax">{</span> <a class="noun" href="std_prelude.html#std_prelude_OS_Mac">Mac</a> -> <span class="literal">1537</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_prelude.html#std_prelude_OS_Linux">Linux</a> -> <span class="literal">577</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_prelude.html#std_prelude_OS_Windows">Windows</a> -> <span class="literal">769</span> <a class="verb" href="std_ctypes.html#std_prim_Int_cint">cint</a> <a class="noun" href="std_posix.html#std_posix_OpenFlags">OpenFlags</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a> <span class="syntax">}</span>
+        <span class="syntax">{</span> <a class="noun" href="std_prelude.html#std_prelude_OS_Unknown">Unknown</a> -> <a class="noun" href="std_maybe.html#std_maybe_None">None</a> <span class="syntax">}</span>
+    )
+<span class="syntax">}</span>
+
+<blockquote id="std_file_zaFile_writezebyteszx"> Write some bytes to an open file.
+
+ This function will continue trying to write until either all bytes
+ have been written, or an error has occured, whichever comes first.
+
+ Returns: (# of bytes written) (whether the operation was succesful)
+ So the possible outcomes are:
+
+ * Nothing has been written and an error occured when trying to write. [ 0 False ]
+ * Something was written but an error occured before everything could be written. [ m False ]
+ * Everything was written and no error occured. [ n True ]
+ * Stuck in a loop trying to write but no bytes are being written and no error occurs.
+</blockquote>
+<span class="decl macro">def</span> <a href="#std_file_zaFile_writezebyteszx" class="verb">+File.write-bytes!</a> <span class="syntax">[</span> <a class="type" href="std_file.html#std_file_zaFile">+File</a> <a class="type" href="std_prelude.html#std_prelude_zaUnsafe">+Unsafe</a> |- <span class="label">ptr</span>: <a class="type" href="std_ctypes.html#std_prim_Ptr">Ptr</a> <span class="label">size</span>: <a class="type" href="std_number.html#std_prim_Nat">Nat</a> -- <a class="type" href="std_result.html#std_result_Result_2">Result</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>, <a class="type" href="std_number.html#std_prim_Nat">Nat</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <span class="literal">0u</span> <a class="noun" href="std_result.html#std_result_Ok">Ok</a> <span class="label">&gt;result</span>
+    <a class="verb" href="std_prelude.html#std_prelude_while_2">while</a>(
+        <span class="label">@size</span> <a class="verb" href="std_prelude.html#std_prelude_0zg">0></a>,
+
+        <span class="label">@result</span>:<span class="verb macro">match</span>(
+            <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> -> <a class="noun" href="std_result.html#std_result_Err">Err</a> <span class="literal">0u</span> <span class="label">!size</span> <span class="syntax">}</span>
+            <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> ->
+                <a class="verb" href="std_file.html#std_file_zaFile_withzefd_1">with-fd</a>(
+                    <span class="label">@ptr</span> <span class="label">&gt;ptr</span>
+                    <span class="label">@size</span> <span class="label">&gt;size</span>
+                    <a class="verb" href="std_posix.html#std_prelude_zaUnsafe_posixzewritezx">posix-write!</a>
+                )
+                <span class="verb macro">match</span> <span class="syntax">{</span>
+                    <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Ok">Ok</a> ->
+                        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_za">+</a>
+                        <a class="verb" href="std_prelude.html#std_prelude_dup">dup</a> <span class="label">@ptr</span>:<a class="verb" href="std_prelude.html#ZB2_std_prim_Natstd_prim_Ptr_za">+</a>
+                        <span class="label">@size</span>(<a class="verb" href="std_prelude.html#std_prelude_swap">swap</a> <a class="verb" href="std_number.html#ZB2_std_prim_Natstd_prim_Nat_ze">-</a> <a class="verb" href="std_number.html#std_prim_Int_nat">nat</a>)
+                        <a class="noun" href="std_result.html#std_result_Ok">Ok</a>
+                    <span class="syntax">}</span>
+                    <span class="syntax">{</span> <a class="noun" href="std_result.html#std_result_Result_2_Err">Err</a> ->
+                        <a class="noun" href="std_file.html#std_file_IOError_WriteFailed">IOError.WriteFailed</a> <a class="noun" href="std_result.html#std_result_Err">Err</a>
+                        <span class="literal">0u</span> <span class="label">!size</span>
+                    <span class="syntax">}</span>
+                <span class="syntax">}</span>
+            <span class="syntax">}</span>
+        )
+    )
+    <span class="label">result&gt;</span> <span class="verb macro">ldrop</span>
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_readzepathzx" href="#std_prim_zaWorld_readzepathzx" class="verb">+World.read-path!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_result.html#std_result_Result_2">Result</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>, <a class="type" href="std_str.html#std_prim_Str">Str</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_openzefilezx">open-file!</a> <a class="verb" href="std_result.html#std_result_zaResult_2_zaif_2">+if</a>(
+        <a class="verb" href="std_file.html#std_file_zaFile_readzefilezx">read-file!</a> <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a> <a class="verb" href="std_maybe.html#std_maybe_Maybe_1_ifzy_2">if?</a>(<a class="verb" href="std_prelude.html#std_prelude_nip">nip</a> <a class="noun" href="std_result.html#std_result_Err">Err</a>, <a class="noun" href="std_result.html#std_result_Ok">Ok</a>),
+        <a class="noun" href="std_result.html#std_result_Err">Err</a>
+    )
+<span class="syntax">}</span>
+
+<span class="decl macro">def</span> <a id="std_prim_zaWorld_writezepathzx" href="#std_prim_zaWorld_writezepathzx" class="verb">+World.write-path!</a> <span class="syntax">[</span> <a class="type" href="std_posix.html#std_prim_zaWorld">+World</a> |- <a class="type" href="std_str.html#std_prim_Str">Str</a> <a class="type" href="std_path.html#std_path_Path">Path</a> -- <a class="type" href="std_maybe.html#std_maybe_Maybe_1">Maybe</a>(<a class="type" href="std_file.html#std_file_IOError">IOError</a>) <span class="syntax">]</span> <span class="syntax">{</span>
+    <a class="verb" href="std_file.html#std_prim_zaWorld_createzefilezx">create-file!</a> <a class="verb" href="std_result.html#std_result_zaResult_2_zaif_2">+if</a>(
+        <a class="verb" href="std_file.html#std_file_zaFile_writezx">write!</a> <a class="verb" href="std_file.html#std_file_zaFile_closezefilezx">close-file!</a>,
+        <a class="verb" href="std_prelude.html#std_prelude_nip">nip</a> <a class="noun" href="std_maybe.html#std_maybe_Some">Some</a>
+    )
+<span class="syntax">}</span>
+</pre></div></body></html>
