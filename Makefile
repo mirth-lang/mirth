@@ -9,7 +9,7 @@ CCSAN=$(CC) -fsanitize=undefined -fsanitize=address
 SRCS=lib/std/* lib/arg-parser/* src/*
 
 .PHONY: default show showsan build buildsan debug update check checksan clean \
- install-vim install-code install-atom install profile play-snake test-verify test-update \
+ install-vim install-code install-atom install profile play-snake test test-verify test-update \
  examples check-origin check-origin-fetch check-origin-build check-origin-diff check-origin-fast
 
 default: show bin/snake.c bin/fractal.c
@@ -98,6 +98,8 @@ play-fractal: bin/fractal
 
 examples: bin/mirth2
 	bash tools/build-examples.sh
+
+test: test-verify
 
 test-verify:
 	bash tools/mirth-test.sh -v

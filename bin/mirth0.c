@@ -23525,7 +23525,7 @@ static void mw_std_prim_zaWorld_openzefilezx (STR* in_Path_1, struct std_result_
 	if (v19) {
 	} else {
 		STR* v20;
-		STRLIT(v20, "tried to use Str as CStr, but Str is not zero terminated", 56);
+		STRLIT(v20, "tried to use Str as CStr, but Str is not zero terminated as expected", 68);
 		do_panic(v20);
 	}
 	int64_t v21 = mext_std_prim_zaWorld_rawzeposixzeopenzx(v8, v5, v7);
@@ -23595,7 +23595,7 @@ static void mw_std_prim_zaWorld_createzefilezx (STR* in_Path_1, struct std_resul
 			if (v21) {
 			} else {
 				STR* v22;
-				STRLIT(v22, "tried to use Str as CStr, but Str is not zero terminated", 56);
+				STRLIT(v22, "tried to use Str as CStr, but Str is not zero terminated as expected", 68);
 				do_panic(v22);
 			}
 			int64_t v23 = mext_std_prim_zaWorld_rawzeposixzeopenzx(v10, value_i64(v7), v9);
@@ -23948,7 +23948,7 @@ static bool mw_std_prim_zaWorld_iszedirectoryzy (STR* in_Path_1) {
 	if (v18) {
 	} else {
 		STR* v19;
-		STRLIT(v19, "tried to use Str as CStr, but Str is not zero terminated", 56);
+		STRLIT(v19, "tried to use Str as CStr, but Str is not zero terminated as expected", 68);
 		do_panic(v19);
 	}
 	ARR* v20;

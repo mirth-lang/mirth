@@ -7,13 +7,26 @@ import std.byte
 import std.buffer
 import std.ctypes
 
-||| A string of data which is morally UTF-8 encoded, but may also contain host-specific extensions
-||| (e.g. code units that encode unpaired surrogates for a Windows path, user-specific extensions,
-||| etc). None of the built-in operations will produce UTF-8 invalid strings, but they will also
-||| not validate the string or its codepoints for strict compliance, so they can operate on UTF-8
-||| adjacent string encodings. Strict validation is not
+||| General string data. Str represents text data as a sequence of bytes.
+|||
+||| In most situations, Str encodes a sequence of Unicode codepoints in UTF-8
+||| encoding. But the Str type does not guarantee strict compliance, and it may
+||| be useful to differ from UTF-8 in many situations, such as when dealing
+||| with file paths, storing arbitrary string slices, and/or dealing with
+||| user-specific extensions to the encoding. Thus we say that Str is only
+||| "morally UTF-8 encoded".
+|||
+||| For this reason, all of the built-in Str operations will produce or preserve
+||| UTF-8 valid strings, unless marked as unsafe. Likewise, with variant encodings
+||| of UTF-8 that increase the range of possible strings, such as WTF-8. None of
+||| the built-in operations will validate the result for strict UTF-8 compliance.
+|||
+||| [NB: If strict compliance is desired, we suggest implementing a wrapper around Str that has
+||| the desired strict validation behavior. Currently there is no such wrapper in the standard
+||| library. If there were, it might live in std.unicode instead of std.str. If you develop
+||| such a wrapper please consider contributing it to the standard library!]
 inline patch Str {
-    ||| Build a string via string buffer resource.
+    ||| Build a string via a string buffer resource.
     def Str(f) [ (+Str |- *a -- *b) *a -- *b Str ] { "" +Str f /+Str }
 
     ||| Nmber of bytes in string.
@@ -22,7 +35,7 @@ inline patch Str {
     ||| Is this the empty string?
     def empty? [ Str -- Bool ] { num-bytes 0= }
 
-    ||| Copy a slice of data given by a base pointer and a size in bytes.
+    ||| Copy a slice of data given by base pointer and size in bytes.
     ||| Safety: Slice of data should be UTF-8 encoded data (or UTF-8 like).
     def ClonePtrSlice [ +Unsafe |- Ptr Nat -- Str ] { u64 prim-str-copy }
 
@@ -30,10 +43,11 @@ inline patch Str {
     ||| Safety: CStr should point to UTF-8 encoded data (or UTF-8 like) terminated with a zero byte.
     def CloneCStr [ +Unsafe |- CStr -- Str ] { sip:ptr num-bytes Str.ClonePtrSlice }
 
-    ||| Thaw the string into a string buffer resource.
+    ||| Convert the string into a string buffer resource.
     def thaw [ Str -- +Str ] { +Str }
 
-    ||| Get nth byte. Returns NUL if out of bounds.
+    ||| Get nth byte of the string. NUL if index is out of bounds.
+    ||| We use 0-indexing, so 0u "foo" byte@ returns the byte for 'f'.
     def byte@ [ Nat Str -- Byte ] {
         with-data(
             dip:over < if(
@@ -43,12 +57,12 @@ inline patch Str {
         )
     }
 
-    ||| Get the first byte. Returns NUL if the string is empty.
+    ||| Get the first byte. NUL if the string is empty.
     def first-byte [ Str -- Byte ] {
         0u swap byte@
     }
 
-    ||| Get the last byte. Returns NUL if the string is empty.
+    ||| Get the last byte. NUL if the string is empty.
     def last-byte [ Str -- Byte ] {
         dup num-bytes pred swap byte@
     }
@@ -59,14 +73,14 @@ inline patch Str {
     ||| Are these two strings equal.
     def = [ Str Str -- Bool ] { prim-str-eq }
 
-    ||| Is one string less than another, according to lexicographical order of the byte encoding.
+    ||| Is one string less than another, according to a byte-by-byte lexicographical order.
     def < [ Str Str -- Bool ] { prim-str-lt }
 
-    ||| Is one string less than or equal to another, according to lexicographical order of the byte encoding.
+    ||| Is one string less than or equal to another, according to a byte-by-byte lexicographical order.
     def <= [ Str Str -- Bool ] { prim-str-le }
 
     ||| Compare two strings based on lexicographical byte encoding order.
-    ||| This uses a lexicographical order on the byte encoding of the string.
+    ||| This uses a lexicographical order on the underlying bytes the string.
     def compare [ Str Str -- Comparison ] { prim-str-cmp Comparison.from-enum-value-unsafe }
 
     ||| Access the string's byte data. This function ensures the
@@ -75,7 +89,10 @@ inline patch Str {
         dup dip(dup dip(prim-str-base) num-bytes f) drop
     }
 
-    ||| Traverse a string's bytes.
+    ||| Iterate over a string byte by byte. This exposes the index as `i`, and
+    ||| you can alter the index to traverse the string nonlinearly.
+    ||| Iteration stops once we reach the end of the string, or when `i`
+    ||| is greater than the number of bytes in the string.
     def bytes-for(f) [ (*x i:Nat |- Byte --) *x |- Str --] {
         with-data(
             \n \ptr
@@ -95,7 +112,7 @@ inline patch Str {
 
     def with-cstr(f) [ (*a CStr -- *b) *a Str -- *b ] {
         with-data(
-            over unsafe(+ @U8) 0= else("tried to use Str as CStr, but Str is not zero terminated" panic!)
+            over unsafe(+ @U8) 0= else("tried to use Str as CStr, but Str is not zero terminated as expected" panic!)
             CPtr CStr f
         )
     }
